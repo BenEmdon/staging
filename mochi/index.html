@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+
     <!-- An experiment, kept unlisted while it is reviewed. -->
     <meta name="robots" content="noindex" />
 
@@ -48,7 +49,7 @@
          both nav rows, the scene controls, the footer, and the keys
          panel are rendered from it below. A plain script, not a
          module: it has to be loaded before the body parses. -->
-    <script src="assets/js/chrome.js?v=20261122a"></script>
+    <script src="assets/js/chrome.js?v=20261216-mochi"></script>
 
     <!-- Body/UI text: Iosevka, the same base typeface opentui.com's own
          "OpenTUI Mono" is a custom build of (confirmed via their public
@@ -60,10 +61,10 @@
          assets/fonts, licences beside them. -->
     <link rel="stylesheet" href="assets/css/fonts.css" />
 
-    <link rel="stylesheet" href="assets/css/tokens.css?v=20261114" />
+    <link rel="stylesheet" href="assets/css/tokens.css?v=20261216-pixel2" />
     <link rel="stylesheet" href="assets/css/base.css?v=20261122h" />
-    <link rel="stylesheet" href="assets/css/layout.css?v=20261122-pool" />
-    <link rel="stylesheet" href="assets/css/components.css?v=20261122-bloom2" />
+    <link rel="stylesheet" href="assets/css/layout.css?v=20261216-pixel2" />
+    <link rel="stylesheet" href="assets/css/components.css?v=20261216-pixel2" />
 
     <!-- Visit counting: GoatCounter; the config lives in chrome.js. -->
     <script
@@ -76,6 +77,16 @@
   <body>
     <!-- The boot screen, rendered by the shared chrome. -->
     <script>window.SiteChrome && SiteChrome.boot()</script>
+    <!-- The boot opens early, ahead of the page's module graph:
+         boot.js has no imports, so this small module arrives
+         while the graph is still fetching, and runBoot adopts
+         the screen it raises. The stamp matches the page
+         modules' own import of boot.js, so both load the one
+         module instance. -->
+    <script type="module">
+      import { openBootEarly } from "./assets/js/boot.js?v=20261122s";
+      openBootEarly();
+    </script>
 
     <main class="page">
       <p><a class="tag-link" href="/staging/"><span class="tag">experiment</span></a></p>
@@ -124,6 +135,7 @@
               class="dither__photo"
               src="assets/img/ben.jpg"
               crossorigin="anonymous"
+              decoding="async"
               alt="Ben Emdon"
               width="400"
               height="400"
@@ -160,9 +172,11 @@
           making large codebases feel fast, understandable, and easy to change.
         </p>
         <p>
-          At Stripe, I lead Code Forge and Code Review. We build source control infrastructure
-          for Stripe's massive, fast-moving Git monorepo and improve the code review process,
-          including an AI reviewer designed to catch problems before production and approve changes in a high compliance environment. Before Stripe, I was at GitHub.
+          At Stripe, I lead Code Forge and Code Review. Code Forge builds the source control
+          systems that store Stripe's code and its history, serving engineers, AI agents, and CI
+          jobs. Code Review is rethinking review for a world where agents write much of the code,
+          including an AI reviewer that catches problems before production and approves changes in
+          a high compliance environment. Before Stripe, I was at GitHub.
         </p>
         <p class="muted">
           Technical interests: version control systems, blob-storage-backed database design,
@@ -245,7 +259,7 @@
           <ul class="entry__detail entry__list">
             <li>Manage 11 direct reports and 3 cross-appointed engineers across Code Forge and Code Review.</li>
             <li>Lead engineering strategy in partnership with technical leaders across Stripe's Git monorepo infrastructure, code review process, and AI code reviewer.</li>
-            <li>Coordinated 15+ infrastructure teams to move Stripe's BFCM code freeze from global to opt-out by service; now helping make it opt-in.</li>
+            <li>Coordinated 15+ infrastructure teams to move Stripe's BFCM code freeze from global to opt-out by service.</li>
           </ul>
         </div>
 
@@ -359,9 +373,9 @@
 
     <script>window.SiteChrome && SiteChrome.keys([["1","whoami"],["2","about"],["3","interesting"],["4","music"],["5","work"],["6","elsewhere"]])</script>
 
-    <script type="module" src="assets/js/main.js?v=20261122-bloom2"></script>
+    <script type="module" src="assets/js/main.js?v=20261122-bloomflare"></script>
     <script type="module" src="assets/js/meadow.js"></script>
     <script type="module" src="assets/js/keycaps.js"></script>
-    <script type="module" src="assets/js/music-demo.js?v=20261122n"></script>
+    <script type="module" src="assets/js/music-demo.js?v=20261122s"></script>
   </body>
 </html>

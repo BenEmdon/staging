@@ -37,13 +37,22 @@
 import { createThemeScene } from "./theme-scene.js";
 import { animateWordmark, setUpStaticWordmark } from "./wordmark.js";
 import { renderCacheKey, readRender, writeRender, verifyRenderData } from "./render-cache.js";
-import { runBoot, registerTask } from "./boot.js?v=20261122n";
+import { runBoot, registerTask } from "./boot.js?v=20261122s";
 
 /* ---------- boot ---------- */
 
 // The boot's zero: this page's task durations and the follow-up
 // indicator's total both measure from the top of the module.
 const bootT0 = performance.now();
+
+/* ----- editing switch (Ben's call, 2026-11-23) ----- */
+// The maker is play-and-listen only for now. Editing is
+// disabled, not deleted: every editing path below (grid
+// clicks, the notes text input, live-note preview, and the
+// pending and ghost note states) checks this one switch.
+// Set MAKER_EDITING_ENABLED to true to re-enable editing
+// in a later experiment.
+const MAKER_EDITING_ENABLED = false;
 
 // The clock's first tick, handed to the boot where the page
 // starts up below.
@@ -70,6 +79,11 @@ const nextMode = (mode) => MODES[(MODES.indexOf(mode) + 1) % MODES.length];
 function setUpThemeToggle() {
   const controlEls = document.querySelectorAll("[data-theme-scene-control]");
   if (!controlEls.length) return;
+  // The theme scenes' first paint is loader work, registered
+  // like every other scene on the site: the task completes
+  // when the setup below has painted them (the applyMode at
+  // the end of this function).
+  const sceneWork = registerTask("painting theme scene");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   let mode = storedMode();
   let sceneCycleStarted = false;
@@ -161,6 +175,7 @@ function setUpThemeToggle() {
   }
 
   applyMode();
+  sceneWork.complete();
 }
 
 /* ---------- clock ---------- */
@@ -369,6 +384,109 @@ B @8 v9 o3 f8 {a>c}16 r16 {a>c}16 r16 {a>c}16 r16 f8 {a>c}16 r16 {a>c}16 r16 {a>
 C @9 v11 o3 f16 r4. r16 f16 r4. r16 f16 r4. r16 f16 r4. r16 c16 r4. r16 c16 r4. r16 c16 r4. r16 c16 r4. r16 f16 r4. r16 f16 r4. r16 f16 r4. r16 f16 r4. r16 c16 r4. r16 c16 r4. r16 c16 r4. r16 c16 r4. r16 d16 r16 {fa}16 r16 d16 r16 {fa}16 r16 o2 g16 r16 o3 {dg}16 r16 o2 g16 r16 o3 {dg}16 r16 c16 r16 {e>c}16 r16 c16 r16 {e>c}16 r16 o2 a16 r16 o3 c16 r16 o2 a16 r16 o3 c16 r16 d16 r16 {fa}16 r16 d16 r16 {fa}16 r16 o2 g16 r16 o3 {dg}16 r16 o2 g16 r16 o3 {dg}16 r16 c16 r16 {e>c}16 r16 c16 r16 {e>c}16 r16 o2 a16 r16 o3 c16 r16 o2 a16 r16 o3 c16 r16 d16 r16 {fa}16 r16 d16 r16 {fa}16 r16 o2 g16 r16 o3 {dg}16 r16 o2 g16 r16 o3 {dg}16 r16 c16 r16 {e>c}16 r16 c16 r16 {e>c}16 r16 o2 a16 r16 o3 c16 r16 o2 a16 r16 o3 c16 r16 d16 r16 {fa}16 r16 {fa}16 r8. d16 r16 {fa}16 r16 {fa}16 r8. c16 r16 {gb}16 r16 {gb}16 r8. c16 r16 {gb}16 r16 {gb}16 r8. e16 r16 {ab}16 r8. {ab}16 r16 e16 r16 {ab}16 r8. {ab}16 r16 e16 r16 {a-b}16 r16 {a-b}16 r16 {ea-b}16 r16 {ea-b}16 r8. e4
 D @5 v5 o3 f#16 r16 f#16 f#16 f#16 r16 f#16 r16 f#16 r16 f#16 f#16 f#16 r16 f#16 r16 f#16 r16 f#16 f#16 f#16 r16 f#16 r16 f#16 r16 f#16 f#16 f#16 r16 f#16 r16 f#16 r16 f#16 f#16 f#16 r16 f#16 r16 f#16 r16 f#16 f#16 f#16 r16 f#16 r16 f#16 r16 f#16 f#16 f#16 r16 f#16 r16 f#16 r16 f#16 f#16 f#16 r16 f#16 r16 f#16 r16 f#16 f#16 f#16 r16 f#16 r16 f#16 r16 f#16 f#16 f#16 r16 f#16 r16 f#16 r16 f#16 f#16 f#16 r16 f#16 r16 f#16 r16 f#16 f#16 f#16 r16 f#16 r16 f#16 r16 f#16 f#16 f#16 r16 f#16 r16 f#16 r16 f#16 f#16 f#16 r16 f#16 r16 f#16 r16 f#16 f#16 f#16 r16 f#16 r16 f#16 r16 f#16 f#16 f#16 r16 f#16 r16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r8. f#16 r16 f#16 f#16 f#16 r8. f#16 r16 f#16 f#16 f#16 r8. f#16 r16 f#16 f#16 f#16 r8. f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 f#16 r16 f#16 f#16 r8 f#16 r16 f#16 r16 f#16 r16 f#16 r8. f#16`,
   },
+  gerudo: {
+    title: "Gerudo Valley (Zelda)",
+    text: `; Gerudo Valley: The Legend of Zelda: Ocarina of Time (N64, 1998)
+; Flamenco, 4/4 at 238, the tempo of the game's own
+; loop (about 88 seconds). From a note-for-note MIDI
+; (vgmusic.com). A is the trumpet line, on the synth
+; lead; B is the strummed guitar on harp (the file
+; doubles the strum track, and one copy is kept);
+; C is the bass on cello; D is the castanets on
+; noise, one pitch as written, every hit one step;
+; E is the second guitar's fills on piano. Lengths
+; are capped at the next onset of the same pitch, so
+; the strums re-articulate instead of ringing through
+; each other. The whole form is kept, and it loops.
+A t238 @12 v12 o4 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r8 c#8 f#8 a-8 a8 r4 c#8 f#8 a-8 a2. r8 d8 f#8 a-8 a8 r4 d8 f#8 a-8 a2. r8 <b8 >e8 f#8 a-8 r4 <b8 >e8 f#8 a-2. r8 a4. a-1 ^2 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 a8 a-8 a1 f#8 a-8 a8 b8 a8 a-8 a8 a-8 a1 ^2. a-8 f#8 a-1 e8 f#8 a-8 a8 a-8 f#8 a-8 f#8 f1 ^2. {c#a}8 {<b>a-}8 {c#a}1 {<a>f#}8 {<b>a-}8 {c#a}8 {db}8 {c#a}8 {<b>a-}8 {c#a}8 {<b>a-}8 {c#a}1 ^2. {db}8 {c#a}8 {db}1 {<b>a-}8 {c#a}8 {db}8 {d>c#}8 {e>d}8 {e>e}8 {f>c#}8 {f#>d}8 {f>c#}1 ^2. r1 r1 r1 r1 r1 r1 r1 r1
+B @10 v8 o4 r1 r1 r1 r1 r1 r1 r1 r8 {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {c#f#}8. r16 {c#f#}8 {c#f#}16 r8. {c#f#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {df#}8. r16 {df#}8 {df#}16 r8. {df#}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {<b>e}8. r16 {<b>e}8 {<b>e}16 r8. {<b>e}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4. {c#f}8. r16 {c#f}8 {c#f}16 r8. {c#f}4
+C @9 v11 o3 r2 c#8 {c#a-}8 {c#a-b}8 {c#a-b>d}8 {a-b>d}8 {b>df#}8 {>df#}8 {>f#a}4 {a->f#}8 {fa->f#a-}8 {da->f#a-b}8 {c#a->f#a-b>c#}1 r1 r1 r1 r1 <f#2 f#16 r4. r16 f#2 f#16 r4. r16 >d2 d16 r4. r16 d2 d16 r4. r16 <e2 e16 r4. r16 e2 e16 r4. r16 >c#2 c#16 r4. r16 c#2 c#2 <f#2 f#16 r4. r16 f#2 f#16 r4. r16 >d2 d16 r4. r16 d2 d16 r4. r16 <e2 e16 r4. r16 e2 e16 r4. r16 >c#2 c#16 r4. r16 c#2 c#2 <f#2 f#16 r4. r16 f#2 f#16 r4. r16 >d2 d16 r4. r16 d2 d16 r4. r16 <e2 e16 r4. r16 e2 e16 r4. r16 >c#2 c#16 r4. r16 c#2 c#2 <f#2 f#16 r4. r16 f#2 f#16 r4. r16 >d2 d16 r4. r16 d2 d16 r4. r16 <e2 e16 r4. r16 e2 e16 r4. r16 >c#2 c#16 r4. r16 c#2 c#2 <f#2 f#16 r4. r16 f#2 f#16 r4. r16 >d2 d16 r4. r16 d2 d16 r4. r16 <e2 e16 r4. r16 e2 e16 r4. r16 >c#2 c#16 r4. r16 c#2 c#2 <f#2 f#16 r4. r16 f#2 f#16 r4. r16 >d2 d16 r4. r16 d2 d16 r4. r16 <e2 e16 r4. r16 e2 e16 r4. r16 >c#2 c#16 r4. r16 c#2 c#2 <f#2 f#16 r4. r16 f#2 f#16 r4. r16 >d2 d16 r4. r16 d2 d16 r4. r16 <e2 e16 r4. r16 e2 e16 r4. r16 >c#2 c#16 r4. r16 c#2 c#2 <f#2 f#16 r4. r16 f#2 f#16 r4. r16 >d2 d16 r4. r16 d2 d16 r4. r16 <e2 e16 r4. r16 e2 e16 r4. r16 >c#2 c#16 r4. r16 c#2 c#2 <f#2 f#16 r4. r16 f#2 f#16 r4. r16 >d2 d16 r4. r16 d2 d16 r4. r16 <e2 e16 r4. r16 e2 e16 r4. r16 >c#2 c#16 r4. r16 c#2 c#2 <f#2 f#16 r4. r16 f#2 f#16 r4. r16 >d2 d16 r4. r16 d2 d16 r4. r16 <e2 e16 r4. r16 e2 e16 r4. r16 >c#2 c#16 r4. r16 c#2 c#2
+D @5 v6 o2 r1 r1 r1 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16 d16 r16
+E @11 v8 o4 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r8 c#8 f#8 a-8 a4. c#8 f#8 a-8 a4 r2 r8 d8 f#8 a-8 a4. d8 f#8 a-8 a4 r2 r8 <b8 >e8 f#8 a-4. <b8 >e8 f#8 a-4 r2 r8 f#4. f2 r1 r8 c#8 f#8 a-8 a4. c#8 f#8 a-8 a4 r2 r8 d8 f#8 a-8 a4. d8 f#8 a-8 a4 r2 r8 <b8 >e8 f#8 a-4. <b8 >e8 f#8 a-4 r2 r8 a4. a-2 r1 r4 c#4 ^16 r16 a4 ^16 r16 a-4 ^16 r16 f#4 ^16 r16 c#4 e4. r8 e4. d2 ^8 r2. <b4 ^16 r16 >a-4 ^16 r16 f#4 ^16 r16 e4 ^16 r16 d4 c#4. r8 d4. c#2 ^8 r2. c#4 ^16 r16 a4 ^16 r16 a-4 ^16 r16 f#4 ^16 r16 c#4 e4. r8 e4. d2 ^8 r4 {<f#a}4 {<f#b}2. {df#}4 {c#e}2. {<b>d}4 {<a->c#}1 r1 r4 a4 ^16 r16 a-4 ^16 r16 a4 ^16 r16 a-4 ^16 r16 c#4 e4. r4 d2. r2. r8 a-4 ^16 r16 f#4 ^16 r16 a-4 ^16 r16 e4 ^16 r16 d4 c#4. r8 d4. c#2 ^8 r2. <f#8 a-8 a8 >c#4. <f#8 a-8 a8 >c#2 ^8 r4 <f#8 a-8 a8 >d4. <f#8 a-8 a8 >d4. {<b>d}4 <b2. {>c#e}4 {a-b}2. {f#b}4 {a->c#}1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 f#4 a8 a-4. a4 f#4 a8 a-4. a4 d4 a8 a-4. a4 d4 a8 a-4. a4 e4 b8 b-4. b4 e4 b8 b-4. b4 >d4. c#2 ^8 r1`,
+  },
+  healing: {
+    title: "Song of Healing (Zelda)",
+    text: `; Song of Healing: The Legend of Zelda: Majora's Mask (N64, 2000)
+; 3/4 at 92. The piano piece from the Happy Mask
+; Shop, from a piano and strings MIDI (vgmusic.com):
+; A and B are its two piano parts, both on the piano
+; sample, and C is the string pad on strings. The
+; form is an intro bar, a silent bar, and one full
+; statement; the file states it twice and adds a
+; short outro, and one statement is kept. It loops.
+A t92 @11 v12 o4 f1 ^4. ^16 r16 b4 a4 f4 b4 a4 f4 b4 a4 e8 d8 e2 ^8. r16 b4 a4 f4 b4 a4 f4 b4 a4 e8 d8 e2 ^8. r16 f4 c4 <b4 >f4 c4 <b4 >f4 e4 <b8 a8 b2 ^8. r16 >f4 c4 <b4 >f4 c4 <b4 >f4 e4 {eb}4 {eg}2 ^8. r16 {fa}4 {fa}4 {fa}4 {a>d}4 {a>d}4 {a>d}4 {eg}4 {eg}4 {eg}4 {e>c}4 {eg}4. ^16 r16 {df}4 {df}4 {df}4 {fb-}4 {fb-}4 {fb-}4 {ce}4 {cd}4 {ca}4 {ce}2 ^8. r16 {fa}4 {fa}4 {fa}4 {a>d}4 {a>d}4 {a>d}4 {eg}4 {eg}4 {eg}4 {e>c}4 {eg}4. ^16 r16 {df}4 g4 {dfa}4 {fb-}4 >c4 {<f>d}4 {<fa}4 <b4 {a>d}4 {a->e}4. ^16 r4 r16
+B @11 v8 o2 {f>c}1 ^4. ^16 r8. >>c8 r8 c8 r8 c8 r8 c8 r8 c8 r8 c8 r8 c8 r8 c8 r8 c8 r8 <b8 r8 b8 r8 b8 r8 >c8 r8 c8 r8 c8 r8 c8 r8 c8 r8 c8 r8 c8 r8 c8 r8 c8 r8 <b8 r8 b8 r8 b8 r8 a8 r8 a8 r8 a8 r8 a8 r8 a8 r8 a8 r8 g8 r8 g8 r8 g8 r8 g8 r8 g8 r8 g8 r8 a8 r8 a8 r8 a8 r8 a8 r8 a8 r8 a8 r8 g8 r8 g8 r8 g8 r8 g8 r8 g8 r8 g8 <b-8 >f8 b-8 f8 b-8 f8 <b-8 >f8 b-8 f8 b-8 f8 <a8 >e8 g8 e8 g8 e8 <a8 >e8 g8 e8 g8 e8 <g8 >d8 f8 d8 f8 d8 <g8 >d8 f8 d8 f8 d8 <f8 >c8 f8 c8 f8 c8 <f8 >c8 f8 c8 f8 c8 <b-8 >f8 b-8 f8 b-8 f8 <b-8 >f8 b-8 f8 b-8 f8 <a8 >e8 g8 e8 g8 e8 <a8 >e8 g8 e8 g8 e8 <b-8 >f8 b-8 f8 b-8 f8 <b-8 >f8 b-8 f8 b-8 f8 <b8 >f8 a8 f8 a8 f8 e4 b4 >e4
+C @8 v9 o2 {f>c>f}1 ^4. ^16 r16 >f1 ^1 ^8. r16 e2 ^8. r16 f1 ^1 ^8. r16 e2 ^8. r16 d1 ^4. ^16 r16 c1 ^4. ^16 r16 d1 ^4. ^16 r16 c1 ^4. ^16 r16 <b-1 ^4. ^16 r16 a1 ^4. ^16 r16 g1 ^4. ^16 r16 f1 ^4. ^16 r16 b-1 ^4. ^16 r16 a1 ^4. ^16 r16 b-1 ^4. ^16 r16 b2 ^8. r16 >e2 ^8. r16`,
+  },
+  dragonroost: {
+    title: "Dragon Roost Island (Zelda)",
+    text: `; Dragon Roost Island: The Legend of Zelda: The Wind Waker (GameCube, 2002)
+; 3/4 at 160. From a note-for-note GM MIDI
+; (vgmusic.com). A is the bottle-blow lead on flute,
+; B its background figure on ocarina. C, D and G are
+; the three steel-guitar layers, on harp and piano;
+; E is the acoustic bass on cello; F is the low
+; piano part on strings. H is the wood block,
+; tambourine and hi-hat together on noise, pitches
+; as written, every hit one step long. The file
+; states its form and then repeats it from the
+; second section; the first statement is kept.
+A t160 @7 v12 o5 r1 r1 r1 r1 r1 r2. r8 d8 {ab-}16 b-4 r16 a8 b-8 g16 r16 >c4 ^16 r16 <a4 ^16 r16 {ga}16 g2 ^16 r8 d4. ^16 r16 f8 d16 r16 {ab-}16 b-4 r16 a8 b-8 g16 r16 {b->c}16 >c4 r16 f4 ^16 r16 d1 ^8. r16 <b-8 b-8 >c4 ^16 d16 c2. ^16 r16 <a-8 >c16 r16 <b-4 ^16 r16 g2. ^16 r16 g8 b-16 r16 >c4 ^16 d16 c1 <b-8 g1 ^1 ^2. ^8. r1 r1 r2. r8. d8 {ab-}16 b-4 r16 a8 b-8 g16 r16 >c4 ^16 r16 <a4 ^16 r16 {ga}16 g2 ^16 r8 d4. ^16 r16 f8 d16 r16 {ab-}16 b-4 r16 a8 b-8 g16 r16 {b->c}16 >c4 r16 f4 ^16 r16 d1 ^8. r16 <b-8 b-8 >c4 ^16 d16 c2. ^16 r16 <a-8 >c16 r16 <b-4 ^16 r16 g2. ^16 r16 g8 b-16 r16 >c4 ^16 d16 c1 <b-8 g1 ^1 ^2. ^8 f8 g1 ^1 ^2. ^8. r1 r1 r1 r1 r4. r16 >d16 r16 g4 ^16 r16 f4 ^16 r16 d4 ^16 r16 <b-4 ^16 r16 >c1 ^16 r16 d16 r16 <g16 r16 b-16 r16 >c1 ^4 ^16 r16 <b-8 >c1 ^4 ^16 r16 d16 r16 g4 ^16 r16 f4 ^16 r16 d4 ^16 r16 <b-4 ^16 r16 >c1 ^16 r16 d16 r16 <g16 r16 b-16 r16 >c2 ^8. d16 c2 ^8 <b-8 >c1 ^1 ^2. ^8. r16
+B @6 v7 o4 r1 r1 r1 g8 g8 r8 >d8 d8 g8 <f8 f8 >c8 c8 f8 f8 <g8 g8 r8 >d8 d8 g8 <f8 f8 >c8 c8 f8 f8 <g8 g8 r8 >d8 d8 g8 <f8 f8 >c8 c8 f8 f8 <g8 g8 r8 >d8 d8 g8 <f8 f8 >c8 c8 f8 f8 <g8 g8 r8 >d8 d8 g8 <f8 f8 >c8 c8 f8 f8 <b-8 b-8 r8 >f8 f8 b-8 <b-8 b-8 >f8 f8 b-8 b-8 <a-8 a-8 r8 >e-8 e-8 a-8 <a-8 a-8 >e-8 e-8 a-8 a-8 <g8 g8 r8 >d8 d8 g8 <g8 g8 >d8 d8 g8 g8 <f8 f8 r8 >c8 c8 f8 <f8 f8 >c8 c8 f8 f8 <e-8 e-8 r8 b-8 b-8 >e-8 <e-8 e-8 b-8 b-8 >e-8 e-8 <e-8 e-8 r8 b-8 b-8 >e-8 <e-8 e-8 b-8 b-8 >e-8 e-8 <g8 g8 r8 >d8 d8 g8 <f8 f8 >c8 c8 f8 f8 <g8 g8 r8 >d8 d8 g8 <f8 f8 >c8 c8 f8 f8 <g8 g8 r8 >d8 d8 g8 <f8 f8 >c8 c8 f8 f8 <g8 g8 r8 >d8 d8 g8 <f8 f8 >c8 c8 f8 f8 <g8 g8 r8 >d8 d8 g8 <f8 f8 >c8 c8 f8 f8 <b-8 b-8 r8 >f8 f8 b-8 <b-8 b-8 >f8 f8 b-8 b-8 <a-8 a-8 r8 >e-8 e-8 a-8 <a-8 a-8 >e-8 e-8 a-8 a-8 <g8 g8 r8 >d8 d8 g8 <g8 g8 >d8 d8 g8 g8 <f8 f8 r8 >c8 c8 f8 <f8 f8 >c8 c8 f8 f8 g8 g8 r8 >e-8 e-8 g8 <g8 g8 >e-8 e-8 g8 g8 <g8 g8 r8 >c8 c8 g8 <g8 g8 >c8 c8 g8 g8 <g8 g8 r8 >d8 d8 g8 <g8 g8 >d8 d8 g8 g8 <<g8 g8 r8 >d8 d8 g8 <f8 f8 >c8 c8 f8 f8 <g8 g8 r8 >d8 d8 g8 <f8 f8 >c8 c8 f8 f8 <g8 g8 r8 >d8 d8 g8 <f8 f8 >c8 c8 f8 f8 <g8 g8 r8 >d8 d8 g8 <f8 f8 >c8 c8 f8 f8 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r2
+C @10 v8 o5 d8 d16 d16 d8 d1 ^16 r1 r2 r16 g8 g16 g16 g8 g8. r16 g8 f8 f16 f16 f8 f8 f8 f8 g8 g8 g8 g16 g16 g8 g8 f8 f8 f8 f16 f16 f8 f8 g8 g8 g8 g8 g8 g8 f8 f16 f16 f8 f8 f8 f8 g8 g16 g16 g8 g8 g8 g8 f8 f16 f16 f8 f8 f8 f8 g8 g8 g8 g8 g8 g8 f8 f8 f8 f8 f8 f8 b-8 b-8 b-8 b-16 b-16 b-8 b-8 b-8 b-16 b-16 b-8 b-8 b-8 b-8 a-8 a-8 a-8 a-8 a-8 a-8 a-8 a-16 a-16 a-8 a-8 a-8 a-8 g8 g16 g16 g8 g8 g8 g8 g8 g8 g8 g16 g16 g8 g8 f8 f8 f8 f8 f8 f8 f8 f8 f8 f8 f8 f8 e-8 e-8 e-8 e-16 e-16 e-8 e-8 e-8 e-16 e-16 e-8 e-8 e-8. r16 e-8 e-8 e-8 e-16 e-16 e-8 e-8 e-8 e-16 e-16 e-8 e-8 e-8. r16 g8 g16 g16 g8 g8. r16 g8 f8 f16 f16 f8 f8 f8 f8 g8 g8 g8 g16 g16 g8 g8 f8 f8 f8 f16 f16 f8 f8 g8 g8 g8 g8 g8 g8 f8 f16 f16 f8 f8 f8 f8 g8 g16 g16 g8 g8 g8 g8 f8 f16 f16 f8 f8 f8 f8 g8 g8 g8 g8 g8 g8 f8 f8 f8 f8 f8 f8 b-8 b-8 b-8 b-16 b-16 b-8 b-8 b-8 b-16 b-16 b-8 b-8 b-8 b-8 a-8 a-8 a-8 a-8 a-8 a-8 a-8 a-16 a-16 a-8 a-8 a-8 a-8 g8 g16 g16 g8 g8 g8 g8 g8 g8 g8 g16 g16 g8 g8 f8 f8 f8 f8 f8 f8 f8 f8 f8 f8 f8 f8 e-8 e-16 e-16 e-8 e-8. r16 e-8 e-8 e-16 e-16 e-16 e-16 e-8 d8 d8 c8 c8. r16 c8 c8 c8 c8 c16 c16 c16 c16 c8 c8 c8 g8 g16 g16 g8 g8. r16 g8 g8 g16 g16 g8 g8. r16 g8 g8 g16 g16 g8 g8. r16 g8 f8 f16 f16 f8 f8 f8 f8 g8 g8 g8 g16 g16 g8 g8 f8 f8 f8 f16 f16 f8 f8 g8 g16 g16 g8 g8. r16 g8 f8 f16 f16 f8 f8 f8 f8 g8 g8 g8 g16 g16 g8 g8 f8 f8 f8 f16 f16 f8 f8 e-8 e-16 e-16 e-8 e-8 e-8 e-8 e-8 e-16 e-16 e-16 e-16 e-8 e-8 e-8 d8 d8 d8 d8. r16 d8 d8 d16 d16 d16 d16 d8 d8 d16 d16 e-8 e-16 e-16 e-8 e-8. r16 e-8 e-8 e-16 e-16 e-8 e-8. r16 e-8 f8 f16 f16 f8 f8. r16 f8 f8 f16 f16 f8 f8. r16 f8 e-8 e-16 e-16 e-8 e-8 e-8 e-8 e-8 e-16 e-16 e-16 e-16 e-8 e-8 e-8 d8 d8 d8 d8. r16 d8 d8 d16 d16 d16 d16 d8 d8 d16 d16 c8 c8 c8 c8. r16 c8 c8 c16 c16 c16 c16 c8 c8 c16 c16 g8 g16 g16 g8 g8. r16 g8 g8 g16 g16 g8 g8. r16 g8 g8 g8 g8 g8. r16 g8 g8 g16 g16 g16 g16 g8 g8 g8
+D @11 v7 o4 f#8 f#16 f#16 f#8 f#1 ^16 r1 r2 r16 b-8 b-16 b-16 b-8 b-8. r16 b-8 a8 a16 a16 a8 a8 a8 a8 b-8 b-8 b-8 b-16 b-16 b-8 b-8 a8 a8 a8 a16 a16 a8 a8 b-8 b-8 b-8 b-8 b-8 b-8 a8 a16 a16 a8 a8 a8 a8 b-8 b-16 b-16 b-8 b-8 b-8 b-8 a8 a16 a16 a8 a8 a8 a8 b-8 b-8 b-8 b-8 b-8 b-8 a8 a8 a8 a8 a8 a8 >d8 d8 d8 d16 d16 d8 d8 d8 d16 d16 d8 d8 d8 d8 c8 c8 c8 c8 c8 c8 c8 c16 c16 c8 c8 c8 c8 <b-8 b-16 b-16 b-8 b-8 b-8 b-8 b-8 b-8 b-8 b-16 b-16 b-8 b-8 a8 a8 a8 a8 a8 a8 a8 a8 a8 a8 a8 a8 g8 g8 g8 g16 g16 g8 g8 g8 g16 g16 g8 g8 g8. r16 g8 g8 g8 g16 g16 g8 g8 g8 g16 g16 g8 g8 g8. r16 b-8 b-16 b-16 b-8 b-8. r16 b-8 a8 a16 a16 a8 a8 a8 a8 b-8 b-8 b-8 b-16 b-16 b-8 b-8 a8 a8 a8 a16 a16 a8 a8 b-8 b-8 b-8 b-8 b-8 b-8 a8 a16 a16 a8 a8 a8 a8 b-8 b-16 b-16 b-8 b-8 b-8 b-8 a8 a16 a16 a8 a8 a8 a8 b-8 b-8 b-8 b-8 b-8 b-8 a8 a8 a8 a8 a8 a8 >d8 d8 d8 d16 d16 d8 d8 d8 d16 d16 d8 d8 d8 d8 c8 c8 c8 c8 c8 c8 c8 c16 c16 c8 c8 c8 c8 <b-8 b-16 b-16 b-8 b-8 b-8 b-8 b-8 b-8 b-8 b-16 b-16 b-8 b-8 a8 a8 a8 a8 a8 a8 a8 a8 a8 a8 a8 a8 g8 g16 g16 g8 g8. r16 g8 g8 g16 g16 g16 g16 g8 f8 f8 e8 e8. r16 e8 e8 e8 e-8 e-16 e-16 e-16 e-16 e-8 e-8 e-8 >c8 c16 c16 c8 c8. r16 c8 c8 c16 c16 c8 c8. r16 c8 <b-8 b-16 b-16 b-8 b-8. r16 b-8 a8 a16 a16 a8 a8 a8 a8 b-8 b-8 b-8 b-16 b-16 b-8 b-8 a8 a8 a8 a16 a16 a8 a8 b-8 b-16 b-16 b-8 b-8. r16 b-8 a8 a16 a16 a8 a8 a8 a8 b-8 b-8 b-8 b-16 b-16 b-8 b-8 a8 a8 a8 a16 a16 a8 a8 g8 g16 g16 g8 g8 g8 g8 g8 g16 g16 g16 g16 g8 g8 g8 f8 f8 f8 f8. r16 f8 f8 f16 f16 f16 f16 f8 f8 f16 f16 g8 g16 g16 g8 g8. r16 g8 g8 g16 g16 g8 g8. r16 g8 a8 a16 a16 a8 a8. r16 a8 a8 a16 a16 a8 a8. r16 a8 g8 g16 g16 g8 g8 g8 g8 g8 g16 g16 g16 g16 g8 g8 g8 f8 f8 f8 f8. r16 f8 f8 f16 f16 f16 f16 f8 f8 f16 f16 e8 e8 e8 e8. r16 e8 e8 e16 e16 e16 e16 e8 e8 e16 e16 e-8 e-16 e-16 e-8 e-8. r16 e-8 e-8 e-16 e-16 e-8 e-8. r16 e-8 {e-a-}8 {e-a-}8 {e-a-}8 {e-a-}8. r16 {e-a-}8 {e-a-}8 {e-a-}16 {e-a-}16 {e-a-}16 {e-a-}16 {e-a-}8 {e-a-}8 {e-a-}8
+E @9 v11 o3 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r2. g8. r16 e-8. r16 <b-8 <d8 g4 ^16 r16 >d8. r16 g16 r16 <f8. r16 >c8. r16 f8. r16 <g4 ^16 r16 >d8. r16 g16 r16 d8. r16 a8. r16 d8. r16 <g4 ^16 r16 >d8. r16 g16 r16 <f8. r16 >c8. r16 f8. r16 <g4 ^16 r16 >d8. r16 g16 r16 d8. r16 a8. r16 d8. r16 <g4 ^16 r16 >d8. r16 g16 r16 <f8. r16 >c8. r16 f8. r16 <b-4 ^16 r16 >f8. r16 b-16 r16 <b-8. r16 b-8. r16 >f8. r16 <a-4 ^16 r16 >e-8. r16 a-16 r16 <a-8. r16 >e-8. r16 a-8. r16 <g4 ^16 r16 >d8. r16 g16 r16 <g8. r16 >d8. r16 <g8. r16 f4 ^16 r16 >c8. r16 f16 r16 <f8. r16 >c8. r16 f8. r16 <e-4 ^16 r16 b-8. r16 >e-8 f8 e-8 <b-8 >e-8 d8. r16 c4 ^16 r16 g8. r16 >c8 d8 c8 <g8 c8 >c8 <<b-8 a-4 ^16 r16 >e-8. r16 a-8 b-8 a-8 e-8 a-8 <a-8 >e-8 <g4 ^16 r16 >d8. r16 g16 r16 <f8. r16 >c8. r16 f8. r16 <g4 ^16 r16 >d8. r16 g16 r16 d8. r16 a8 r8 d8. r16 <g4 ^16 r16 >d8. r16 g16 r16 <f8. r16 >c8. r16 f8. r16 <g4 ^16 r16 >d8. r16 g16 r16 d8. r16 a8 r8 d8. r16 e-4 ^16 r16 b-8. r16 <b-16 r16 >e-8. r16 b-8. r16 <b-8. r16 >d4 ^16 r16 a8. r16 <a16 r16 >d8. r16 a8. r16 d8. r16 c4 ^16 r16 g8. r16 <g16 r16 >c8. r16 g8. r16 c8. r16 d4 ^16 r16 a8. r16 <a16 r16 >d8. r16 a8. r16 d8. r16 e-4 ^16 r16 b-8. r16 <b-16 r16 >e-8. r16 b-8. r16 <b-8. r16 >d4 ^16 r16 a8. r16 <a16 r16 >d8. r16 a8. r16 d8. r16 c4 ^16 r16 g8. r16 >c8 d8 c8 <g8 c8 >c8 <<b-8 a-4 ^16 r16 >e-8. r16 a-8 b-8. r16 a-8. r16 e-8 <a-16 r16 a-4 ^16 r16 >e-8. r16 a-8 <a-8. r16 >e-8. r16 <a-8. r16
+F @8 v8 o3 d8. r16 d1 ^8. r1 r2 r16 g8. r16 g8 g8 g8 g8 f8. r16 f8. r16 f8. r16 g8. r16 g8. r16 g8 g8 f8. r16 f8. r16 f8. r16 g8. r16 g8 g8 g8 g8 f8. r16 f8 f8 f8 f8 g8. r16 g8 g8 g8 g8 f8. r16 f8 f8 f8 f8 g8. r16 g8 g8 g8 g8 f8. r16 f8 f8 f8 f8 b-8. r16 b-8 b-8 b-8 b-8 b-8. r16 b-8 b-8 b-8 b-8 a-8. r16 a-8 a-8 a-8 a-8 a-8. r16 a-8 a-8 a-8 a-8 g8. r16 g8 g8 g8 g8 g8. r16 g8 g8 g8 g8 f8. r16 f8 f8 f8 f8 f8. r16 f8 f8 f8 f8 e-8. r16 e-8 e-8 e-8 e-8 e-8. r16 e-8 e-8 e-8 e-8 e-8. r16 e-8 e-8 e-8 e-8 e-8. r16 e-8 e-8 e-8 e-8 g8. r16 g8 g8 g8 g8 f8. r16 f8. r16 f8. r16 g8. r16 g8. r16 g8 g8 f8. r16 f8. r16 f8. r16 g8. r16 g8 g8 g8 g8 f8. r16 f8 f8 f8 f8 g8. r16 g8 g8 g8 g8 f8. r16 f8 f8 f8 f8 g8. r16 g8 g8 g8 g8 f8. r16 f8 f8 f8 f8 b-8. r16 b-8 b-8 b-8 b-8 b-8. r16 b-8 b-8 b-8 b-8 a-8. r16 a-8 a-8 a-8 a-8 a-8. r16 a-8 a-8 a-8 a-8 g8. r16 g8 g8 g8 g8 g8. r16 g8 g8 g8 g8 f8. r16 f8 f8 f8 f8 f8. r16 f8 f8 f8 f8 e-8. r16 e-8 e-8 e-8 e-8 e-8. r16 e-8 e-8 d8 d8 c8. r16 c8 c8 c8 c8 c8. r16 c8 c8 c8 c8 a-8. r16 a-8 a-8 a-8 a-8 a-8. r16 a-8 a-8 a-8 a-8 g8. r16 g8 g8 g8 g8 f8. r16 f8. r16 f8. r16 g8. r16 g8. r16 g8 g8 f8. r16 f8. r16 f8. r16 g8. r16 g8 g8 g8 g8 f8. r16 f8. r16 f8. r16 g8. r16 g8. r16 g8 g8 f8. r16 f8. r16 f8. r16 e-8. r16 e-8 e-8 e-8 e-8 e-8. r16 e-8. r16 e-8. r16 d8. r16 d8 d8 d8 d8 d8. r16 d8. r16 d8. r16 e-8. r16 e-8 e-8 e-8 e-8 e-8. r16 e-8. r16 e-8. r16 f8. r16 f8 f8 f8 f8 f8. r16 f8. r16 f8. r16 e-8. r16 e-8 e-8 e-8 e-8 e-8. r16 e-8. r16 e-8. r16 d8. r16 d8 d8 d8 d8 d8. r16 d8. r16 d8. r16 c8. r16 c8 c8 c8 c8 c8. r16 c8 c8 c8 c8 a-8. r16 a-8 a-8 a-8 a-8 a-8. r16 a-8 a-8 a-8 a-8 a-8. r16 a-8 a-8 a-8 a-8 a-8. r16 a-8 a-8 a-8 a-8
+G @10 v6 o4 r1 r1 r1 d8 d16 d16 d8 d8. r16 d8 c8 c16 c16 c8 c8 c8 c8 d8 d8 d8 d16 d16 d8 d8 c8 c8 c8 c16 c16 c8 c8 d8 d8 d8 d8 d8 d8 c8 c16 c16 c8 c8 c8 c8 d8 d16 d16 d8 d8 d8 d8 c8 c16 c16 c8 c8 c8 c8 d8 d8 d8 d8 d8 d8 c8 c8 c8 c8 c8 c8 f8 f8 f8 f16 f16 f8 f8 f8 f16 f16 f8 f8 f8 f8 e-8 e-8 e-8 e-8 e-8 e-8 e-8 e-16 e-16 e-8 e-8 e-8 e-8 d8 d16 d16 d8 d8 d8 d8 d8 d8 d8 d16 d16 d8 d8 c8 c8 c8 c8 c8 c8 c8 c8 c8 c8 c8 c8 <b-8 b-8 b-8 b-16 b-16 b-8 b-8 b-8 b-16 b-16 b-8 b-8 b-8. r16 b-8 b-8 b-8 b-16 b-16 b-8 b-8 b-8 b-16 b-16 b-8 b-8 b-8. r16 >d8 d16 d16 d8 d8. r16 d8 c8 c16 c16 c8 c8 c8 c8 d8 d8 d8 d16 d16 d8 d8 c8 c8 c8 c16 c16 c8 c8 d8 d8 d8 d8 d8 d8 c8 c16 c16 c8 c8 c8 c8 d8 d16 d16 d8 d8 d8 d8 c8 c16 c16 c8 c8 c8 c8 d8 d8 d8 d8 d8 d8 c8 c8 c8 c8 c8 c8 f8 f8 f8 f16 f16 f8 f8 f8 f16 f16 f8 f8 f8 f8 e-8 e-8 e-8 e-8 e-8 e-8 e-8 e-16 e-16 e-8 e-8 e-8 e-8 d8 d16 d16 d8 d8 d8 d8 d8 d8 d8 d16 d16 d8 d8 c8 c8 c8 c8 c8 c8 c8 c8 c8 c8 c8 c8 <b-8 b-16 b-16 b-8 b-8. r16 b-8 b-8 b-16 b-16 b-16 b-16 b-8 b-8 b-8 b-8 b-8. r16 b-8 b-8 b-8 b-8 b-16 b-16 b-16 b-16 b-8 b-8 b-8 >c8 c16 c16 c8 c8. r16 c8 c8 c16 c16 c8 c8. r16 c8 d8 d16 d16 d8 d8. r16 d8 c8 c16 c16 c8 c8 c8 c8 d8 d8 d8 d16 d16 d8 d8 c8 c8 c8 c16 c16 c8 c8 d8 d16 d16 d8 d8. r16 d8 c8 c16 c16 c8 c8 c8 c8 d8 d8 d8 d16 d16 d8 d8 c8 c8 c8 c16 c16 c8 c8 <b-8 b-16 b-16 b-8 b-8 b-8 b-8 b-8 b-16 b-16 b-16 b-16 b-8 b-8 b-8 >c8 c8 c8 c8. r16 c8 c8 c16 c16 c16 c16 c8 c8 c16 c16 <b-8 b-16 b-16 b-8 b-8. r16 b-8 b-8 b-16 b-16 b-8 b-8. r16 b-8 >c8 c16 c16 c8 c8. r16 c8 c8 c16 c16 c8 c8. r16 c8 <b-8 b-16 b-16 b-8 b-8 b-8 b-8 b-8 b-16 b-16 b-16 b-16 b-8 b-8 b-8 >c8 c8 c8 c8. r16 c8 c8 c16 c16 c16 c16 c8 c8 c16 c16 <b-8 b-8 b-8 b-8. r16 b-8 b-8 b-16 b-16 b-16 b-16 b-8 b-8 b-16 b-16 >c8 c16 c16 c8 c8. r16 c8 c8 c16 c16 c8 c8. r16 c8 <a-8 a-8 a-8 a-8. r16 a-8 a-8 a-16 a-16 a-16 a-16 a-8 a-8 a-8
+H @5 v6 o3 {f#>>e}16 r16 {f#>>e}16 r16 {f#>>e}16 r16 {f#>>e}16 r16 {f#>>e}16 r16 {f#>>e}16 r16 {f#>>e}16 r16 {f#>>e}16 r16 {f#>>e}16 r16 {f#>>e}16 r16 {f#>>e}16 r16 {f#>>e}16 r16 {<f#>f#>>e}16 r16 {<f#>f#>>e}16 r16 {<f#>f#>>e}16 r16 {<f#>f#>>e}16 r16 {<f#>f#>>e}16 r16 {<f#>f#>>e}16 r16 {<f#>f#>>e}16 r16 {<f#>f#>>e}16 >>e16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 e16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 e16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 e16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 e16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 e16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 e16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 e16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 e16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 e16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 e16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 e16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 e16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 e16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 e16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 e16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 e16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 e16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16 {<<<f#>f#>>e}16 r16`,
+  },
+  midna: {
+    title: "Midna's Lament (Zelda)",
+    text: `; Midna's Lament: The Legend of Zelda: Twilight Princess (Wii, 2006)
+; 3/4 at 132. The piano cue (the file calls it
+; Midna's Desperate Hour), from a piano MIDI
+; (vgmusic.com): A is the melody and B the
+; accompaniment, both on the piano sample, and C
+; is the string line on strings. The file states
+; the piece twice; the first statement is kept,
+; and it loops.
+A t132 @11 v11 o4 r1 r1 r1 a2 >f4 e2 c4 <b2 a8 g8 b2. r2. >>d8 a8 e8 r8 d8 a8 e2. r2. <<a2 >f4 e2 c4 d2 e8 f8 g2. r1 >f8 >c8 <g8 f8 e2. r2. <a2. r2. e-4. b-4. a4. f4. g2. r2 f8 g8 e2. r2. <a2 >f4 e2 c4 <b2 a8 g8 b2. r2. >>d8 a8 e8 r8 d8 a8 e2. r2. <<a2 >f4 e2 c4 d2 e8 f8 g2. r1 >f8 >c8 <g8 f8 e2. r1 r1 r1 r1 r1 r1 r1 <<g8 >d8 <a4 g8 >d8 <a2 r1 r2. a8 >e8 <b4 a8 >e8 <b2 r1 r1 r1 r1 r2
+B @11 v8 o3 d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 g8 e8 c8 <a8 f8 e8 d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <e-8 f8 g8 b-8 >d8 f8 <e-8 f8 g8 b-8 >d8 f8 <<a-8 >c8 e-8 g8 a-8 >c8 <<a-8 >c8 e-8 g8 a-8 >c8 <<a8 >c#8 e8 g8 a8 >c#8 <<a8 >c#8 e8 g8 a8 >c#8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <d8 e8 f8 a8 >d8 e8 <<a8 >e8 f8 b8 >c8 e8 <<a8 >e8 f8 b8 >c8 e8 <<g8 >d8 e8 g8 b8 >d8 <<g8 >d8 e8 g8 b8 >d8 <<f8 >c8 d8 f8 a8 >c8 <<f8 >c8 d8 f8 a8 >c8 <<e8 b8 >c8 e8 g8 b8 <e8 b8 >c8 e8 g8 b8 <f8 >c8 d8 f8 a8 >c8 <<f8 >c8 d8 f8 a8 >c8 <<f#8 >c8 e-8 f#8 a8 >c8 <<f#8 >c8 e-8 f#8 a8 >c8 <<g8 >d8 e8 g8 b8 >d8 <<g8 >d8 e8 g8 b8 >d8 <<a-8 >d8 f8 a-8 b8 >d8 <<a-8 >d8 f8 a-8 b8 >d8 <<a8 b8 >c8 e8 g8 b8 <a8 b8 >c8 e8 g8 b8 <a8 b8 >c8 e8 g8 b8 >d8 <b8 g8 e8 c8 <b8
+C @8 v8 o4 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r2. a8 b8 >c1 ^4 e4 d4. <g1 ^8 f1 ^4 >c4 <b4. e1 ^8 r1 r2. g8 >d8 <a1 r1 r2. >c8 g8 d8 c8 <b2. r1 r1 r1`,
+  },
+  ballad: {
+    title: "Ballad of the Goddess (Zelda)",
+    text: `; Ballad of the Goddess: The Legend of Zelda: Skyward Sword (Wii, 2011)
+; 3/4. The file opens with a harp introduction at
+; 90; the song starts where the tempo settles at
+; 138 and the ensemble enters. From an orchestral
+; MIDI (vgmusic.com). A is the flute, B the trumpet
+; on the synth lead, C the violins on strings, D
+; the trombone on strings, E the harp, F the piano.
+; G folds the cello, the double bass and the
+; timpani into one cello line. H is the drum kit
+; and tambourine on noise, every hit one step. The
+; oboe, tubular bells and glockenspiel parts (a
+; handful of notes each) stay unused.
+A t138 @7 v12 o5 r2. d8 r8 d8 a8 r8 d8 >d8 r8 <d8 a8 r8 d8 >d8 r8 <d8 a8 r8 d8 >d8 r8 <d8 a8 r8 d8 >d8 r8 <d8 a8 r8 d8 >d8 r8 <d8 a8 r8 d8 >d8 r8 <d8 a8 r8 d8 >d16 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r2. r8. <<c4 e4 a1 f4 g2 c1 ^2 f2 a4 g2. >d2. c2. <a2 b4 b4 >c4 <g4 a1 ^1 ^4. r1 r2. >f16 e16 d16 e16 d16 c16 <a2. g4 r8 g8 b8 >e8 d2. e4 c2 d8 c8 d2 g4 e2 r1 r8 f16 e16 d16 e16 d16 c16 <a2. g4 r8 g8 b8 >e8 d2. e4 c2 d8 c8 d2 g4 e2 d8 r8 d8 a8 r8 d8 >d8 r8 <d8 a8 r8 d8 >d8 r8 <d8 a8 r8 d8 >d8 r8 <d8 a8 r8 d8 >d8 r8 <d8 a8 r8 d8 >d8 r8 <d8 a8 r8 d8 >d8 r8 <d8 a8 r8 d8 >d16 r2 r8.
+B @12 v9 o4 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r2 d16 {ef}16 {ga}16 {b->c}16 {d>d}2 ^8. r16 {e>e}16 r16 {f>f}16 r16 {g>g}2 {>c>c}4 {>d>d}2 {g>g}4 {e>e}2 {d>d}2. {g>g}4 {e>e}2 {d>d}8 {c>c}8 {d>d}2 {g>g}4 {e>e}2 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r2 r8 a8 >d8 e8 a2. ^8 r2 r8 {<d>d}2. {<e>e}16 r16 {<f>f}16 r16 {<g>g}2 {c>c}4 {d>d}2 {<g>g}4 {<e>e}2 {<d>d}2. {<g>g}4 {<e>e}2 {<d>d}8 {<c>c}8 {<d>d}2 {<g>g}4 {<e>e}2 {<d>d}2. {<e>e}16 r16 {<f>f}16 r16 {<g>g}2 {c>c}4 {d>d}2 {<g>g}4 {<e>e}2 {<d>d}2. {<g>g}4 {<e>e}2 {<d>d}8 {<c>c}8 {<d>d}2 {<g>g}4 {<e>e}2 <d1 ^2 {df}1 ^2 {da}1 ^2 {d>d}2. ^8 r2 r8
+C @8 v9 o4 r2. d1 ^2 d1 ^2 {da}1 ^2 {da}2. {d>d}8 r2 r8 {d>d}2. {e>e}8 {f>f}8 {g>g}2 {>c>c}4 {>d>d}2 {g>g}4 {e>e}2 {d>d}2. {g>g}4 {e>e}2 {d>d}8 {c>c}8 {d>d}2 {g>g}4 {e>e}2 {d>d}2. {e>e}8 {f>f}8 {g>g}2 {>c>c}4 {>d>d}2 {g>g}4 {e>e}2 {d>d}2. {g>g}4 {e>e}2 {d>d}8 {c>c}8 {d>d}2 {g>g}4 {e>e}4. ^16 e16 {fa}2. {ce}2. {<b->d}2. {<a>c}2. {<a>c}2. {<b>e}2. {ce}1 ^8 {ca}8 >e8 g8 {a>a}2. {a>a}8 {g>g}8 {f>f}2 {f>f}4 {e>e}4. {d>d}8 {g>g}2 {e>e}4 {c>c}2 {d>d}2 {e>e}4 {<b>b}4 {<a>a}1 ^1 ^4. r2 r8 {<d>d}2. {<e>e}8 {<f>f}8 {<g>g}2 {c>c}4 {d>d}2 {<g>g}4 {<e>e}2 {<d>d}2. {<g>g}4 {<e>e}2 {<d>d}8 {<c>c}8 {<d>d}2 {<g>g}4 {<e>e}4 {<e>e}16 {<fg>e}16 {<a>e}16 {<b->c}16 {<d>d}2. {<e>e}8 {<f>f}8 {<g>g}2 {c>c}4 {d>d}2 {<g>g}4 {<e>e}2 {<d>d}2. {<g>g}4 {<e>e}2 {<d>d}8 {<c>c}8 {<d>d}2 {<g>g}4 {<e>e}4. ^16 <e16 d1 ^2 d1 ^2 {da}1 ^2 {da}2. {d>d}8 r2 r8
+D @8 v8 o2 r1 r1 r1 r2. d1 ^2 d2. ^8 r2 r8 >>d4 <a8 >d8 f4 e4 <a8 >e8 g4 f4 c8 f8 a4 g8 f8 e2 d4 <a8 >d8 f4 e4 <a8 >e8 g4 f4 c8 f8 a4 g8 f8 e2 d4 <a8 >d8 f4 e4 <a8 >e8 g4 f4 c8 f8 a4 g8 f8 e2 d4 <a8 >d8 f4 e4 <a8 >e8 g4 f4 c8 f8 a4 g8 f8 e2 r1 r1 r1 r1 r1 r1 <f2. c2. <b-2. a2. f2. e2. a1 ^2 a2. ^8 r2 r8 >>d4 <a8 >d8 f4 e4 <a8 >e8 g4 f4 c8 f8 a4 g8 f8 e2 d4 <a8 >d8 f4 e4 <a8 >e8 g4 f4 c8 f8 a4 g8 f8 e2 d4 <a8 >d8 f4 e4 <a8 >e8 g4 f4 c8 f8 a4 g8 f8 e2 d4 <a8 >d8 f4 e4 <a8 >e8 g4 f4 c8 f8 a4 g8 f8 e2 d1 ^2 <d1 ^2 <d1 ^2 d2. ^8 r2 r8
+E @10 v8 o4 r1 r1 r1 r1 r1 r2. d16 {ef}16 {ga}16 {b->c}16 >d8 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r4. <f16 {ga}16 {b->c}16 {>de}16 {<fa>>f}4 {<fa}8 {<fa>c}8 {<fa>d}8 {<fa>f}8 {<ce>g}2. {<<b->d}4. {<<b->d>d}8 {<<b->d>f}8 {<<b->d>g}8 {<<a>c>a}2. {<<fa}4. {<<fa>>f}8 {<<fa>>g}8 {<<fa>>a}8 {<<eg>>b}2. {<<a>c>a}1 ^4 r4 {<fa}4. {<fa>c}8 {<fa>d}8 {<fa>f}8 {<ce>g}2. {<<b->d}4. {<<b->d>d}8 {<<b->d>f}8 {<<b->d>g}8 {<<a>c>a}2. {<<fa}4. {<<fa>>f}8 {<<fa>>g}8 {<<fa>>a}8 {<<eg>>b}2. {<<a>c>a}1 ^4 r1 r1 r1 r1 r1 r1 r1 r4. c16 d16 {ef}16 g16 a16 {b->c}16 >d2. r1 r1 r1 r1 r2. r8 <c16 d16 {ef}16 g16 a16 {b->c}16 >d8 <f8 d8 >d8 <f8 d8 >d8 <f8 d8 >d8 <f8 d8 >d8 <f8 d8 >d8 <f8 d8 >d8 <f8 d8 >d8 <f8 d8 >d8 <f8 d8 >d8 <f8 d8 >d8 <f8 d8 >d8 <f8 d8 >d8 <f8 d8 c8 d16 {ef}16 {ga}16 {b->c}16 >d8 r2 r8
+F @11 v8 o3 r2. {df>d}8 {<d>f>d}4 {<d>f>d}4 {<d>f>d}8 {<d>f>d}8 {<d>f>d}4 {<d>f>d}4 {<d>f>d}8 {<d>df>d}8 {<d>f>d}4 {<d>f>d}4 {<d>f>d}8 {<d>f>d}8 {<d>f>d}4 {<d>f>d}4 {<d>f>d}8 {<d>>>d}8 {<d>>d}4 {<d>>a}8 {<d>>d}8 {<d>>f}8 {<d>>>d}8 {<d>>d}4 {<d>>a}8 {<d>>d}8 {<d>>f}8 {<d>>>d}8 {<d>>d}4 {<d>>a}8 {<d>>d}8 {<d>>f}8 {<d>d>d>d}8 r2 r8 {<d>d>d>d}8 {<d>>d>d}4 {<d>>d>d}4 {<d>>d>d}8 {<c>c>c>c}8 {<c>>c>c}4 {<c>>c>c}4 {<c>>c>c}8 {<f>f>c>c}8 {<f>>c>c}4 {<f>>c>c}4 {<f>>c>c}8 {<g>gb>b}8 {<g>b>b}4 {<g>b>b}4 {<g>b>b}8 {<<b->b->>d>d}8 {<<b->>>d>d}4 {<<b->>>d>d}4 {<<b->>>d>d}8 {<c>c>e>e}8 {<c>>e>e}4 {<c>>e>e}4 {<c>>e>e}8 {<<b->b->>d>d}8 {<<b->>>d>d}4 {<<b->>>d>d}4 {<<b->>>d>d}8 {<c>c>e>e}8 {<c>>e>e}4 {<c>>c>c}8 {<c>>e>e}8 {<c>>g>g}8 {<d>d>f>f}8 {<d>>f>f}4 {<d>>f>f}4 {<d>>f>f}8 {<c>c>e>e}8 {<c>>f>f}8 {<c>>g>g}8 {<c>>g>g}4 {<c>>g>g}8 {<f>f>>c>c}8 {<f>>>c>c}8 {<f>>>d>d}8 {<f>>>d>d}4 {<f>>>d>d}8 {<g>g>g>g}8 {<g>>g>g}8 {<g>>e>e}8 {<g>>e>e}4 {<g>>e>e}8 {<<b->b->>d>d}8 {<<b->>>d>d}4 {<<b->>>d>d}4 {<<b->>>d>d}8 {<c>c>g>g}8 {<c>>g>g}8 {<c>>e>e}8 {<c>>e>e}4 {<c>>e>e}8 {<<b->b->>d>d}8 {<<b->>>c>c}8 {<<b->>>d>d}8 {<<b->>>d>d}4 {<<b->>>d>d}8 {<c>c>g>g}8 {<c>>g>g}8 {<c>>e>e}8 {<c>>e>e}4 {<c>>e>e}8 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r2 {<d>d>d>d}8 {<d>>d>d}4 {<d>>d>d}4 {<d>>d>d}8 {<c>c>e>e}8 {<c>>f>f}8 {<c>>g>g}8 {<c>>g>g}4 {<c>>g>g}8 {<f>f>>c>c}8 {<f>>>c>c}8 {<f>>>d>d}8 {<f>>>d>d}4 {<f>>>d>d}8 {<g>g>g>g}8 {<g>>g>g}8 {<g>>e>e}8 {<g>>e>e}4 {<g>>e>e}8 {<<b->b->>d>d}8 {<<b->>>d>d}4 {<<b->>>d>d}4 {<<b->>>d>d}8 {<c>c>g>g}8 {<c>>g>g}8 {<c>>e>e}8 {<c>>e>e}4 {<c>>e>e}8 {<<b->b->>d>d}8 {<<b->>>c>c}8 {<<b->>>d>d}8 {<<b->>>d>d}4 {<<b->>>d>d}8 {<c>c>g>g}8 {<c>>g>g}8 {<c>>e>e}8 {<c>>e>e}4 {<c>>e>e}8 {<d>d>d>d}8 {<d>>d>d}4 {<d>>d>d}4 {<d>>d>d}8 {<c>c>e>e}8 {<c>>f>f}8 {<c>>g>g}8 {<c>>g>g}4 {<c>>g>g}8 {<f>f>>c>c}8 {<f>>>c>c}8 {<f>>>d>d}8 {<f>>>d>d}4 {<f>>>d>d}8 {<g>g>g>g}8 {<g>>g>g}8 {<g>>e>e}8 {<g>>e>e}4 {<g>>e>e}8 {<<b->b->>d>d}8 {<<b->>>d>d}4 {<<b->>>d>d}4 {<<b->>>d>d}8 {<c>c>g>g}8 {<c>>g>g}8 {<c>>e>e}8 {<c>>e>e}4 {<c>>e>e}8 {<<b->b->>d>d}8 {<<b->>>c>c}8 {<<b->>>d>d}8 {<<b->>>d>d}4 {<<b->>>d>d}8 {<c>c>g>g}8 {<c>>g>g}8 {<c>>e>e}8 {<c>>e>e}4 {<c>>e>e}8 {df>d}8 {<d>f>d}4 {<d>f>d}4 {<d>f>d}8 {<d>f>d}8 {<d>f>d}4 {<d>f>d}4 {<d>f>d}8 {<d>df>d}8 {<d>f>d}4 {<d>f>d}4 {<d>f>d}8 {<d>f>d}8 {<d>f>d}4 {<d>f>d}4 {<d>f>d}8 {<d>>>d}8 {<d>>d}4 {<d>>a}8 {<d>>d}8 {<d>>f}8 {<d>>>d}8 {<d>>d}4 {<d>>a}8 {<d>>d}8 {<d>>f}8 {<d>>>d}8 {<d>>d}4 {<d>>a}8 {<d>>d}8 {<d>>f}8 {<d>d>d>d}8 r2 r8
+G @9 v10 o3 r2 r8. d16 d1 ^2 d1 ^2 {<d>df}2. {<d>df}2. {<d>df}2. {<d>df}8 r2 r8 {<d>df}8 {<d>df}4 {<d>df}4 {<d>df}8 {<c>cg}8 {<c>cg}4 {<c>cg}4 {<c>cg}8 {<<f>f>a}8 {<<f>f>a}4 {<<f>f>a}4 {<<f>f>a}8 {<<g>g>b}8 {<<g>g>b}4 {<<g>g>b}4 {<<g>g>b}8 {<<b->b->b-}8 {<<b->b->b-}4 {<<b->b->b-}4 {<<b->b->b-}8 {<c>cg}8 {<c>cg}4 {<c>cg}4 {<c>cg}8 {<<b->b->b-}8 {<<b->b->b-}4 {<<b->b->b-}4 {<<b->b->b-}8 {<c>cg}8 {<c>cg}4 {<c>cg}4 {<c>cg}8 {<d>df}8 {<d>df}4 {<d>df}4 {<d>df}8 {<c>cg}8 {<c>cg}4 {<c>cg}4 {<c>cg}8 {<<f>f>a}8 {<<f>f>a}4 {<<f>f>a}4 {<<f>f>a}8 {<<g>g>b}8 {<<g>g>b}4 {<<g>g>b}4 {<<g>g>b}8 {<<b->b->b-}8 {<<b->b->b-}4 {<<b->b->b-}4 {<<b->b->b-}8 {<c>cg}8 {<c>cg}4 {<c>cg}4 {<c>cg}8 {<<b->b->b-}8 {<<b->b->b-}4 {<<b->b->b-}4 {<<b->b->b-}8 {<c>cg}8 {<c>cg}4 {<c>cg}4 {<c>cg}16 {<c>fg}16 {<f>f}2. {<c>c}2. {<<b->b-}2. {<<a>a}2 {<<a>g}4 {<<f>f}2. {<<e>g}2. {<<a>>e}1 ^2 {<f>f}2. {<c>c}2. {<<b->b-}2. {<<a>a}2 {<<a>g}4 {<<f>f}2. {<<e>g}2. {<<a>>d}1 ^2 {<<a>>c#}2. ^8 r2 r8 {<d>df}8 {<d>df}4 {<d>df}4 {<d>df}8 {<c>cg}8 {<c>cg}4 {<c>cg}4 {<c>cg}8 {<<f>f>a}8 {<<f>f>a}4 {<<f>f>a}4 {<<f>f>a}8 {<<g>g>b}8 {<<g>g>b}4 {<<g>g>b}4 {<<g>g>b}8 {<<b->b->b-}8 {<<b->b->b-}4 {<<b->b->b-}4 {<<b->b->b-}8 {<c>cg}8 {<c>cg}4 {<c>cg}4 {<c>cg}8 {<<b->b->b-}8 {<<b->b->b-}4 {<<b->b->b-}4 {<<b->b->b-}8 {<c>cg}8 {<c>cg}4 {<c>cg}4 {<c>cg}8 {<d>df}8 {<d>df}4 {<d>df}4 {<d>df}8 {<c>cg}8 {<c>cg}4 {<c>cg}4 {<c>cg}8 {<<f>f>a}8 {<<f>f>a}4 {<<f>f>a}4 {<<f>f>a}8 {<<g>g>b}8 {<<g>g>b}4 {<<g>g>b}4 {<<g>g>b}8 {<<b->b->b-}8 {<<b->b->b-}4 {<<b->b->b-}4 {<<b->b->b-}8 {<c>cg}8 {<c>cg}4 {<c>cg}4 {<c>cg}8 {<<b->b->b-}8 {<<b->b->b-}4 {<<b->b->b-}4 {<<b->b->b-}8 {<c>cg}8 {<c>cg}4 {<c>cg}4 {<c>cg}8 {<d>d}8 {<d>d}4 {<d>d}4 {<d>d}8 {<d>d}8 {<d>d}4 {<d>d}4 {<d>d}8 {<d>d}8 {<d>d}4 {<d>d}4 {<d>d}8 {<d>d}8 {<d>d}4 {<d>d}4 {<d>d}8 {<d>df}8 {<d>df}4 {<d>df}4 {<d>df}8 {<d>df}8 {<d>df}4 {<d>df}4 {<d>df}8 {<d>df}8 {<d>df}4 {<d>df}4 {<d>df}8 {<d>df}8 r2 r8
+H @5 v6 o2 r1 r1 r1 r2. d16 r4 r16 d16 r4 r16 d16 r4 r16 d16 r4 r16 d16 d16 d16 d16 d16 d16 d16 d16 d16 d16 d16 d16 d16 r4 r16 d16 d16 d16 d16 d16 d16 {d>a}16 r4 r16 d16 r8. d16 d16 d16 r4 r16 d16 r8. d16 d16 d16 r4 r16 d16 r8. d16 d16 d16 r4 r16 d16 r8. d16 d16 d16 r4 r16 d16 r8. d16 d16 d16 r4 r16 d16 r8. d16 d16 d16 r4 r16 d16 r8. d16 d16 d16 r4 r16 d16 r8. d16 d16 {d>a}16 r4 r16 d16 r8. d16 d16 d16 r4 r16 d16 r8. d16 d16 d16 r4 r16 d16 r8. d16 d16 d16 r4 r16 d16 r8. d16 d16 d16 r4 r16 d16 r8. d16 d16 d16 r4 r16 d16 r8. d16 d16 d16 r4 r16 d16 r8. d16 d16 d16 r4 r16 d16 r4 r16 >a16 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r16 <d16 d16 d16 d16 d16 d16 {d>f#a}16 r16 >f#16 r8. {<d>f#}16 r8. {<d>f#}16 <d16 {d>f#}16 r16 >f#16 r8. {<d>f#}16 r8. {<d>f#}16 <d16 {d>f#}16 r16 >f#16 r8. {<d>f#}16 r8. {<d>f#}16 <d16 {d>f#}16 r16 >f#16 r8. {<d>f#}16 r8. {<d>f#}16 <d16 {d>f#}16 r16 >f#16 r8. {<d>f#}16 r8. {<d>f#}16 <d16 {d>f#}16 r16 >f#16 r8. {<d>f#}16 r8. {<d>f#}16 <d16 {d>f#}16 r16 >f#16 r8. {<d>f#}16 r8. {<d>f#}16 <d16 {d>f#}16 r16 >f#16 r8. {<d>f#}16 r8. f#16 r16 {<d>f#a}16 r16 f#16 r8. {<d>f#}16 r8. {<d>f#}16 <d16 {d>f#}16 r16 >f#16 r8. {<d>f#}16 r8. {<d>f#}16 <d16 {d>f#}16 r16 >f#16 r8. {<d>f#}16 r8. {<d>f#}16 <d16 {d>f#}16 r16 >f#16 r8. {<d>f#}16 r8. {<d>f#}16 <d16 {d>f#}16 r16 >f#16 r8. {<d>f#}16 r8. {<d>f#}16 <d16 {d>f#}16 r16 >f#16 r8. {<d>f#}16 r8. {<d>f#}16 <d16 {d>f#}16 r16 >f#16 r8. {<d>f#}16 r8. {<d>f#}16 <d16 {d>f#}16 r16 >f#16 r8. {<d>f#}16 r8. f#16 r16 {<d>f#}16 r4 r16 <d16 r8. d16 d16 d16 r4 r16 d16 r8. d16 d16 d16 r4 r16 d16 r8. d16 d16 d16 r4 r16 d16 r8. d16 d16 d16 r4 r16 d16 r8. d16 d16 d16 r4 r16 d16 r8. d16 d16 d16 d16 d16 d16 d16 d16 d16 d16 d16 d16 d16 d16 d16 r2 r8.`,
+  },
+  kass: {
+    title: "Kass's Theme (Zelda)",
+    text: `; Kass's Theme: The Legend of Zelda: Breath of the Wild (Switch, 2017)
+; 3/4 at 170. The wandering minstrel's accordion
+; tune, from a full piano transcription (vgmusic.com), split at middle C: both hands on the piano
+; sample, the right hand on A and the left on B.
+; The whole statement is kept, and it loops.
+A t170 @11 v10 o4 r1 r8 e8. f16 e16 e-16 e8 >c8 <b4 {dfb}4 {dfb}4 r8 e8 {de}16 {df}16 {de}16 {de-}16 {de}8 {db}8 a4 {cea}4 {cea}4 r8 a8 {c#ega}16 {c#egb}16 {c#ega}16 {c#ega-}16 {c#ega}8 {c#eg>eg}8 {>df}4 {df}8 {df>df}8 {df>df}4 {>df}4 {df>eg}4 {df>df}4 {>df}4 {ce>ce}4 {ce>ce}4 r4 {ce}8 {ce>c}8 {ce>d}8 {ce>e}8 {fb->e}4 {dfb->e}8 {dfb->d}8 {dfb->d}4 {fb->d}4 {df}8 {df>d}8 {df>e}8 {df>d}8 {ea>d}4 {cea>d}8 {cea>c}8 {cea>c}4 {ea>c}4 {ce}4 {cea}8 {ceb}8 {e-a>c}4 {ce-a>c}8 {ce->d}8 {ce->c}4 {ea-b}4 {e>e}4 >c4 <a2. r2 a16 b16 >c#16 d16 e4 {<c#e>e}8 {<c#ea}8 {<c#ea}4 <a4 {c#ea>c#}4 {c#e>c#e}4 {>dg}4 {df>df}4. {df>c#e}8 {>df}2. {gb>d}4 {dgb>d}8 {dg}8 g2 {dfgb}4 {dfb>d}4 {>df}4 {ceg>ce}4. {cegb>e-}8 {>ce}2. {fa}4 {cfa}8 {cfb}8 {cf>c}4 {eg}2 {>ce}4 {a-b>f}4. >e8 <b4 >c4 {<ce>c}8 {<ce>d}8 e4 <a4 {cfa}4 {cf>a}4 >a4 {<ce->a}8 {<ce->a-}8 {<ce->a}4 {<b>ea-}4 {<db>ea-}8 {<d>b}8 {<db>ea-}4 {<a-b>e}2. {<c#ea}4. {<c#e}8 {<c#e}4 r4 {<c#a}8 {<c#b}8 {<c#>c#}8 {<c#>d}8 e4 {<c#ea>c#e}2 {<a>c#e}4 {<c#e}8 {<c#e>e}8 {<c#e>f}8 {<c#e>g}8 {<a>fa}4 {<cfa>fa}2 a4 {<d>a}4 {<d>g}16 {<d>a}16 {<d>g}16 {<d>f}16 g4 {<d>g}4 {<d>f}8 {<d>g}16 {<d>fg}16 e4 {<c#eg>c#e}2 {<fa>d}4. e8 f4 {<a-b>f}4 {<a->e}4 {<a->d}4 {<ea>c}4 {<cea>c}4 d4 e4 {ea}4 {e>c}4 b4 {<ce->b}4 {<ce->a}4 {<b>ea-}4 {<db>ea-}8 {<d>f#}8 {<d>a-}4 a4 {<cea>cea}2 a4 {<a>df#a}2 a4 {<a>cea}2 {<ceb>c}2
+B @11 v8 o2 r1 r2. b4 >b4 b4 e4 {a-b}4 {a-b}4 <a4 >a4 a4 <a4 r2 >d4 a4 a4 g4 b4 b4 c4 g4 g4 c4 g4 g4 <b-4 >b-4 b-4 <b-4 >b-4 b-4 <a4 >a4 a4 <g4 >a4 a4 f4 a4 a4 {eb}4 r2 <a4 >e4 c4 <a4 r2 a4 >a2 <a4 >a2 d4 a2 d2 c4 <b4 {>gb}4 b4 g4 >b2 c4 r2 c4 d4 e4 f4 a2 {eb}2. <a-2. a4 >a4 <g4 f4 >a2 <f4 >a2 <e4 {>a-b}2 e4 f#4 a-4 a4 {>ea}2 a4 {>ea}2 g4 r2 g4 >a2 <f4 >a2 <g4 {>gb}2 e4 {>gb-}2 a4 >a2 <b2. a-2. a4 >a4 <a-4 g2 f#4 f4 >a2 <e4 {>a-b}2 a4 r2 a2. a2 >e4 <a2`,
+  },
   twinleaf: {
     title: "Twinleaf Town (Pokémon)",
     text: `; Twinleaf Town: Pokémon Diamond and Pearl (DS, 2006)
@@ -572,6 +690,68 @@ B @11 v8 o3 {df}8 {df}8 r8 {df}8 r8 {df}8 r4 {c#fb}8 {c#fb}8 r8 {c#fb}8 r8 {c#fb
 ; group.
 A @11 t116 v10 o4 e8 r8 e8 b8 r8 a8 r16 a-8 r16 f#8 e-8 r2. e-8 r8 e-8 a-8 r8 f#8 r16 e-8 r16 e8 a-8 r8 e-16 e16 r2 e8 r8 e16 b8 r8. a8 r8 a-8 f#16 e-8 r4 c16 c#8 r4. e-8 r8 e-16 a-8 r8. f#8 r8 e-8 e-16 e8 r4. e16 a-16 b16 e16 a-16 b16 o5 e16 a-8 o4 {a-b}16 r8 {a-b}8. o5 b8 o4 {a-b}16 r8 {a-b}8. o5 a8 o4 {a>c#b}8 o5 a16 o4 {a>c#}16 o5 a-8 f#8 o4 {a>c}16 r8 {a>c}8. {b>e-}16 b16 r16 {f#b}16 r16 {f#b}8. {f#>cf#}16 {f#>c}16 r16 o5 {e-f#}16 r16 {e-f#}8. {c#ea-}16 {c#e}16 a16 o4 {a->c#}16 o5 a-16 o4 {a->c#}16 o5 f#8 o4 {a->de}16 {a->d}16 r16 {eb}16 r16 {eb}16 r16 {a->e}16 o5 a-8 a-8 r8 b8 r8 b4 r8 a8 a-8 a8 b8 o4 {b->e>c#}16 {g>c#}16 {eb-}16 e16 c#8 r8 o5 b16 b8 r16 a8 a-8 a4 r4 a-8 a8 a-8 f#8 e8 a-8 o4 {a->b}16 b16 o5 {e>e}16 a-16 {a>e}8 r16 {e>c#}16 r8 {e>c#}8 r8 {e>c#}8 {a>e}8 {a>e}8 {a->e}8 r16 {eb}16 r8 {eb}8 r8 {eb}8 r16 {a->e}16 r16 {a->e}16 {f#>e-}8 {f#>e-}8 {f>d}8 {e>c#}8 r8 {eb}8 r8 {ea-}8 {e-a}8 {f#b}8 {b>e-}8 {a->e}8 r8 b8. o4 b8.
 B @11 v8 o2 e8 {e>b}8 f#16 a-16 r16 e16 r16 e16 b8 r16 c#8 o1 b16 o2 e-8 e-8 f#16 b16 r16 e-16 r16 e-16 {b>f#b}8 r16 {c#>f#b}8 o1 b16 o2 f#8 o3 b16 o2 f#16 a16 b16 r16 f#16 r16 e-16 b8 r16 o1 b8 o2 e-16 e8 e8 a-16 b16 o3 b-16 o2 {e>b}16 r16 {e>gb-}16 {b>a-b}16 o1 b16 o3 {e-g}16 o2 {e>ea-}8 o1 b16 o2 e8 {e>b}8 a-16 b16 r16 e16 r8 e8 r16 e16 c#16 o1 b16 o2 e8 e8 a16 o3 c#16 r16 o2 {e>a-}16 o3 a8 o2 {e>e-a-}16 o3 {ea}16 r16 o2 {e>ce}16 {c#>c#}16 o1 {a>a}16 o2 f#8 o1 {b>>b}8 o2 a16 b16 r16 o1 b16 o2 e-8 o1 b8 o2 a16 b16 r16 o1 b16 o2 e16 e16 r16 f#16 r16 a-8 e16 o3 b16 o2 e16 b8 b16 c#8 e-16 e16 r8 e16 b16 r8 b16 f16 r8 f16 b16 r16 o3 f16 o2 b16 f#16 r8 f#16 o3 c#16 r8 c#16 o2 e16 r8 e16 o3 c16 r16 e16 c16 o1 b16 b16 o3 e-16 o2 f#16 o3 e-16 o2 f#16 o1 b16 o3 e-16 o2 c16 c16 o3 e-16 o2 f#16 o3 e-16 o2 f#16 c16 o3 e-16 o2 c#16 c#16 o3 e16 o2 a-16 o3 e16 o2 a-16 c#16 o3 e16 o1 b16 o2 d16 e16 b16 e16 a-16 b16 o3 d16 e16 e16 r16 o2 b16 r16 e8 r16 o3 d16 d16 r16 o2 b16 r16 e8 r16 a16 a16 e16 e16 a16 a16 o3 c#16 c#16 o2 b-8 r16 o3 b-16 g16 e16 c#16 o2 b-16 b8 b8 o3 e16 f#16 r16 o2 b16 r16 a16 o1 b16 o2 f#16 o1 b16 o2 e16 o1 b16 o2 a16 b8 b8 a16 b16 r16 f#16 e16 e16 o1 b16 o3 e16 r16 o2 b16 e16 b16 a16 a16 r16 o3 c#16 r8 o2 e8 a16 a16 r16 o3 c#16 r8 o2 e8 a-16 a-16 r16 b16 r8 e8 a-16 a-16 r16 b16 r8 o3 e8 o2 {b>b}8 {b>b}8 {b->b-}8 {a>a}8 r8 {a->a-}8 r16 e8 e16 b16 b16 r8 f#16 b16 r16 e16 r16 e16 r16 o3 e16 r16 o2 b16 o1 b16 o2 b16`,
+  },
+  wildbattle: {
+    title: "Battle! (Wild Pokémon) (Pokémon)",
+    text: `; Battle! (Wild Pokémon): Pokémon Diamond and Pearl (DS, 2006)
+; G minor, 4/4 at 184. The wild battle theme, transcribed
+; from the vgmusic.com MIDI: the lead on the synth lead
+; voice, the riff on soft square, the bass on triangle,
+; the kit on noise. Full form, the way the file plays it.
+A t184 @12 v9 o4 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 c8 r8 e8 r4 c8 g8 >c8 r8 <c8 g8 e8 c8 e8 g8 >c8 {<c#>c#}8 r4 {<c#f}8 r8 {<c#a-}8 r8 {<c#>c}8 {<c#>c#}8 r8 {<c#>c#}8 r8 {<c#a-}8 r8 {<c#f}8 <<a-8 >c8 r8 e8 r4 c8 g8 >c8 r8 <c8 g8 e8 c8 e8 g8 >c8 {<c#>c#}8 r4 {<c#f}8 r8 {<c#a-}8 r8 {<c#>c}8 {<c#>c#}8 r8 {<c#>c#}8 r8 {<c#a-}8 r8 {<c#f}8 <<a-8 >d8 r8 f#8 r4 d8 a8 >d8 r8 <d8 a8 f#8 d8 f#8 a8 >d8 {<e->e-}8 r4 {<e-g}8 r8 {<e-b-}8 r8 {<e->d}8 {<e->e-}8 r8 {<e->e-}8 r8 {<e-b-}8 r8 {<e-g}8 <<b-8 >d8 r8 f#8 r4 d8 a8 >d8 r8 <d8 a8 f#8 d8 f#8 a8 >d8 {<e->e-}8 r4 {<e-g}8 r8 {<e-b-}8 r8 {<e->d}8 {<e->e-}8 r8 {<e->e-}8 r8 {<e-b-}8 r8 {<e-g}8 <<b-8 {>gb->b-}8 {>gb->e-}8 {>gb->b-}8 {>gb->>e-}8 {>gb->b-}8 {>gb->e-}8 {>fa->>e-}8 {>e-g>b-}8 {b->e->e-}8 {b->e->b-}8 {b->e->>e-}8 {gb->>b-}8 {gb->>>e-}8 {gb->>>g}8 {gb->>>e-}8 {gb->>b-}8 {>c#f>c#}8 {>c#f>f}8 {>c#f>a-}4 {>fa->c#}8 {>fa->f}8 {>fa->>c#}4 {>a->c#>f}4 {>a->c#>e-}4 {>a->c>c#}4 {>a->c>f}4 {>gb->b-}8 {>fa->e-}8 {>e-g>b-}8 {>fa->>e-}8 {>gb->b-}8 {>gb->e-}8 {>c#gb->>e-}8 {>gb->b-}8 {>e-gb->e-}8 {>c#gb->b-}8 {>cgb->>e-}8 {>c#gb->b-}8 {>e-gb->>e-}8 {>e-gb->>g}8 {>e-gb->>e-}8 {>e-gb->b-}8 {>gb->b-}8 {>fa->e-}8 {>e-g>b-}8 {>fa->>e-}8 {>gb->b-}8 {>gb->e-}8 {>e-gb->>e-}8 {>fgb->b-}8 {>gb->e-}8 {>fgb->b-}8 {>e-gb->>e-}8 {>fgb->b-}8 {>gb->>e-}8 {>gb->>b-}8 {>gb->>e-}8 {>gb->b-}8 {>>fa->a-}8 {>>fa->c#}8 {>>fa->a-}8 {>>fa->>c#}8 {>>fa->a-}8 {>>fa->c#}8 {>>fa->>c#}8 {>>fa->a-}8 {>>f#a>a}8 {>>f#a>d}8 {>>f#a>a}8 {>>f#a>>d}8 {>>f#a>a}8 {>>f#a>d}8 {>>f#a>>d}8 {>>f#a>a}8 {>>gb->b-}8 {>>gb->e-}8 {>>gb->b-}8 {>>gb->>e-}8 {>>gb->b-}8 {>>gb->e-}8 {>>gb->b-}8 {>>gb->>e-}8 {>>gb->b-}8 {>>gb->e-}8 {>>gb->b-}8 {>>gb->>e-}8 {>>gb->b-}8 {>>gb->e-}8 {>>gb->>e-}8 {>>gb->b-}8 >>>c8 <f8 g8 c#8 e-8 <b-8 >c8 <g8 b-8 f8 a-8 e-8 f8 c#8 e-8 c8 >>c8 <f8 g8 c#8 e-8 <b-8 >c8 <g8 b-8 f8 a-8 e-8 f8 c#8 e-8 c8 >>e8 a8 >c8 <e8 a8 e8 f8 d8 e8 c8 d8 <b-8 >c8 <a8 b-8 g8 >e8 a8 >c8 <e8 a8 e8 f8 d8 e8 c8 d8 <b-8 >c8 <a8 b-8 g8 {<e>g}2. {<e>f}8 {<c>e}8 {<<g>>c}4. {<<g>g}2 ^8 {<f>a-}2. {<f>f#}8 {<c#>f}8 {<<a->>c#}4. {<<a->a-}2 ^8 {<f#>a}2. {<f#>g}8 {<d>f#}8 {<<a>>d}4. {<<a>a}2 ^8 r1 {<<a>>d}2 r2
+B @13 v8 o6 c16 <b16 b-16 a16 b-16 a16 a-16 g16 a-16 g16 f#16 f16 f#16 f16 e16 e-16 e16 e-16 d16 c#16 d16 c#16 c16 <b16 >c16 <b16 b-16 a16 b-16 a16 a-16 g16 <<c8 g8 c8 g8 c8 g8 c8 g8 c8 g8 c4 g8 f8 e-8 g8 c#8 a-8 c#8 a-8 c#8 a-8 c#8 a-8 c#8 a-8 c#4 a-8 g8 f8 a-8 c8 g8 c8 g8 c8 g8 c8 g8 c8 g8 c4 g8 f8 e-8 g8 c#8 a-8 c#8 a-8 c#8 a-8 c#8 a-8 c#8 a-8 c#4 a-8 g8 f8 a-8 c8 <g8 >c8 g4. c8 g8 c8 <g8 >c8 f4 g4 f8 c#8 a-8 >e-8 c#4 <a-8 f8 a-8 c#8 a-8 >f8 c#4 <a-8 f8 a-8 c8 <g8 >c8 g4. c8 g8 c8 <g8 >c8 f4 g4 f8 c#8 a-8 >e-8 c#4 <a-8 f8 a-8 c#8 a-8 >f8 c#4 <a-8 f8 a-8 d8 <a8 >d8 a4. d8 a8 d8 <a8 >d8 g4 a4 g8 e-8 b-8 >f8 e-4 <b-8 g8 b-8 e-8 b-8 >g8 e-4 <b-8 g8 b-8 d8 <a8 >d8 a4. d8 a8 d8 <a8 >d8 g4 a4 g8 e-8 b-8 >f8 e-4 <b-8 g8 b-8 e-8 b-8 >g8 e-4 <b-8 g8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 a-8 c#8 >c#4 <a-8 c#8 >f4 <a-8 c#8 >f8 <a-8 >c#8 c8 <b-8 a-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 c8 g8 c8 g8 c8 g8 c8 g8 c#8 a-8 c#8 a-8 c#8 a-8 c#8 a-8 b-8 e-8 b-8 >e-8 <b-8 e-8 b-8 >e-8 <b-8 e-8 b-8 >e-8 <b-8 c8 <b-8 >c4 g8 c8 g4 c8 g8 c8 c#8 a-8 c#8 a-4 c#4 a-8 c8 g8 c8 g4 c8 g8 c8 c#8 a-8 c#8 a-4 c#4 a-8 d8 a8 d8 a4 d8 a8 d8 e-8 b-8 e-8 b-4 e-4 b-8 d8 a8 d8 a4 d8 a8 d8 e-8 b-8 e-8 b-4 e-4 b-8 r1 r1 r1 r1 r1 r1 r1 r1
+C @4 v9 o2 r1 r2 f16 e16 e-16 d16 e-16 d16 c#16 c8. g8 c8 g8 c8 g8 c8 g8 c8 g8 c4 g8 f8 e-8 g8 c#8 a-8 c#8 a-8 c#8 a-8 c#8 a-8 c#8 a-8 c#4 a-8 g8 f8 a-8 c8 g8 c8 g8 c8 g8 c8 g8 c8 g8 c4 g8 f8 e-8 g8 c#8 a-8 c#8 a-8 c#8 a-8 c#8 a-8 c#8 a-8 c#4 a-8 g8 f8 a-8 c8 <g8 >c8 g4. c8 g8 c8 <g8 >c8 f4 g4 f8 c#8 a-8 >e-8 c#4 <a-8 f8 a-8 c#8 a-8 >f8 c#4 <a-8 f8 a-8 c8 <g8 >c8 g4. c8 g8 c8 <g8 >c8 f4 g4 f8 c#8 a-8 >e-8 c#4 <a-8 f8 a-8 c#8 a-8 >f8 c#4 <a-8 f8 a-8 d8 <a8 >d8 a4. d8 a8 d8 <a8 >d8 g4 a4 g8 e-8 b-8 >f8 e-4 <b-8 g8 b-8 e-8 b-8 >g8 e-4 <b-8 g8 b-8 d8 <a8 >d8 a4. d8 a8 d8 <a8 >d8 g4 a4 g8 e-8 b-8 >f8 e-4 <b-8 g8 b-8 e-8 b-8 >g8 e-4 <b-8 g8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 a-8 c#8 >c#4 <a-8 c#8 >f4 <a-8 c#8 >f8 <a-8 >c#8 c8 <b-8 a-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 e-8 b-8 c8 g8 c8 g8 c8 g8 c8 g8 c#8 a-8 c#8 a-8 c#8 a-8 c#8 a-8 b-8 e-8 b-8 >e-8 <b-8 e-8 b-8 >e-8 <b-8 e-8 b-8 >e-8 <b-8 c8 <b-8 >c4 g8 c8 g4 c8 g8 c8 c#8 a-8 c#8 a-4 c#4 a-8 c8 g8 c8 g4 c8 g8 c8 c#8 a-8 c#8 a-4 c#4 a-8 d8 a8 d8 a4 d8 a8 d8 e-8 b-8 e-8 b-4 e-4 b-8 d8 a8 d8 a4 d8 a8 d8 e-8 b-8 e-8 b-4 e-4 b-8 c8 <g8 >c8 g4. c8 g8 c8 <g8 >c8 f4 g8 f8 c8 c#8 a-8 >f8 c#4 <a-8 f8 a-8 c#8 a-8 >c#8 <a-8 f8 c#8 a-8 >c#8 <d8 a8 >f#8 d4 <a8 f#8 a8 d8 a8 >d8 <a8 f#8 d8 a8 >d8 <d8 a8 >f#8 d4 <a8 f#8 a8 d8 a8 >d8 <a8 >d8 <f#8 a8 f#8
+D @5 v5 o2 r1 r1 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r8. c16 r8. c16 r16 c16 r16 c16 r4. r16 c16 r4. r16 c16 r1 r1 r16 c8 r1 r1 r1 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16
+E @12 v5 o3 r1 r1 {g>c}8 r4 {g>g}8 r4 {a->f}8 r2 r8 {g>c}8 r4. {a->c#}8 r4 {a->a-}8 r4 {>c#g}8 r2 r8 {a->c#}2 {g>c>c}8 r4 {g>g>g}8 r4 {a->f>f}8 r2 r8 {g>c>c}8 r4. {a->c#>c#}8 r4 {a->a->a-}8 r4 {>c#g>c#g}8 r2 r8 {a->c#>c#>c#}2 {>e>c}2 ^8 {>cg}8 {>e>c}8 {>g>g}8 {>g>f}8 {>f>e}8 {>e>d}8 {>d>c}8 {>g>f}8 {>f>e}8 {>g>f}8 {>>cg}8 {>>c#a-}1 ^1 {>e>c}2 ^8 {>cg}8 {>e>c}8 {>g>g}8 {>g>f}8 {>f>e}8 {>e>d}8 {>d>c}8 {>g>f}8 {>f>e}8 {>e>d}8 {>d>c}8 {>c#b-}1 ^2. {>f>c#}4 {>f#>d}2 ^8 {>da}8 {>f#>d}8 {>a>a}8 {>a>g}8 {>g>f#}8 {>f#>e}8 {>e>d}8 {>a>g}8 {>g>f#}8 {>a>g}8 {>>da}8 {>>e-b-}1 ^1 {>f#>d}4. {>da}4. {>f#>d}8 {>a>a}8 {>a>g}8 {>g>f#}8 {>f#>e}8 {>e>d}8 {>a>g}8 {>g>f#}8 {>f#>e}8 {>e>d}8 {>e->c}1 ^2. {>g>e-}4 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 {g>c}4. {>cg}4. {b->cf}4 {a->c#}1 {g>c}4. {>cg}4. {b->f}4 {>c#a-}1 {b>e}4. {>eb}4. {>dea}4 {>cf}1 {b>e}4. {>eb}4. {>da}4 {>f>c}2. {>f#>e-}4 r1 r1 r1 r1 r1 r1 r1 r1`,
+  },
+  trainerbattle: {
+    title: "Battle! (Trainer Battle) (Pokémon)",
+    text: `; Battle! (Trainer Battle): Pokémon Diamond and Pearl (DS, 2006)
+; F minor, 4/4 at 190. The trainer battle theme,
+; transcribed from the vgmusic.com MIDI: an eleven-bar
+; intro, then the loop the battle settles into, marked
+; with L. Lead on synth lead, bass on triangle, kit on
+; noise.
+A t190 @12 v13 o7 r1 c8 <b16 >c16 c#4. c16 c#16 d4 e-8 d16 e-16 e4. e-16 e16 f4 <<c8 r4 c8 r4 c8 r8 c8 r8 <g8 r8 >c8 c#8 <b-8 >c#8 c8 r4 c8 r4 c8 r8 c8 r8 <g8 r8 >c8 c#8 e-8 e8 g8 r4 g8 r4 g8 r8 g8 r8 c8 r8 g8 a-8 f8 a-8 g8 r4 g8 r4 g8 r8 g8 r8 c8 r8 g8 a-8 b-8 b8 L {<<ce}1 {<<<b->f}1 {<<eg}1 {<<df}1 {<<ce}1 {<<<b->f}1 {<<eg}1 {<<fb-}2 {<<fa}4 {<<fb-}4 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 c1 ^2 <b-8. >c8. <b-8 a1 f1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 >>c4. c#4 c8 <b-8 >c#8 c4. c#4 c8 <b-8 >c#8 c4. c#4 c8 <b-8 >c#8 c4. c#4 c8 <b-8 >c#8 c4. c#4 c8 <b-8 >c#8 c8 c#8 e-8 f8 f#8 c8 c#8 <b-8 r1 r1 r1 r1 r1 r1 r1 r1
+B @13 v9 o4 r1 r1 b-16 a16 a-16 g16 a-16 g16 f#16 f16 f#16 f16 e16 e-16 e16 e-16 d16 c#16 <c8 f8 a-8 g8 c8 g8 c#8 f8 c8 f8 a-8 g8 c8 g8 c#8 f8 c8 f8 a-8 g8 c8 g8 c#8 f8 c8 f8 a-8 g8 c8 g8 c#8 f8 c8 f8 a-8 g8 c8 g8 c#8 f8 c8 f8 a-8 g8 c8 g8 c#8 f8 c8 f8 a-8 g8 c8 g8 c#8 f8 c8 f8 a-8 g8 c8 g8 c#8 f8 L r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 >d16 r16 d16 r16 d16 r4. r16 d16 r8 e16 f2 d2 e16 r16 e16 r16 e16 r4. r16 e16 r8 f16 g2 e2 f16 r16 f16 r16 f16 r4. r16 f16 r8 g16 a-2 f2 g16 r16 g16 r16 g16 r4. r16 g16 r8 a16 b-2 g4 b-4 {ca>c}1 {fa}1 {cfa>c}1 {ca>cf}1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 >f4. f#4 f8 e-8 f#8 f4. f#4 f8 e-8 f#8 f4. f#4 f8 e-8 f#8 f4. f#4 f8 e-8 f#8 <<c8 f8 a-8 g8 c8 g8 c#8 f8 c8 f8 a-8 g8 c8 g8 c#8 f8 c8 f8 a-8 g8 c8 g8 c#8 f8 c8 f8 a-8 g8 c8 g8 c#8 f8 c8 f8 a-8 g8 c8 g8 c#8 f8 c8 f8 a-8 g8 c8 g8 c#8 f8 c8 f8 a-8 g8 c8 g8 c#8 f8 c8 f8 a-8 g8 c8 g8 c#8 f8 c8 f8 a-8 g8 c8 g8 c#8 f8 c8 f8 a-8 g8 c8 g8 c#8 f8 c8 f8 a-8 g8 c8 g8 c#8 f8 c8 f8 a-8 g8 c8 g8 c#8 f8
+C @4 v12 o4 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 c16 r16 <g16 r16 g16 r16 >c16 r16 <g16 r16 g16 r16 >c16 r16 <g16 r1 r16 >c#16 r16 <a-16 r16 a-16 r16 >c#16 r16 <a-16 r16 a-16 r16 >c#16 r16 <a-16 r1 r16 b-16 r16 f16 r16 f16 r16 b-16 r16 f16 r16 f16 r16 b-16 r16 f16 r1 r16 >c#16 r16 <a-16 r16 a-16 r16 >c#16 r16 <a-16 r16 a-16 r16 >c#16 r16 <a-16 r1 r16 >c16 r16 <g16 r16 g16 r16 >c16 r16 <g16 r16 g16 r16 >c16 r16 <g16 r1 r16 >c#16 r16 <a-16 r16 a-16 r16 >c#16 r16 <a-16 r16 a-16 r16 >c#16 r16 <a-16 r1 r16 >e-16 r16 <b-16 r16 b-16 r16 >e-16 r16 <b-16 r16 b-16 r16 >e-16 r16 <b-16 r1 r16 >f#16 r16 c#16 r16 c#16 r16 f#16 r16 c#16 r16 c#16 r16 f#16 r16 c#16 r2 r16 <f4 <f4 r2 >f#4 <f#4 r2 >a-4 <a-4 r2 >b-4 <b-4 r2 >f4 <f4 r2 >f#4 <f#4 r2 >a-4 <a-4 r2 >b-4 <b-4 >c4 r1 r1 r1 r1 r1 r1 r1 r2. >c1 ^2 <g4. >c16 <g16 >c1 ^2 <g2
+D @5 v6 o2 r1 r1 c16 r8. c16 r8. c16 r8. c4 c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r16 c16 r16 c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r16 c16 r16 c16 r8. c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 L c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r8. c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r4. r16 c16 r4. r16 c16 r8. c16 r8. c16 r8. c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r1 r1 r1 r1 r1 r1 r1 r16 c16 r8. c16 r8. c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r8. c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16
+E @8 v8 o6 r1 e8 e-16 d16 e-8 d16 c#16 d8 c#16 c16 c#8 c16 <b16 >c8 <b16 b-16 b8 b-16 a16 b-8 a16 a-16 a8 a-16 g16 <g8 r4 g8 r4 g8 r8 g8 r4. g8 a-4. g8 r4 g8 r4 g8 r8 g8 r4. g8 a-4. >c8 r4 c8 r4 c8 r8 c8 r4. c8 c#4. c8 r4 c8 r4 c8 r8 c8 r4. c8 c#4. L <<g4. >c4. g2 f4 e4 c8 d8 c16 r8 d16 e2 d16 r8 e16 f4 a-4 g4 f4 <g4. >c4. g2 f4 e4 c8 d8 c16 r8 d16 e2 g16 r8 a16 b-2 a4 b-4 <g16 r8 e4 ^16 >c8 r16 <g4 ^16 >e16 r8 c2. ^16 <b-16 r8 f4 ^16 >d16 r8 <b-4 ^16 >f16 r8 d2. ^16 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1`,
+  },
+  dialgapalkia: {
+    title: "Battle! (Dialga / Palkia) (Pokémon)",
+    text: `; Battle! (Dialga / Palkia): Pokémon Diamond and Pearl (DS, 2006)
+; C minor, 4/4 at 180. The legendary battle at the top
+; of Mt. Coronet, transcribed from PsytroniX's MIDI
+; (vgmusic.com): the opening statement of the arrangement,
+; lead on synth lead, bass on triangle, kit on noise.
+A t180 @12 v13 o6 c8 <g8 e8 g8 >c8 <g8 e8 g8 e8 g8 >c8 <g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 e8 g8 >c8 <g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 e8 g8 >c8 <g8 >c8 <g8 e8 g8 >c#8 <a-8 f8 a-8 f8 a-8 >c#8 <a-8 >c#8 <a-8 f8 a-8 f8 a-8 >c#8 <a-8 >c#8 <a-8 f8 a-8 f8 a-8 >c#8 <a-8 >c#8 <a-8 f8 a-8 f8 a-8 >c#8 <a-4 r1 r1 r1 r2. r8 <g4 a-4 g4 >c#4 c4 <a2 a-4. r1 r2. r8 >c4 c#4 c4 f#4 f4 e2 e-4 >c8 <g8 e8 g8 >c8 <g8 e8 g8 e8 g8 >c8 <g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 e8 g8 >c8 <g8 >c8 <g8 e8 g4 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r2. r8 >>c8 <g8 e8 g8 >c2 ^8 <g8 e8 g8 >c2 ^8 <g8 e8 g8 >c2 ^8 <g8 e8 g8 r1 r1 r1 r1 r1 r2. <<c8 e-8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 a-8 e-8 c8 e-8 a-8 e-8 c8 e-8 a-8 e-8 c8 e-8 a-8 e-8 c8 e-8 a-8 e-8 c8 e-8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 a-8 e-8 c8 e-8 a-8 e-8 c8 e-8 a-8 e-8 c8 e-8 a-8 e-8 c8 e-8 a-8 e-8 c8 e-8 >c8 <g8 e8 g8
+B @8 v9 o5 c8 <g8 e8 g8 >c8 <g8 e8 g8 e8 g8 >c8 <g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 e8 g8 >c8 <g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 e8 g8 >c8 <g8 >c8 <g8 e8 g8 >c#8 <a-8 f8 a-8 f8 a-8 >c#8 <a-8 >c#8 <a-8 f8 a-8 f8 a-8 >c#8 <a-8 >c#8 <a-8 f8 a-8 f8 a-8 >c#8 <a-8 >c#8 <a-8 f8 a-8 f8 a-8 >c#8 <a-4 r1 r1 r1 r1 r1 r1 r1 r1 r1 r2. r8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 e8 g8 >c8 <g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 e8 g8 >c8 <g8 >c8 <g8 e8 g4 r1 r1 r1 r1 r1 r1 >>c4. e2 c4. e2. c4. e2 c#4. f2. c4. e2 <b4. >e-2 ^8 <c4 c#4 f#2 f4 d2 f4 c#1 c1 r2 <c#2 c4 <a2 >c4 c#2 <c#8 f8 a-8 >c#8 d2 <c8 g8 b8 >d8 e1 ^1 ^1 ^2 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 r1 >c8 c#8 <b-8 >c#8 c4. c#8 <b-8 >c#8 c4. c#8 e-8 f8 e-8 c#8 c8 <b-8 a-8 a8 f#8 a8 a-4. a8 f#8 a8 a-4. a8 b8 >c#8 <b8 a4 b8 >c8 c#8 <b-8 >c#8
+C @4 v12 o2 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 <b-8 >e-8 <b-8 >e-8 <b-8 >e-8 <b-8 >e-8 <b-8 >e-8 <b-8 >e-8 <b-8 >e-8 <b-8 >e-8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 a-8 f8 e8 c#8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c8 e8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c8 e8 c8 e8 c8 e8 c8 e8 <b8 >e-8 <b8 >e-8 <b8 >e-8 <b8 >e-8 c8 e8 c8 e8 c8 e8 c8 e8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c8 e8 c8 e8 c8 e8 c8 e8 <b8 >e-8 <b8 >e-8 <b8 >e-8 <b8 >e-8 c8 e8 c8 e8 c8 e8 c8 e8 c#8 f8 c#8 f8 c#8 f8 c#8 f8 c8 e8 c8 e8 c8 e8 c8 e8 <b8 >e-8 <b8 >e-8 c8 e8 g8 b8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 e8 g8 >c8 <g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 >c8 <g8 e8 g8 e8 g8 >c8 <g8 >f8 d8 <b8 a-8 f#8 f8 d8 c#8 c8 c#8 <b-8 >c#8 c4. c#8 <b-8 >c#8 c4. c#8 e-8 f8 e-8 c#8 c8 <b-8 a-8 a8 f#8 a8 a-4. a8 f#8 a8 a-4. a8 b8 >c#8 <b8 a4 b8 >c8 c#8 <b-8 >c#8 c4. c#8 <b-8 >c#8 c4. c#8 e-8 f8 e-8 c#8 c8 <b-8 a-8 a8 f#8 a8 a-4. a8 f#8 a8 a-4. a8 b8 >c#8 <b8 a4 b8 >c8 c#8 <b-8 >c#8 c4. c#8 <b-8 >c#8 c4. c#8 e-8 f8 e-8 c#8 c8 <b-8 a-8 a8 f#8 a8 a-4. a8 f#8 a8 a-4. a8 b8 >c#8 <b8 a4 b8 >c8 c#8 <b-8 >c#8
+D @5 v6 o2 r1 r1 r1 r2. r8 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r16 c16 r4. r16 c16 r4. r16 c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8. c16 r8.
+E @8 v8 o4 c1 ^1 ^1 ^1 ^1 ^1 c#1 ^1 ^1 ^1 a-1 c#1 <c4 c#4 c4 g4 f#4 d2 c#4 e-2. ^8 d16 c#16 c1 >c4 c#4 c4 g4 f#4 d2 c#4 e-1 e1 ^1 ^1 <g1 ^1 a-4 g4 f4. e8 f4 g4 a-8 b-8 >c#8 <b-8 >c1 ^1 <f4 g4 f4. e8 f8 g8 b-8 >c#8 <a-8 b-8 >c#8 f8 g1 ^1 <c1 c#1 c1 <b1 >c1 c#1 c1 <b1 >c1 c#1 c1 <b2. ^8 >g1 ^1 ^1 ^1 ^2 ^8 >c1 ^1 ^2 <a-1 ^1 ^2 >c1 ^1 ^2 <a-1 ^1 ^2 >c1 ^1 ^2 <a-1 ^1 ^2 >c2`,
+  },
+  goldenrod: {
+    title: "Goldenrod City (Pokémon)",
+    text: `; Goldenrod City: Pokémon HeartGold and SoulSilver (DS, 2009)
+; 4/4 at 136. Johto's big city, transcribed from
+; MetaKnightMK's HGSS MIDI (vgmusic.com): the Gold and
+; Silver melody in its DS arrangement, all three parts
+; on piano and cello, the way the other towns here play.
+A t136 @11 v10 o5 r1 r1 r1 r1 r8 {c#f}16 r8. {<a->c#}16 r16 {<a->e-}16 r8. {<a->c}8. r16 {<f>c#}8 {<f>cc#}16 r16 {<fb-}8 {<fb->c}16 r16 {<fa-}4. ^16 r8. {<f#b-}16 r8. {<a->c#}16 r16 {<f#b-}16 r16 {c#b-}16 r16 {ca-}8 {<b->cf#a-}16 r16 {<b->f}8 {<b->cff#}16 r16 {ca-}8 {cfa-}16 r16 {<a->e-}4. ^16 r8. {<f>c#}4 ^16 r16 {<e->c}16 r8. {<a->e-}16 r4 r16 {<f>c#}16 r4 r16 {<e->c}16 {<db}16 {<c#b-}16 r16 {<ca-}4 r8 {<<b->f#}16 r4 r16 {<<b->f#}4 {<c#b-}4 {<ca-}16 r8. {<ca-}8. r16 {<c#b-}4 {<e->c}8. r16 c#4. {c#f}16 r8. c#4 ^16 r16 c4. {ce-}16 r8. c4 ^16 r16 <b-4. {b->c#}16 r8. b-4 ^16 r16 >c16 r8. <a-4 b-4 a-16 b-16 >c16 r16 c#4. {c#f}16 r8. c#4 ^16 r16 c4. {ce-}16 r8. c16 r16 e-16 c#16 c16 r16 <b-4. {b->c#}16 r8. b-4 ^16 r16 >c16 r8. <a-4 b-4 >c8. r1 r1 r1 r1 r16
+B @11 v8 o4 c#16 r8 a-16 {>c#f}16 r8 a-16 <a-16 r8 >a-16 {>c#f}16 r8 a-16 e-16 r8 b-16 {>c#f#}16 b-16 r16 {>c#f#}16 <a-16 r8 >b-16 {>c#f#}16 r8 b-16 c#16 r8 a-16 {>c#f}16 r8 a-16 <a-16 r8 >a-16 {>c#f}16 r8 a-16 {e-b->c#f#}16 r4. r16 {<a->a>cf}4 {<a->a>ce-}4 c#16 a-16 r16 >c#16 f16 r8. <c16 a-16 r16 >c16 e-16 r8. <<b-16 >f16 r16 a-16 >c#16 r8. <<a-16 >e-16 r16 a-16 >c16 r8. <<f#16 >c#16 r16 f#16 b-16 r8. <e-16 >c#16 r16 f#16 b-16 r8. {<a->>c}16 r8. {<a->>c}16 e-16 r16 >c16 {<<b->>c#}16 <f16 r16 >c#16 {<c>e-}16 <a-16 r16 >e-16 <c#16 r8 a-16 {>c#f}16 r8. c16 r8 a-16 {>ce-}16 r8. <b-16 r8 >f16 {b->c#}16 r8. <a-16 r8 >e-16 {a->c}16 r8. <f#16 r8 >f16 {b->c#}16 r8. <e-16 r8 >f#16 {b->c#}16 r8. {<a->a->c}16 r8. {<a->a->c}16 r8. {<b->b->c#}16 r8. {c>ce-}16 r8. {f>c#}4. ^16 {a->f}16 r8. {f>c#}4 ^16 {e->c}4. r16 {a->e-}16 r8. {e->c}4 ^16 {c#b-}4. r16 {f#>c#}16 r8. {c#b-}4 ^16 {a->c}16 r8. {e-a-}8. r16 {e-b-}8. r16 {e->c}8. r4 f16 {>c#f}16 f16 r16 {>c#f}16 r8. f16 {>c#f}16 f16 r16 {>c#f}16 r8. e-16 {>ce-}16 e-16 r16 {>ce-}16 r8. e-16 {a->c}16 e-16 r16 {a->c}16 r8. c#16 {f#b-}16 c#16 r16 {f#b-}16 r8. f16 {b->c#}16 f16 r16 {b->c#}16 {a->c}8 r8 {e-a-}4 {fb-}4 {e->c}4 c#16 r8 a-16 {>c#f}16 r8 a-16 <a-16 r8 >a-16 {>c#f}16 r8 a-16 e-16 r8 b-16 {>c#f#}16 b-16 r16 {>c#f#}16 <a-16 r8 >b-16 {>c#f#}16 r8 b-16 c#16 r8 a-16 {>c#f}16 r8 a-16 <a-16 r8 >a-16 {>c#f}16 r8 a-16 {e-b->c#f#}16 r4. r16 {<a->a>cf}4 {<a->a>ce-}4
+C @9 v9 o4 c#16 r4. r16 <a-16 r4. r16 >e-16 r4. r16 <a-16 r4. r16 >c#16 r4. r16 <a-16 r4. r16 >e-16 r4. r16 <a-4 <a-16 b-16 r16 >c16 c#16 r8 c#16 f16 r8 c#16 c16 r8. a-16 r8 c16 <b-16 r8. >b-16 r8 <b-16 a-16 r8. >a-16 r8 <a-16 f#16 r8. >f#16 r8 c#16 e-16 r8. b-16 r8 e-16 <a-16 r8. a-16 r8. b-16 r8. a-16 b-16 r16 >c16 c#16 r8 c#16 f16 r8 c#16 c16 r8. a-16 r8 c16 <b-16 r8. >b-16 r8 <b-16 a-16 r8. >a-16 r8 <a-16 f#16 r8. >f#16 r8 c#16 e-16 r8. b-16 r8 e-16 <a-16 r8. a-16 r8. b-16 r8. a-16 b-16 r16 >c16 c#16 r8 c#16 f16 r8 c#16 <a-16 r8 >c#16 f16 r8 c#16 c16 r8. a-16 r8 c16 <a-16 r8. >a-16 r8 <a-16 b-16 r8. >f#16 r8 <b-16 f#16 r8. >f#16 r8 e-16 <a-16 r8. a-16 r8. b-16 r8. a-16 b-16 r16 >c16 c#16 r8 c#16 f16 r8 c#16 <a-16 r8 >c#16 f16 r8 c#16 c16 r8. a-16 r8 c16 <a-16 r8. >e-16 r8 <a-16 b-16 r8. >f#16 r8 c#16 <f#16 r8. >f#16 r8 c#16 <a-16 r8. a-16 r8. b-16 r8. a-16 b-16 r16 >c16 >c#16 r4. r16 <a-16 r4. r16 >e-16 r4. r16 <a-16 r4. r16 >c#16 r4. r16 <a-16 r4. r16 >e-16 r4. r16 <a-4 r4`,
+  },
+  newbark: {
+    title: "New Bark Town (Pokémon)",
+    text: `; New Bark Town: Pokémon HeartGold and SoulSilver (DS, 2009)
+; D major, 4/4 at 100. The town where the Johto games
+; start, transcribed from the vgmusic.com MIDI: the
+; Gold and Silver melody HeartGold and SoulSilver kept.
+; A one-bar intro, then the loop, marked with L.
+A t100 @11 v10 o5 r2. d8 e8 L f#4 a4 g8 f#8 e8 g8 f#4. d8 <a4. g16 a16 b4 >d4 e8 d8 c#8 d8 e4. f#8 e4 r8 d16 e16 f#4 a4 b-8 a8 g8 b-8 a4. >c#8 d4. <e16 f#16 g4. a8 b2 a4. g16 f#16 e4 r1 r1 r1 r1 r1 r1 r1 r1 r8 d16 e16
+B @11 v8 o4 r1 L f#16 r16 d16 r16 a8 d16 r16 f#16 r16 d16 r16 b-8 g16 r16 f#16 r16 d16 r16 b8 f#16 r16 f#16 r16 d16 r16 >c8 <f#16 r16 <b16 r16 g16 r16 >d8 <g16 r16 g16 r16 f#16 r16 >e8 <a-16 r16 b16 r16 g16 r16 >g8 f#8 r2 f#16 r16 d16 r16 a8 d16 r16 f#16 r16 d16 r16 b-8 g16 r16 f#16 r16 d16 r16 b8 d16 r16 f#16 r16 d16 r16 >c8 <f#16 r16 <b16 r16 g16 r16 >e8 <g16 r16 a16 r16 f#16 r16 >e-8 <a-16 r16 a16 r16 f#16 r16 >e8 <b16 r1 r1 r1 r1 r1 r1 r1 r1 r2 r16
+C @9 v9 o5 r1 r1 r1 r1 r1 r1 r1 r1 r1 d8 <b8 >d8 f#4 g4 d8 c#8 <a8 >c#8 g4 a4 e8 d8 <b8 >d8 f#4 g4 d8 c#8 <a8 >c#8 g4 a4 b8 d8 <b8 >d8 f#4 g4 d8 c#8 <a8 >c#8 g4 a4 e8 d8 <b8 >d8 f#4 g4 d8 c#8 <a8 >c#8 g4 a4 b8`,
   },
 };
 
@@ -1311,7 +1491,21 @@ function renderResult(song, buffer, renderMs) {
   };
 }
 
-async function renderSong(song) {
+// A no-op task handle for quiet renders. A caller that
+// reports a render as one loader line of its own can mute
+// the render's per-step tasks (the single render, the
+// bins, the verification) through this handle, so they
+// stand down rather than flood the batch with the render's
+// internals. The render itself runs exactly as it did;
+// only its reporting is muted.
+const QUIET_TASK = {
+  update() {},
+  status() {},
+  complete() {},
+  fail() {},
+};
+
+async function renderSong(song, quiet = false) {
   const sr = 44100;
   const ctx = buildOfflineGraph(
     song, song.channels.map((_, i) => i), sr, null);
@@ -1322,7 +1516,7 @@ async function renderSong(song) {
   // fallback, or the verification retry. The loader only
   // observes; the render runs exactly as it did, and a
   // failure reaches the handle before it propagates.
-  const work = registerTask("rendering " + songName(song));
+  const work = quiet ? QUIET_TASK : registerTask("rendering " + songName(song));
   try {
     const buffer = await ctx.startRendering();
     work.complete();
@@ -1440,15 +1634,14 @@ function mixBuffers(a, b, frames, sr) {
 
 // A bin's loader label: the song's name, then the channel
 // or channels the bin carries, by their letters, so the
-// loader's expanded panel reads as the steps the render
-// really took.
+// boot view reads as the steps the render really took.
 function binLabel(song, bin) {
   const letters = bin.map((ci) => song.channels[ci].letter);
   return songName(song) + " · channel" +
     (letters.length > 1 ? "s " : " ") + letters.join("+");
 }
 
-async function renderSongParallel(song) {
+async function renderSongParallel(song, quiet = false) {
   const sr = 44100;
   const stepDur = 60 / song.tempo / 4;
   const frames = Math.ceil(song.steps * stepDur * sr);
@@ -1463,7 +1656,8 @@ async function renderSongParallel(song) {
   // the render settles; a failed bin fails its task with
   // the reason and rethrows, so renderSongBest's fallback
   // sees the failure exactly as it did.
-  const binWork = bins.map((bin) => registerTask(binLabel(song, bin)));
+  const binWork = bins.map((bin) =>
+    quiet ? QUIET_TASK : registerTask(binLabel(song, bin)));
   // The pairwise mixdown chain: mixes run one at a time, in
   // arrival order, so the buffers alive at once stay at the
   // mixdown, the arriving bin and the mix being rendered. A
@@ -1508,17 +1702,17 @@ async function renderSongParallel(song) {
 // heavy songs, the plain single render otherwise, and the
 // single render again if anything in the parallel path
 // fails.
-async function renderSongBest(song) {
+async function renderSongBest(song, quiet = false) {
   const notes = song.channels.reduce((a, c) => a + c.notes.length, 0);
   if (notes >= PARALLEL_MIN_NOTES && planBins(song).length > 1) {
     try {
-      return await renderSongParallel(song);
+      return await renderSongParallel(song, quiet);
     } catch {
       // A failed context or a refused buffer falls back to
       // the single render for this song, as if never split.
     }
   }
-  return renderSong(song);
+  return renderSong(song, quiet);
 }
 
 /* ----- obtaining a render: the gate ----- */
@@ -1543,11 +1737,11 @@ async function renderSongBest(song) {
 // re-render while a loop is playing leaves the status alone.
 const rendersInFlight = new Map();
 
-async function obtainRender(song, { announce = true } = {}) {
+async function obtainRender(song, { announce = true, quiet = false } = {}) {
   const key = renderCacheKey(song);
   const shared = rendersInFlight.get(key);
   if (shared) return shared;
-  const pending = obtainVerifiedRender(song, key, announce);
+  const pending = obtainVerifiedRender(song, key, announce, quiet);
   rendersInFlight.set(key, pending);
   try {
     return await pending;
@@ -1558,7 +1752,7 @@ async function obtainRender(song, { announce = true } = {}) {
   }
 }
 
-async function obtainVerifiedRender(song, key, announce) {
+async function obtainVerifiedRender(song, key, announce, quiet = false) {
   // The gate registers no task of its own: each step of the
   // work reports itself to the corner loader as its own
   // task, so the batch for one render reads as the steps it
@@ -1568,7 +1762,9 @@ async function obtainVerifiedRender(song, key, announce) {
   // one inside renderSong, and verification registers its
   // own below. The loader only observes; the gate runs
   // exactly as it did, and each failure reaches the task
-  // that owns the step that failed.
+  // that owns the step that failed. A quiet render mutes
+  // every one of those per-step tasks through QUIET_TASK:
+  // the gate's steps are the same steps, unreported.
   if (announce && !samplesReady) setStatus("loading samples\u2026");
   await loadSamples();
   const hit = await readRender(key);
@@ -1578,7 +1774,7 @@ async function obtainVerifiedRender(song, key, announce) {
     // verification is the step that ran: its task completes
     // on the spot, carrying the honest label.
     const stepDur = 60 / song.tempo / 4;
-    const work = registerTask("verifying " + songName(song));
+    const work = quiet ? QUIET_TASK : registerTask("verifying " + songName(song));
     work.status("from cache");
     work.complete();
     return {
@@ -1588,8 +1784,8 @@ async function obtainVerifiedRender(song, key, announce) {
     };
   }
   if (announce) setStatus("rendering\u2026");
-  let rendered = await renderSongBest(song);
-  const work = registerTask("verifying " + songName(song));
+  let rendered = await renderSongBest(song, quiet);
+  const work = quiet ? QUIET_TASK : registerTask("verifying " + songName(song));
   if (announce) setStatus("verifying\u2026");
   let check = checkBuffer(rendered.buffer);
   if (!check.ok) {
@@ -1603,7 +1799,7 @@ async function obtainVerifiedRender(song, key, announce) {
     // the task fails with the check's reason, and the throw
     // tells every caller so.
     if (announce) setStatus("rendering\u2026");
-    rendered = await renderSong(song);
+    rendered = await renderSong(song, quiet);
     check = checkBuffer(rendered.buffer);
     if (!check.ok) {
       const err = verifyError(check.reason);
@@ -1701,8 +1897,29 @@ async function startPlayback() {
   await loadSamples();
   if (gen !== playGeneration) return; // a stop landed while starting
   if (player.dirty || !player.rendered) {
-    const rendered = await obtainRender(player.song);
-    if (gen !== playGeneration) return; // a stop landed while rendering
+    const song = player.song;
+    const rendered = await obtainRender(song);
+    if (gen !== playGeneration) {
+      // A stop landed while rendering. The render is
+      // verified and paid for; if its song is still the
+      // current one, stage it before standing down, so
+      // the play gate tells the truth about a song that
+      // is in fact ready. With no catalogue pass warming
+      // every song at load, this landing may be the only
+      // one this pick ever gets, and dropping it would
+      // leave the gate closed behind nothing.
+      if (player.song === song) {
+        player.rendered = rendered;
+        player.dirty = false;
+        player.pending = null;
+        renderedKeys = keySetOf(song);
+        pendingRenderKeys = null;
+        window.__lastRender = rendered;
+        refreshPlayGate();
+        setStatus(readyText());
+      }
+      return;
+    }
     player.rendered = rendered;
     player.dirty = false;
     player.pending = null;
@@ -1994,6 +2211,24 @@ function songChanged(parsed, { restart = false } = {}) {
         player.pending = rendered;
         pendingRenderKeys = keySetOf(parsed);
         window.__lastRender = rendered;
+      }
+      if (player.song === parsed && !player.playing) {
+        // A stop landed while this render ran. Stage it
+        // the way the stopped path stages its render, so
+        // the picked song is ready to play instead of
+        // sitting dirty behind a gate nothing reopens:
+        // with no catalogue pass warming every song at
+        // load, this landing is the only one this pick
+        // will ever get.
+        player.rendered = rendered;
+        player.dirty = false;
+        player.pending = null;
+        renderedKeys = keySetOf(parsed);
+        pendingRenderKeys = null;
+        window.__lastRender = rendered;
+        refreshNoteStates();
+        refreshPlayGate();
+        setStatus(readyText());
       }
     })
     .catch(() => {
@@ -2360,7 +2595,7 @@ function materialiseWindow(force = false) {
   view.start = start;
   view.end = end;
   const cur = keySetOf(song);
-  const ghosts = ghostSpans(renderedKeys, cur);
+  const ghosts = MAKER_EDITING_ENABLED ? ghostSpans(renderedKeys, cur) : [];
   for (const entry of view.strips) {
     for (const b of entry.blocks) b.remove();
     entry.blocks = [];
@@ -2371,8 +2606,8 @@ function materialiseWindow(force = false) {
       if (lane === undefined) return;
       if (step + len <= start || step >= end) return;
       const span = noteSpan({ step, len }, cell);
-      const el = document.createElement("button");
-      el.type = "button";
+      const el = document.createElement(MAKER_EDITING_ENABLED ? "button" : "div");
+      if (MAKER_EDITING_ENABLED) el.type = "button";
       el.className = "gblock " + cls;
       el.style.left = `${span.left}px`;
       el.style.width = `${span.width}px`;
@@ -2384,7 +2619,7 @@ function materialiseWindow(force = false) {
       entry.blocks.push(el);
     };
     for (const n of entry.ch.notes) {
-      const pending = renderedKeys && !renderedKeys.has(noteKey(entry.ch.letter, n));
+      const pending = MAKER_EDITING_ENABLED && renderedKeys && !renderedKeys.has(noteKey(entry.ch.letter, n));
       addBlock(n.midi, n.step, n.len, pending ? "c-on c-pending" : "c-on", n);
     }
     for (const g of ghosts) {
@@ -2534,6 +2769,7 @@ function gridEdit(ch, step, midi) {
 }
 
 gridEl.addEventListener("click", (event) => {
+  if (!MAKER_EDITING_ENABLED) return;
   const song = player.song;
   if (!song) return;
   let ch, step, midi;
@@ -2848,7 +3084,14 @@ function parseBoxText() {
 }
 
 let textTimer = 0;
+// Read-only mode: the notes box is a display, not an editor.
+if (!MAKER_EDITING_ENABLED && textEl) {
+  textEl.readOnly = true;
+  textEl.setAttribute("aria-readonly", "true");
+  document.querySelector(".maker")?.classList.add("maker--readonly");
+}
 textEl.addEventListener("input", () => {
+  if (!MAKER_EDITING_ENABLED) return;
   fitText();
   clearTimeout(textTimer);
   textTimer = setTimeout(() => {
@@ -2925,6 +3168,16 @@ const renderTask = (async () => {
     renderMs: rendered.renderMs,
   };
 })();
+// Nothing else renders at load. Every other song in the
+// catalogue renders on demand, the first time it is
+// picked: the pick runs through songChanged's background
+// render while stopped and the swap render while playing,
+// or through the play gate's obtainRender when play is
+// pressed first, and each finished render lands in the
+// same persistent cache, so a song costs one render in
+// its life, paid by the visit that first asks to hear it,
+// not by every page load up front.
+
 runBoot(
   [
     { label: "loading samples", promise: samplesTask, selfReports: true,
@@ -2935,6 +3188,11 @@ runBoot(
         : `rendered in ${Math.round(r.renderMs)} ms`) },
     { label: "syncing clock", promise: clockTask,
       format: (r) => r.value },
+    // A line for work nobody loads: the fonts arrive with
+    // the page itself, so the line says so instead of
+    // wearing an invented figure.
+    { label: "self-hosted fonts", promise: Promise.resolve(),
+      format: () => "loaded statically" },
   ],
   { t0: bootT0 }
 );

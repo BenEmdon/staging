@@ -1,8 +1,8 @@
 import { attach } from "./dither.js";
-import { animateWordmark } from "./wordmark.js";
+import { animateWordmarkLamp } from "./wordmark.js";
 import { createThemeScene } from "./theme-scene.js";
 import { announceBootTask, whenBootTask } from "./boot-tasks.js";
-import { runBoot } from "./boot.js?v=20261122n";
+import { runBoot } from "./boot.js?v=20261122s";
 
 const THEME_KEY = "theme";
 // The cycle the scene control walks. "system" is where everyone starts, and it is
@@ -113,126 +113,129 @@ function setUp() {
       .catch(() => resolvePortrait(false));
   }
 
-  /* ---------- hiring bloom ---------- */
+  /* ---------- hiring bloom: the pointer is the light ---------- */
 
-  // Display-style pixels, driven by the pointer rather than a loop. Cells
-  // sit on a fixed 8px grid inside the block, behind the text, and each
-  // cell fills its whole grid square, so neighbouring lit cells merge
-  // into clusters instead of staying the separate sparkles the old effect
-  // kept. A 4x4 Bayer threshold table, tiled over the grid, decides which
-  // cells join a bloom at which strength: the fringe breaks into teeth
-  // and single cells, the core packs solid, and the same pointer path
-  // grows the same bloom every time, because nothing here is random.
+  // Ben's direction after the perimeter version (PR #155) shipped, in
+  // his words: the glistening should answer where the mouse is inside
+  // the box, like light glistening off a crystal, as if there is light
+  // inside, and it should sit on the OUTSIDE of the border. It should
+  // not animate on its own while the mouse hovers: it animates in
+  // response to the mouse moving, as if the mouse carries the source
+  // of the light. On mobile, the scroll carries the light instead.
   //
-  // A cell carries a level, one of three solid shades stepped from the
-  // block's ground toward the accent. The tick moves every cell one level
-  // toward its target, never more, so a bloom ignites cluster by cluster
-  // while the pointer lingers and steps back down in place when it
-  // leaves. Nothing drifts and nothing fades: a cell is swapped whole, on
-  // the 75ms tick, the site's own --motion-step.
+  // The model (simplified 2026-11-22, Ben: "something simpler that
+  // can render faster more frequently. More efficiently."): the
+  // hiring block is wrapped in a frame layer, and the cells live on
+  // the fixed 8px grid in a field OUTSIDE the block's border, twelve
+  // cells beyond its box along each edge. The field is a cross, not
+  // a rectangle: a cell must share the block's column span or its
+  // row span, so the flare never reaches diagonally past a corner
+  // into the space beside a neighbouring section. No cell ever sits
+  // inside the border, so the copy stays completely clear (the
+  // PR #155 readability rule carries over whole), and no cell paints
+  // over a neighbouring block either: the field stops at the
+  // divider, the sections, the header and the footer, and at the
+  // screen's horizontal edges, so the light reads as pixels shining
+  // through from behind the block and spilling into the margins
+  // around it. The light's position is the pointer's position inside
+  // the box, or the block's centre on keyboard focus, or a point
+  // that travels with scroll progress on touch devices.
   //
-  // The pointer's speed shapes the bloom, the way it shaped the sparkle
-  // before it: pointer velocity is the input, the pixels stay put. A fast
-  // pass keeps a bloom source's energy low, so only a few low-threshold
-  // cells scatter behind it. Resting or creeping builds the energy, the
-  // radius widens, and the core deepens through the shades. Touch gets
-  // the same bloom under a press or drag, and a tap leaves a pulse that
-  // swells and settles. Keyboard focus parks a gentle bloom behind the
-  // label. Reduced motion gets one still bloom, drawn once, never ticked.
+  // Everything about a cell that does not depend on the light is
+  // computed ONCE, when the field is built: its position, its
+  // distance band from the border, its Bayer threshold, its rung
+  // cap, its facet value, its glint hash, and the two coefficients
+  // of its facet driver. The falloff curve lives in a lookup table.
+  // An update then walks the precomputed cells with a squared-
+  // distance compare, takes the strength from the table for the
+  // few cells inside the radius, and repaints only the cells whose
+  // rung actually changed. Updates ride requestAnimationFrame, so
+  // pointer and scroll events repaint as often as the display
+  // allows without ever recomputing the field. The grid is counted
+  // in border-box pixels (offsetWidth/offsetHeight): counted from
+  // the content box, the first row below the block could land on
+  // the border line itself when the height fell on a whole cell,
+  // and lit cells painted across the border (Ben's overflow
+  // screenshot, 2026-11-22). One more term keeps a thin slot from
+  // reading as a band: where the ground below or above the block
+  // pinches to a few rows before a neighbouring section, a strip
+  // cell's strength is scaled by that slot's depth while the light
+  // rides the border itself, so the flare thins where it cannot
+  // spread instead of piling its whole disc into the slot (the
+  // same screenshot). A light resting inside the block, clear of
+  // the edges, leaves the strips at full strength: from inside,
+  // distance already thins them. The side corridors keep full
+  // strength either way; their ground is deep.
   //
-  // Second pass, on Ben's word: the bloom answers movement, not only
-  // stillness. Energy builds eagerly at any creep, a fast pass keeps a
-  // floor instead of scattering bare, trail pulses drop along the
-  // pointer's path so clusters ignite along the way, and ignition steps
-  // two levels at a time while the hand is travelling. A pixel lens
-  // flare rides the primary source: bright core, a horizontal streak,
-  // blocky halo rings, and a ghost cluster, all whole cells stepping in
-  // place. In dark mode the palette turns to green crystal light (the
-  // shades are data in components.css): the distance math leans angular
-  // so clusters grow facets, and single glint cells on cluster edges
-  // switch as the pointer travels, light catching the crystal.
+  // The light computation a cell gets: cells near the light catch
+  // the top rungs, the radial falloff steps the shade down (a steep
+  // core term and a faint halo term, so the patch reads as a round
+  // lens flare around the source, Ben 2026-11-22), a Bayer threshold
+  // teeth the falloff, and a per-cell facet decides which near cells
+  // burn as sharp single glints. A second distance grades the whole
+  // field: a cell's band from the border caps its rung and thins
+  // its Bayer gate band by band, so the glisten is strong only at
+  // the border and falls to exactly zero at the field's edge. While
+  // the light moves, its velocity feeds an energy term: the reach
+  // grows a little and the facet phase advances with accumulated
+  // travel, so facets catch and release as the light passes. When
+  // the light rests, the energy decays, the phase freezes, the
+  // cells step to their resting targets, and the frame loop stops:
+  // the pattern is still, a picture of where the light rests.
+  // Nothing runs on a timeline of its own. In light mode the whole
+  // computation runs a step quieter, sparser and lower (Ben,
+  // 2026-11-22). The colours are CSS-side, per theme: crystal green
+  // in dark mode, the site's own blues in light.
   //
-  // Third pass, also on Ben's word: scrolling to the block lights it
-  // too. A source parked at the block's centre holds while the block
-  // straddles the site's focus line, sharing one state with the
-  // pointer hold, and the flare anchors at the centre for it. When
-  // every hold lets go, the settle drains every cell to zero.
+  // Pointer leave and blur clear every cell in one cut. On desktop a
+  // scroll with no pointer over the block lights nothing; while the
+  // pointer is over the block a scroll simply moves the block under
+  // the resting light, so the pattern is recomputed from the
+  // pointer's viewport position. Reduced motion never animates: the
+  // still pattern for the light's current position swaps in one cut
+  // as the position changes.
   const hiring = document.querySelector("[data-hiring]");
 
   if (hiring) {
     const CELL = 8;
-    const BAYER = [
+    const BAYER4 = [
       0, 8, 2, 10,
       12, 4, 14, 6,
       3, 11, 1, 9,
       15, 7, 13, 5,
     ];
-    const bayerAt = (col, row) => BAYER[((row & 3) << 2) + (col & 3)] / 16;
-    // The threshold a bloom has to beat to claim a cell: mostly the
-    // Bayer value of the cell's 2x2 block, so a bloom grows cluster by
-    // cluster as whole blocks ignite together, with the cell's own value
-    // mixed in to keep the cluster edges toothed instead of squared off.
-    const thresholdAt = (col, row) =>
-      0.6 * bayerAt(col >> 1, row >> 1) + 0.4 * bayerAt(col, row);
 
-    // The resolved theme, read live on every tick: the crystal
-    // treatment keys off dark mode, and the mode can change while the
-    // page is open.
+    // The radial falloff, tabulated once: strength(u) for u the
+    // distance from the light as a fraction of the radius, a steep
+    // core term and a faint shallow halo, the way a flare has a hot
+    // centre and a wide faint skirt. An update reads the table
+    // instead of raising powers per cell.
+    const STR_TABLE = new Float32Array(257);
+    for (let i = 0; i <= 256; i++) {
+      const u = i / 256;
+      STR_TABLE[i] = Math.pow(1 - u, 2.45) + 0.3 * (1 - u);
+    }
+
     const isDark = () => {
       const t = document.documentElement.dataset.theme;
       if (t === "dark") return true;
       if (t === "light") return false;
       return window.matchMedia("(prefers-color-scheme: dark)").matches;
     };
+    const hoverCapable = window.matchMedia("(hover: hover)").matches;
+
+    // The frame layer: a wrapper that hugs the block exactly, so frame
+    // coordinates are the block's own grid extended outward. Cells are
+    // children of the wrapper, never of the block, so the block's
+    // overflow and border never clip or contain them.
+    const wrap = document.createElement("div");
+    wrap.className = "hiring-frame";
+    hiring.parentNode.insertBefore(wrap, hiring);
+    wrap.appendChild(hiring);
 
     const lit = new Map();
-    const sources = new Set();
-    let tickTimer = 0;
-    let pointerSource = null;
-    let touchSource = null;
-    let focusSource = null;
-    let scrollSource = null;
-    let pointerSpeed = 0;
-    let trailX = null;
-    let trailY = null;
-    let glintTravel = 0;
-    let lastX = null;
-    let lastY = null;
-    let lastMoveT = 0;
 
-    // The level a cell is heading for: the strongest claim any bloom
-    // source makes on it. Strength falls with distance from the source
-    // and rises with its energy; the Bayer threshold textures the claim,
-    // so equal strength still breaks into clusters instead of a disc.
-    function targetLevel(col, row) {
-      let best = 0;
-      const dark = isDark();
-      for (const s of sources) {
-        const dx = col - s.col;
-        const dy = row - s.row;
-        let dist = Math.hypot(dx, dy);
-        let thr = thresholdAt(col, row);
-        if (dark) {
-          // Facets: the distance leans on the Chebyshev measure, so
-          // cluster edges run at angles instead of rounding, and the
-          // threshold steps by angular sector around the source, so a
-          // dark bloom grows as cut crystal rather than a soft disc.
-          dist = 0.62 * dist + 0.38 * Math.max(Math.abs(dx), Math.abs(dy));
-          const sector =
-            Math.floor((Math.atan2(dy, dx) + Math.PI) / (Math.PI / 4)) % 8;
-          thr += ((sector * 37) % 5) * 0.035;
-        }
-        const radius = 1.5 + s.energy * 5;
-        if (dist > radius + 1) continue;
-        const strength = (1 - dist / (radius + 1)) * (0.35 + 0.65 * s.energy);
-        const score = strength * 1.25 - thr * 0.7;
-        const level = score > 0.62 ? 3 : score > 0.38 ? 2 : score > 0.14 ? 1 : 0;
-        if (level > best) best = level;
-      }
-      return best;
-    }
-
-    function setLevel(key, col, row, level) {
+    function setCell(key, col, row, level, glint) {
       const cell = lit.get(key);
       if (level === 0) {
         if (cell) {
@@ -243,484 +246,515 @@ function setUp() {
       }
       if (!cell) {
         const el = document.createElement("span");
-        el.className = "hiring__bloom";
+        el.className = "hiring__frame-cell";
         el.style.insetInlineStart = `${col * CELL}px`;
         el.style.insetBlockStart = `${row * CELL}px`;
         el.dataset.level = level;
-        hiring.append(el);
-        lit.set(key, { el, level, glint: false });
+        if (glint) el.dataset.glint = "1";
+        wrap.append(el);
+        lit.set(key, { el, level, glint: !!glint });
         return;
       }
       cell.level = level;
       cell.el.dataset.level = level;
-    }
-
-    // The lens flare, drawn in whole cells on the same grid: a bright
-    // core, a horizontal streak stepping down in shade both ways, one
-    // or two blocky halo rings gated by the Bayer table so they break
-    // into teeth, and a smaller ghost cluster mirrored across the
-    // block's centre. Hard edges and solid shades only: a flare drawn
-    // in pixels, never a glow. Its cells live in their own map and
-    // step one level per tick toward the wanted set, the bloom's own
-    // discipline, so the flare grows and settles in place too.
-    const flareLit = new Map();
-
-    function setFlareLevel(key, col, row, level) {
-      const cell = flareLit.get(key);
-      if (level === 0) {
-        if (cell) {
-          cell.el.remove();
-          flareLit.delete(key);
-        }
-        return;
-      }
-      if (!cell) {
-        const el = document.createElement("span");
-        el.className = "hiring__flare";
-        el.style.insetInlineStart = `${col * CELL}px`;
-        el.style.insetBlockStart = `${row * CELL}px`;
-        el.dataset.level = level;
-        hiring.append(el);
-        flareLit.set(key, { el, level });
-        return;
-      }
-      cell.level = level;
-      cell.el.dataset.level = level;
-    }
-
-    function flareTargets(cx, cy, intensity, cols, rows) {
-      const want = new Map();
-      if (intensity < 0.3) return want;
-      const put = (c, r, level) => {
-        if (c < 0 || r < 0 || c >= cols || r >= rows || level <= 0) return;
-        const key = `${c},${r}`;
-        if ((want.get(key) ?? 0) < level) want.set(key, level);
-      };
-      const cc = Math.round(cx);
-      const cr = Math.round(cy);
-      // The core: one bright cell, a cross at full strength, corners
-      // as the flare peaks.
-      put(cc, cr, 3);
-      if (intensity > 0.45) {
-        put(cc - 1, cr, 2);
-        put(cc + 1, cr, 2);
-        put(cc, cr - 1, 2);
-        put(cc, cr + 1, 2);
-      }
-      if (intensity > 0.65) {
-        put(cc - 1, cr - 1, 1);
-        put(cc + 1, cr - 1, 1);
-        put(cc - 1, cr + 1, 1);
-        put(cc + 1, cr + 1, 1);
-      }
-      // The streak: single cells running both ways along the core's
-      // row, stepping down in shade as they leave it.
-      const reach = Math.round(3 + intensity * 8);
-      for (let d = 1; d <= reach; d++) {
-        const level = d <= 1 ? 3 : d <= 3 ? 2 : 1;
-        put(cc - d, cr, level);
-        put(cc + d, cr, level);
-      }
-      // Halo rings: Chebyshev squares around the core, Bayer-gated so
-      // they read as broken blocky rings, never circles. The second
-      // ring sits offset, the way real flare artefacts never quite
-      // centre.
-      const ring = (rcx, rcy, radius, gate) => {
-        for (let c = rcx - radius; c <= rcx + radius; c++) {
-          for (let r = rcy - radius; r <= rcy + radius; r++) {
-            if (Math.max(Math.abs(c - rcx), Math.abs(r - rcy)) !== radius)
-              continue;
-            if (bayerAt(c, r) < gate) put(c, r, 1);
-          }
-        }
-      };
-      if (intensity > 0.5) ring(cc, cr, 3, 0.55);
-      if (intensity > 0.7) ring(cc + 2, cr - 1, 5, 0.32);
-      // The ghost: a smaller cluster mirrored across the block's
-      // centre and pulled toward it, dimmer than the core.
-      if (intensity > 0.5) {
-        const gx = Math.round(cols / 2 + (cols / 2 - cx) * 0.55);
-        const gy = Math.round(rows / 2 + (rows / 2 - cy) * 0.55);
-        put(gx, gy, 2);
-        put(gx - 1, gy, 1);
-        put(gx + 1, gy, 1);
-        put(gx, gy - 1, 1);
-        put(gx, gy + 1, 1);
-      }
-      return want;
-    }
-
-    // Glints: in dark mode a few single cells on cluster edges burn
-    // at the brightest crystal shade, and which cells glint steps as
-    // the pointer travels, so the crystal seems to catch the light as
-    // the hand moves. The choice is a hash of the cell's position
-    // against a phase driven by accumulated pointer travel:
-    // deterministic, never random, and capped so the block sparkles
-    // at a few points rather than everywhere.
-    function applyGlints(on, phase) {
-      const chosen = new Set();
-      if (on) {
-        for (const [key, cell] of lit) {
-          if (chosen.size >= 6) break;
-          if (cell.level < 2) continue;
-          const comma = key.indexOf(",");
-          const c = Number(key.slice(0, comma));
-          const r = Number(key.slice(comma + 1));
-          const edge =
-            !lit.has(`${c + 1},${r}`) ||
-            !lit.has(`${c - 1},${r}`) ||
-            !lit.has(`${c},${r + 1}`) ||
-            !lit.has(`${c},${r - 1}`);
-          if (!edge) continue;
-          if ((c * 31 + r * 17) % 6 !== phase % 6) continue;
-          chosen.add(key);
-        }
-      }
-      for (const [key, cell] of lit) {
-        const g = chosen.has(key);
-        if (cell.glint === g) continue;
+      const g = !!glint;
+      if (cell.glint !== g) {
         cell.glint = g;
         if (g) cell.el.dataset.glint = "1";
         else delete cell.el.dataset.glint;
       }
     }
 
-    function tick() {
-      const now = performance.now();
-      // Stillness is dwelling: when no move events are arriving, the
-      // speed decays away and the pointer's energy gets to build.
-      if (pointerSource && now - lastMoveT > 90) pointerSpeed = 0;
-      for (const s of sources) {
-        if (s.kind === "pointer") {
-          // Eager energy: resting and creeping build fast, a slow
-          // sweep still builds, and even a fast pass keeps a floor,
-          // so the bloom answers movement instead of only stillness.
-          if (pointerSpeed < 0.25) {
-            s.energy = Math.min(1, s.energy + 0.16);
-          } else if (pointerSpeed < 0.9) {
-            s.energy = Math.min(1, s.energy + 0.05);
-          } else {
-            s.energy = Math.max(0.3, s.energy - 0.1);
-          }
-        } else if (s.kind === "touch") {
-          s.energy = Math.min(0.9, s.energy + 0.12);
-        } else if (s.kind === "focus") {
-          s.energy = Math.min(0.55, s.energy + 0.06);
-        } else if (s.kind === "scroll") {
-          s.energy = Math.min(0.85, s.energy + 0.08);
-        } else if (s.kind === "pulse") {
-          if (s.rising) {
-            s.energy += 0.25;
-            if (s.energy >= s.cap) {
-              s.energy = s.cap;
-              s.rising = false;
-            }
-          } else {
-            s.energy -= 0.07;
-            if (s.energy <= 0) sources.delete(s);
-          }
-        }
-      }
+    function hash2(a, b) {
+      let h = Math.imul(a, 374761393) + Math.imul(b, 668265263);
+      h = Math.imul(h ^ (h >>> 13), 1274126177);
+      return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+    }
 
-      const cols = Math.ceil(hiring.clientWidth / CELL);
-      const rows = Math.ceil(hiring.clientHeight / CELL);
-      const candidates = new Set(lit.keys());
-      for (const s of sources) {
-        const reach = Math.ceil(2.5 + s.energy * 5) + 1;
-        const cc = Math.floor(s.col);
-        const cr = Math.floor(s.row);
-        for (let c = cc - reach; c <= cc + reach; c++) {
-          for (let r = cr - reach; r <= cr + reach; r++) {
-            if (c >= 0 && r >= 0 && c < cols && r < rows) {
-              candidates.add(`${c},${r}`);
-            }
-          }
+    // The field, precomputed once per geometry and then only read:
+    // every candidate cell with everything about it that the light
+    // cannot change. A cell's band is its ring distance from the
+    // border: 0 is adjacent, FIELD - 1 is the field's outermost
+    // band. Columns and rows run negative and past the block's own
+    // counts; the block's interior is never in the set, and neither
+    // is any corner quadrant (a cell outside both spans), any cell
+    // that would paint over a neighbouring block (the divider
+    // above, the sections around, the header, the footer), or any
+    // cell past the screen's horizontal edges, which would hand
+    // the page a sideways scroll. The grid is counted from the
+    // border box, so the interior is the whole border box and the
+    // first outside row starts at the border's outer edge.
+    const FIELD = 12;
+    let fieldCache = null;
+    let fieldKey = "";
+
+    function buildField() {
+      const W = hiring.offsetWidth;
+      const H = hiring.offsetHeight;
+      const cols = Math.ceil(W / CELL);
+      const rows = Math.ceil(H / CELL);
+      const docW = document.documentElement.clientWidth;
+      const key = `${cols}x${rows}x${docW}`;
+      if (fieldCache && fieldKey === key) return fieldCache;
+      const hr = hiring.getBoundingClientRect();
+      const els = new Set();
+      const main = hiring.closest("main");
+      if (main) {
+        for (const el of main.children) {
+          if (el !== wrap && el.nodeType === 1) els.add(el);
         }
       }
-      const travelling = pointerSource !== null && now - lastMoveT < 160;
-      for (const key of candidates) {
-        const comma = key.indexOf(",");
-        const col = Number(key.slice(0, comma));
-        const row = Number(key.slice(comma + 1));
-        const target = targetLevel(col, row);
+      document
+        .querySelectorAll("header, footer, nav, .divider, .section")
+        .forEach((el) => {
+          if (el !== hiring && !wrap.contains(el)) els.add(el);
+        });
+      const protect = [];
+      for (const el of els) {
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) continue;
+        protect.push({
+          x0: r.left - hr.left - 2,
+          y0: r.top - hr.top - 2,
+          x1: r.right - hr.left + 2,
+          y1: r.bottom - hr.top + 2,
+        });
+      }
+      // The field's horizontal window, in block coordinates: from
+      // the screen's left edge to its right edge.
+      const winX0 = -(hr.left + window.scrollX);
+      const winX1 = winX0 + docW;
+      const covered = (c, r) => {
+        const x0 = c * CELL;
+        const y0 = r * CELL;
+        for (const p of protect) {
+          if (
+            x0 < p.x1 &&
+            x0 + CELL > p.x0 &&
+            y0 < p.y1 &&
+            y0 + CELL > p.y0
+          ) {
+            return true;
+          }
+        }
+        return false;
+      };
+      // Slot depth per column, for the strip cells above and below
+      // the block: how many rows the ground runs outward at that
+      // column before a protected block stops it. A strip cell's
+      // strength scales with its slot's depth (see the header
+      // comment): thin slot, thinner light.
+      const depthBelow = new Array(cols).fill(0);
+      const depthAbove = new Array(cols).fill(0);
+      for (let c = 0; c < cols; c++) {
+        for (let r = rows; r < rows + FIELD && !covered(c, r); r++) {
+          depthBelow[c]++;
+        }
+        for (let r = -1; r >= -FIELD && !covered(c, r); r--) {
+          depthAbove[c]++;
+        }
+      }
+      const cells = [];
+      for (let c = -FIELD; c < cols + FIELD; c++) {
+        const cb = c < 0 ? -c - 1 : c >= cols ? c - cols : 0;
+        const x0 = c * CELL;
+        if (x0 < winX0 || x0 + CELL > winX1) continue;
+        const cIn = c >= 0 && c < cols;
+        for (let r = -FIELD; r < rows + FIELD; r++) {
+          const rb = r < 0 ? -r - 1 : r >= rows ? r - rows : 0;
+          const rIn = r >= 0 && r < rows;
+          if (cIn && rIn) continue;
+          if (!cIn && !rIn) continue;
+          if (covered(c, r)) continue;
+          const band = Math.max(cb, rb);
+          // Distance grading (Ben, 2026-11-22): the glisten is
+          // strong only close to the posting and goes to zero as
+          // the field runs out. The band caps the rung (top rung in
+          // the adjacent band only, second rung one band out, the
+          // first rung whispering on from there, the outermost band
+          // capped at zero), steps the fall down on a steepening
+          // curve, and tightens the Bayer gate band by band.
+          const cap =
+            band === 0 ? 3 : band === 1 ? 2 : band >= FIELD - 1 ? 0 : 1;
+          const fall = 1 - band / FIELD;
+          // Facets: a fixed hash per cell, plus a fixed turn of a
+          // second hash standing in for the light's angle (the
+          // simplified model keeps the facet still and lets the
+          // travel phase, added at update time, do the turning).
+          // The Bayer column phase rotates with the band, so every
+          // band samples the same thresholds and the grading is
+          // monotone by construction.
+          const facet =
+            hash2(c * 3 + 57, r * 5 + 11) * 0.65 +
+            (0.5 +
+              0.5 * Math.sin(hash2(c + 91, r + 37) * 6.283)) *
+              0.35;
+          // The strip factor: 1 in the side corridors, the slot
+          // depth's share (a sixth per row, full at six) in the
+          // strips above and below. It is stored as the cell's
+          // resting multiplier; at update time it blends back to
+          // full strength as the light's clearance from the border
+          // grows (see frameTargets), because the thinning is only
+          // for a light riding the border itself.
+          const stripF = rIn
+            ? 1
+            : Math.min(1, (r < 0 ? depthAbove[c] : depthBelow[c]) / 6);
+          cells.push({
+            key: `${c},${r}`,
+            c,
+            r,
+            cx: x0 + CELL / 2,
+            cy: r * CELL + CELL / 2,
+            band,
+            cap,
+            // The facet driver as coefficients: at update time the
+            // driver is da + db * turned, turned the facet advanced
+            // by the travel phase. The blend toward the driver's
+            // own mean as the band grows is folded into both.
+            da: 0.925 - 0.325 * fall,
+            db: 0.65 * fall,
+            facet,
+            // The per-cell multipliers the light's strength picks
+            // up: the band fall at full strength, and thinned by
+            // the strip factor. Side cells have the two equal.
+            kFull: fall,
+            kRest: fall * stripF,
+            gateBase: band * 0.03,
+            bayer: BAYER4[((r & 3) * 4 + ((c + band) & 3))] / 16,
+            glintHash: hash2(c * 7 + 13, r * 3 + 29),
+          });
+        }
+      }
+      fieldCache = { cells, cols, rows, W, H };
+      fieldKey = key;
+      return fieldCache;
+    }
+
+    window.addEventListener("resize", () => {
+      fieldCache = null;
+    });
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        fieldCache = null;
+      });
+    }
+
+    // The wanted state of the whole frame for one light position.
+    // light is in block pixels; energy is the movement term, 0 at
+    // rest and up to 1 in a fast pass; phase advances with travel and
+    // turns the facet selection while the light moves. The walk is
+    // the cheap part of the model: a squared-distance compare turns
+    // most cells away, and only cells inside the radius pay for a
+    // square root and a table read.
+    function frameTargets(light, energy, phase, reachBoost = 0) {
+      const { cells, W, H } = buildField();
+      // The strip thinning (see buildField) applies while the
+      // light rides the border itself, the scroll circuit's case:
+      // clearance is the light's distance from the nearest edge,
+      // zero on the border, and the strips blend back to full
+      // strength over 40px of clearance, since a light resting
+      // inside the block is already thinned by distance.
+      const clearance = Math.max(
+        0,
+        Math.min(light.x, W - light.x, light.y, H - light.y),
+      );
+      const stripBlend = Math.min(1, clearance / 40);
+      const want = new Map();
+      const reach = 120 + energy * 48 + reachBoost;
+      const radius = reach + 48;
+      const radius2 = radius * radius;
+      const glintReach = reach * 0.8;
+      // Light mode runs a step quieter (Ben, 2026-11-22): the same
+      // flare, sparser and lower. Pixel work has no opacity, so
+      // faded means a weaker driver and a tighter Bayer gate.
+      // Dark mode is untouched by this term. The palette itself
+      // lives in components.css, per theme.
+      const dark = isDark();
+      const fade = dark ? 1 : 0.92;
+      const gateLift = dark ? 0 : 0.02;
+      const phaseTerm = (phase * 0.618) % 1;
+      for (const cell of cells) {
+        const dx = cell.cx - light.x;
+        const dy = cell.cy - light.y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 > radius2) continue;
+        const dist = Math.sqrt(d2);
+        const strength = STR_TABLE[Math.min(256, (dist / radius) * 256) | 0];
+        let turned = cell.facet + phaseTerm;
+        if (turned >= 1) turned -= 1;
+        const driver = cell.da + cell.db * turned;
+        const k = cell.kRest + (cell.kFull - cell.kRest) * stripBlend;
+        const s = strength * driver * k * fade;
+        const gate = cell.gateBase + gateLift;
+        let level = 0;
+        if (s > 0.58 && cell.bayer < s + 0.1 - gate) level = 3;
+        else if (s > 0.36 && cell.bayer < s + 0.2 - gate) level = 2;
+        else if (s > 0.16 && cell.bayer < s + 0.25 - gate) level = 1;
+        if (level > cell.cap) level = cell.cap;
+        if (level === 0) continue;
+        // Sharp glints: a few cells in the adjacent band at the top
+        // rung burn at the brightest shade, the glint rung.
+        const glint =
+          level === 3 &&
+          cell.band === 0 &&
+          cell.glintHash > 0.5 &&
+          dist < glintReach;
+        want.set(cell.key, { c: cell.c, r: cell.r, level, glint });
+      }
+      return want;
+    }
+
+    function stepToward(want) {
+      const keys = new Set([...lit.keys(), ...want.keys()]);
+      let settled = true;
+      for (const key of keys) {
+        const target = want.get(key);
+        const targetLevel = target ? target.level : 0;
         const level = lit.get(key)?.level ?? 0;
-        const diff = target - level;
-        if (diff === 0) continue;
-        // While the pointer is travelling, ignition steps two levels
-        // at a time so clusters catch up with the hand; decay always
-        // steps one, so the settle stays gradual.
-        const step = diff > 1 && travelling ? 2 : 1;
-        setLevel(
-          key,
-          col,
-          row,
-          level + Math.sign(diff) * Math.min(step, Math.abs(diff)),
-        );
-      }
-
-      // The flare rides the primary source: the pointer first, then a
-      // held touch, then focus. Its cells step one level toward the
-      // wanted set each tick, the bloom's own discipline.
-      const primary =
-        pointerSource || touchSource || scrollSource || focusSource;
-      const want = primary
-        ? flareTargets(primary.col, primary.row, primary.energy, cols, rows)
-        : new Map();
-      const flareKeys = new Set([...flareLit.keys(), ...want.keys()]);
-      for (const key of flareKeys) {
-        const target = want.get(key) ?? 0;
-        const level = flareLit.get(key)?.level ?? 0;
-        if (level === target) continue;
+        if (level === targetLevel) {
+          if (target && (lit.get(key)?.glint ?? false) !== target.glint) {
+            setCell(key, target.c, target.r, targetLevel, target.glint);
+          }
+          continue;
+        }
+        settled = false;
+        const step = targetLevel > level ? Math.min(2, targetLevel - level) : -1;
         const comma = key.indexOf(",");
-        setFlareLevel(
+        setCell(
           key,
           Number(key.slice(0, comma)),
           Number(key.slice(comma + 1)),
-          level + Math.sign(target - level),
+          level + step,
+          target ? target.glint : false,
         );
       }
+      return settled;
+    }
 
-      applyGlints(isDark(), Math.floor(glintTravel / 18));
-
-      if (lit.size === 0 && sources.size === 0 && flareLit.size === 0) {
-        clearInterval(tickTimer);
-        tickTimer = 0;
+    function applyCut(want) {
+      const keys = new Set([...lit.keys(), ...want.keys()]);
+      for (const key of keys) {
+        const target = want.get(key);
+        const comma = key.indexOf(",");
+        setCell(
+          key,
+          Number(key.slice(0, comma)),
+          Number(key.slice(comma + 1)),
+          target ? target.level : 0,
+          target ? target.glint : false,
+        );
       }
     }
 
-    function startTick() {
-      if (!tickTimer) tickTimer = setInterval(tick, 75);
+    function clearAll() {
+      for (const cell of lit.values()) cell.el.remove();
+      lit.clear();
     }
 
-    function release(source) {
-      // A held source lets go as a pulse, so its bloom settles in place
-      // instead of cutting out.
-      if (!source) return;
-      source.kind = "pulse";
-      source.rising = false;
-      source.cap = source.energy;
+    // Light state. source is "pointer", "focus", "scroll", or null.
+    let source = null;
+    let light = { x: 0, y: 0 };
+    let lightBoost = 0;
+    let lastClient = null;
+    let lastMoveAt = 0;
+    let lastX = 0;
+    let lastY = 0;
+    let energy = 0;
+    let travel = 0;
+    let rafId = 0;
+    let lastFrameAt = 0;
+
+    function currentTargets() {
+      return frameTargets(light, energy, Math.floor(travel / 26), lightBoost);
+    }
+
+    function stopFrames() {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    }
+
+    function stepFrame(now) {
+      rafId = 0;
+      // Energy bleeds off in wall-clock time, at the rate the old
+      // 75ms tick used, however often frames actually arrive: a
+      // resting light's shimmer dies within a few hundred
+      // milliseconds, the phase stops advancing with it, and once
+      // the cells have stepped to the resting targets the loop
+      // stops outright. A still pattern, held by no timer.
+      const dt = lastFrameAt ? Math.min(250, now - lastFrameAt) : 75;
+      lastFrameAt = now;
+      energy *= Math.pow(0.55, dt / 75);
+      if (energy < 0.02) energy = 0;
+      const settled = stepToward(currentTargets());
+      if (!settled || energy !== 0) {
+        rafId = requestAnimationFrame(stepFrame);
+      }
+    }
+
+    function wake() {
+      if (reduced.matches) {
+        applyCut(currentTargets());
+        return;
+      }
+      if (!rafId) {
+        lastFrameAt = 0;
+        rafId = requestAnimationFrame(stepFrame);
+      }
+    }
+
+    function lightFromClient(clientX, clientY) {
+      const rect = hiring.getBoundingClientRect();
+      light = {
+        x: clientX - rect.left,
+        y: clientY - rect.top,
+      };
+    }
+
+    function onMove(event) {
+      if (event.pointerType === "touch") return;
+      const now = performance.now();
+      if (lastMoveAt) {
+        const dt = Math.max(1, now - lastMoveAt);
+        const d = Math.hypot(event.clientX - lastX, event.clientY - lastY);
+        travel += d;
+        energy = Math.min(1, Math.max(energy, d / dt / 1.4));
+      }
+      lastMoveAt = now;
+      lastX = event.clientX;
+      lastY = event.clientY;
+      lastClient = { x: event.clientX, y: event.clientY };
+      source = "pointer";
+      lightBoost = 0;
+      lightFromClient(event.clientX, event.clientY);
+      wake();
+    }
+
+    function onLeave() {
+      if (source !== "pointer") return;
+      source = null;
+      lastClient = null;
+      lastMoveAt = 0;
+      energy = 0;
+      stopFrames();
+      clearAll();
+    }
+
+    // Scroll-carried light for touch devices: the light's point
+    // circuits the block's perimeter as the block travels through
+    // the viewport, and scroll velocity feeds the same energy
+    // term, so the glints shimmer while the page moves and settle
+    // still when it stops. Off-screen clears.
+    let lastScrollY = window.scrollY;
+    let lastScrollAt = 0;
+    function onScroll() {
+      const rect = hiring.getBoundingClientRect();
+      const vh = window.innerHeight;
+      if (!hoverCapable) {
+        if (rect.bottom < 0 || rect.top > vh) {
+          if (source === "scroll") {
+            source = null;
+            stopFrames();
+            clearAll();
+          }
+          lastScrollY = window.scrollY;
+          return;
+        }
+        const progress = Math.min(
+          1,
+          Math.max(0, (vh - rect.top) / (vh + rect.height)),
+        );
+        // The light's point makes a full circuit of the block's
+        // perimeter across the pass (Ben's refinement, 2026-11-22):
+        // it starts at the top-left corner as the block enters,
+        // runs across the top, down the right side, back across
+        // the bottom, and up the left side to close the loop as
+        // the block leaves, corner to corner the whole way, so
+        // the lit facets sweep around the outside of the border
+        // as if a pointer were dragging the light around it.
+        const w = rect.width;
+        const h = rect.height;
+        const run = progress * 2 * (w + h);
+        if (run < w) light = { x: run, y: 0 };
+        else if (run < w + h) light = { x: w, y: run - w };
+        else if (run < 2 * w + h) light = { x: 2 * w + h - run, y: h };
+        else light = { x: 0, y: 2 * (w + h) - run };
+        lightBoost = 0;
+        const now = performance.now();
+        if (lastScrollAt) {
+          const dt = Math.max(1, now - lastScrollAt);
+          const d = Math.abs(window.scrollY - lastScrollY);
+          energy = Math.min(1, Math.max(energy, d / dt / 1.4));
+          travel += d;
+        }
+        lastScrollAt = now;
+        lastScrollY = window.scrollY;
+        source = "scroll";
+        wake();
+        return;
+      }
+      // Desktop: scrolling never lights the block on its own. While
+      // the pointer rests over it, the block moves under the light,
+      // so the resting pattern is recomputed from the pointer's
+      // viewport position.
+      if (source === "pointer" && lastClient) {
+        lightFromClient(lastClient.x, lastClient.y);
+        wake();
+      }
     }
 
     if (reduced.matches) {
-      // The still state: three seeded clusters at fixed spots, levels set
-      // outright from the same target math, drawn once and never ticked.
-      // The scroll trigger applies it in one cut when the block reaches
-      // the focus line and clears it in one cut when the block leaves,
-      // the still form of the same hold the animated path keeps.
-      let stillDrawn = false;
-      const drawStill = () => {
-        const cols = Math.ceil(hiring.clientWidth / CELL);
-        const rows = Math.ceil(hiring.clientHeight / CELL);
-        sources.add({ col: 6, row: 2, energy: 0.85 });
-        sources.add({ col: cols - 7, row: rows - 3, energy: 0.7 });
-        sources.add({ col: Math.floor(cols / 2), row: rows - 2, energy: 0.55 });
-        for (let c = 0; c < cols; c++) {
-          for (let r = 0; r < rows; r++) {
-            const level = targetLevel(c, r);
-            if (level > 0) setLevel(`${c},${r}`, c, r, level);
-          }
-        }
-        // The flare in its still form, centred on the middle cluster,
-        // and in dark mode a few fixed glints on the cluster edges.
-        const stillFlare = flareTargets(
-          Math.floor(cols / 2),
-          rows - 2,
-          0.85,
-          cols,
-          rows,
-        );
-        for (const [key, level] of stillFlare) {
-          const comma = key.indexOf(",");
-          setFlareLevel(
-            key,
-            Number(key.slice(0, comma)),
-            Number(key.slice(comma + 1)),
-            level,
-          );
-        }
-        if (isDark()) applyGlints(true, 2);
-        sources.clear();
-      };
-      const clearStill = () => {
-        for (const key of [...lit.keys()]) {
-          const comma = key.indexOf(",");
-          setLevel(key, Number(key.slice(0, comma)), Number(key.slice(comma + 1)), 0);
-        }
-        for (const key of [...flareLit.keys()]) {
-          const comma = key.indexOf(",");
-          setFlareLevel(key, Number(key.slice(0, comma)), Number(key.slice(comma + 1)), 0);
-        }
-      };
-      const stillBand = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting && !stillDrawn) {
-              stillDrawn = true;
-              drawStill();
-            } else if (!entry.isIntersecting && stillDrawn) {
-              stillDrawn = false;
-              clearStill();
-            }
-          }
-        },
-        { rootMargin: "-33.333% 0px -66.667% 0px" },
-      );
-      stillBand.observe(hiring);
-    } else {
+      // One cut per position change, no shimmer, no frames. The scroll
+      // path applies the same way on touch devices.
       hiring.addEventListener("pointermove", (event) => {
-        const rect = hiring.getBoundingClientRect();
-        const x = event.clientX - rect.left;
-        const y = event.clientY - rect.top;
-        if (event.pointerType === "touch") {
-          if (touchSource) {
-            touchSource.col = x / CELL;
-            touchSource.row = y / CELL;
-          }
-          return;
-        }
-        const now = performance.now();
-        if (lastX !== null) {
-          const dt = Math.max(now - lastMoveT, 1);
-          const travelled = Math.hypot(x - lastX, y - lastY);
-          pointerSpeed = travelled / dt;
-          glintTravel += travelled;
-        }
-        lastX = x;
-        lastY = y;
-        lastMoveT = now;
-        if (!pointerSource) {
-          pointerSource = { col: x / CELL, row: y / CELL, energy: 0.3, kind: "pointer" };
-          sources.add(pointerSource);
-          trailX = x;
-          trailY = y;
-        } else {
-          pointerSource.col = x / CELL;
-          pointerSource.row = y / CELL;
-          // Trail pulses: as the pointer travels, pulses drop along
-          // the segment behind it, one every 10px, so clusters ignite
-          // along the path and not only where the pointer stops. A
-          // slow sweep drops stronger pulses than a fast one; each
-          // swells and settles like a tap pulse.
-          if (trailX === null) {
-            trailX = x;
-            trailY = y;
-          } else {
-            const cap = pointerSpeed < 0.9 ? 0.55 : 0.34;
-            let guard = 0;
-            while (
-              Math.hypot(x - trailX, y - trailY) >= 10 &&
-              guard < 8 &&
-              sources.size < 40
-            ) {
-              const d = Math.hypot(x - trailX, y - trailY);
-              trailX += ((x - trailX) / d) * 10;
-              trailY += ((y - trailY) / d) * 10;
-              sources.add({
-                col: trailX / CELL,
-                row: trailY / CELL,
-                energy: 0.05,
-                rising: true,
-                cap,
-                kind: "pulse",
-              });
-              guard += 1;
-            }
-          }
-        }
-        startTick();
+        if (event.pointerType === "touch") return;
+        source = "pointer";
+        lightFromClient(event.clientX, event.clientY);
+        applyCut(frameTargets(light, 0, 0, 0));
       });
-
-      hiring.addEventListener("pointerdown", (event) => {
-        if (event.pointerType !== "touch" || touchSource) return;
-        const rect = hiring.getBoundingClientRect();
-        touchSource = {
-          col: (event.clientX - rect.left) / CELL,
-          row: (event.clientY - rect.top) / CELL,
-          energy: 0.3,
-          kind: "touch",
-        };
-        sources.add(touchSource);
-        startTick();
-      });
-
-      const endTouch = () => {
-        release(touchSource);
-        touchSource = null;
-      };
-      hiring.addEventListener("pointerup", (event) => {
-        if (event.pointerType === "touch") endTouch();
-      });
-      hiring.addEventListener("pointercancel", (event) => {
-        if (event.pointerType === "touch") endTouch();
-      });
-
       hiring.addEventListener("pointerleave", (event) => {
-        if (event.pointerType === "touch") {
-          endTouch();
-          return;
+        if (event.pointerType === "touch") return;
+        if (source === "pointer") {
+          source = null;
+          clearAll();
         }
-        if (pointerSource) {
-          sources.delete(pointerSource);
-          pointerSource = null;
-        }
-        lastX = null;
-        lastY = null;
-        trailX = null;
-        trailY = null;
-        pointerSpeed = 0;
       });
-
       hiring.addEventListener("focus", () => {
-        if (focusSource) return;
-        const cols = Math.ceil(hiring.clientWidth / CELL);
-        const rows = Math.ceil(hiring.clientHeight / CELL);
-        focusSource = {
-          col: cols / 2,
-          row: Math.min(2, rows - 1),
-          energy: 0.1,
-          kind: "focus",
-        };
-        sources.add(focusSource);
-        startTick();
+        source = "focus";
+        light = { x: hiring.offsetWidth / 2, y: hiring.offsetHeight / 2 };
+        applyCut(frameTargets(light, 0, 0, 60));
       });
       hiring.addEventListener("blur", () => {
-        release(focusSource);
-        focusSource = null;
+        if (source === "focus") {
+          source = null;
+          clearAll();
+        }
       });
-
-      // Scrolling brings the bloom too, on Ben's word: when the block
-      // straddles the site's focus line, a source parked at its centre
-      // lights it in the same stepped stages, the flare anchored at
-      // the centre so it still reads as light through the posting.
-      // On touch this is the primary trigger, since there is no hover
-      // to speak of. The holds share one state with the pointer: the
-      // effect stands while either holds it, and when both let go the
-      // settle drains every cell back to zero, the same clear the
-      // pointer path ends in.
-      const band = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              if (scrollSource) continue;
-              const cols = Math.ceil(hiring.clientWidth / CELL);
-              const rows = Math.ceil(hiring.clientHeight / CELL);
-              scrollSource = {
-                col: cols / 2,
-                row: rows / 2,
-                energy: 0.1,
-                kind: "scroll",
-              };
-              sources.add(scrollSource);
-              startTick();
-            } else if (scrollSource) {
-              release(scrollSource);
-              scrollSource = null;
-            }
-          }
-        },
-        { rootMargin: "-33.333% 0px -66.667% 0px" },
-      );
-      band.observe(hiring);
+      window.addEventListener("scroll", onScroll, { passive: true });
+    } else {
+      hiring.addEventListener("pointerenter", onMove);
+      hiring.addEventListener("pointermove", onMove);
+      hiring.addEventListener("pointerleave", onLeave);
+      hiring.addEventListener("focus", () => {
+        source = "focus";
+        energy = 0;
+        // The resting centre light gets a longer reach than a
+        // pointer: at phone width the block is tall, its centre
+        // sits some 130px from the nearest border, and the shorter
+        // boost left the nearest cells under the first rung, so
+        // keyboard focus lit nothing there.
+        lightBoost = 60;
+        light = { x: hiring.offsetWidth / 2, y: hiring.offsetHeight / 2 };
+        wake();
+      });
+      hiring.addEventListener("blur", () => {
+        if (source !== "focus") return;
+        source = null;
+        stopFrames();
+        clearAll();
+      });
+      window.addEventListener("scroll", onScroll, { passive: true });
     }
   }
 
@@ -939,7 +973,7 @@ function setUp() {
   // always eventually added.
   document.fonts.ready.then(() => wordmark?.classList.add("is-booting"));
 
-  animateWordmark(wordmark, reduced);
+  animateWordmarkLamp(wordmark, reduced);
 
   /* ---------- boot ---------- */
 
@@ -966,11 +1000,42 @@ function setUp() {
     () => performance.now() - bootT0
   );
 
+  // The profile photo: it decodes async (decoding="async" on
+  // the img), so the text paints without waiting for it, and
+  // its arrival is a boot line of its own. The figure is the
+  // resource timing entry's duration where the browser
+  // recorded one, and the time from the page's zero where
+  // it did not; either way it is the load's real measure,
+  // never an estimate.
+  const photoImg = document.querySelector(".dither__photo");
+  const photoTask = new Promise((resolve) => {
+    if (!photoImg) {
+      resolve(performance.now() - bootT0);
+      return;
+    }
+    const done = () => {
+      const entry = performance.getEntriesByName(
+        photoImg.currentSrc || photoImg.src
+      )[0];
+      resolve(entry ? entry.duration : performance.now() - bootT0);
+    };
+    if (photoImg.complete && photoImg.naturalWidth > 0) done();
+    else {
+      photoImg.addEventListener("load", done, { once: true });
+      photoImg.addEventListener("error", done, { once: true });
+    }
+  });
+
   runBoot(
     [
       {
         label: "building pixel scene",
         promise: sceneTask,
+        format: (ms) => `${Math.round(ms)} ms`,
+      },
+      {
+        label: "loading profile photo",
+        promise: photoTask,
         format: (ms) => `${Math.round(ms)} ms`,
       },
       {
@@ -990,6 +1055,19 @@ function setUp() {
         label: "syncing clock",
         promise: clockTask,
         format: (r) => r.value,
+      },
+      // Two lines for work nobody loads: the fonts and the
+      // wordmark arrive with the page itself, so their lines
+      // say so instead of wearing an invented figure.
+      {
+        label: "self-hosted fonts",
+        promise: Promise.resolve(),
+        format: () => "loaded statically",
+      },
+      {
+        label: "wordmark",
+        promise: Promise.resolve(),
+        format: () => "loaded statically",
       },
     ],
     { t0: bootT0 }
