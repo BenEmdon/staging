@@ -40,6 +40,21 @@
   visitors the screen is a blank wait between them and the page.
   The work itself runs on every load regardless of the surface;
   only the reporting is gated.
+
+  The full screen opens in two steps, because the page's own
+  module is the last thing a load waits for: its module graph
+  is dozens of files, and a screen that waits for runBoot
+  leaves the reader uncovered for as long as the graph takes,
+  which on a refresh read as a blank page, no bootloader and
+  no content. So a page that boots in full first calls
+  openBootEarly from a small module script of its own: this
+  module has no imports, so it arrives ahead of the graph and
+  raises the screen at once, and chrome.js has already hidden
+  the page behind it at parse time. runBoot then adopts the
+  open screen and wires the page's tasks into it. A watchdog
+  bounds the early screen's wait: a page module that never
+  arrives (a failed graph, above all) does not hold the page
+  hostage; the screen comes down and the page is revealed.
 */
 
 const BOOT_SEEN_KEY = "boot-seen";
@@ -80,6 +95,20 @@ const SPINNER_HOLD_MS = 1000;
 // removes on the hold above alone, never the two waits
 // stacked.
 const SPINNER_MIN_MS = 1000;
+
+// The completed painting's dwell (Ben, 2026-11-22: "The
+// corner loader should show the completed image for like
+// 300 milliseconds after it completes"): once the fill
+// reaches whole, the chip stays on the finished painting
+// for this long before removal begins. It is additive
+// with the waits above, never a replacement for them:
+// removal happens at the latest of the minimum, the
+// settle hold, and the dwell counted from the moment the
+// painting became whole. Without it, a batch whose hold
+// ran out during the play-out lost its chip on the very
+// step the last cell landed, and the finished picture
+// was never actually seen.
+const COMPLETED_DWELL_MS = 300;
 
 // Which surface a load gets, as a pure decision so it can be
 // exercised outside a browser: badge pages always boot in full,
@@ -187,10 +216,85 @@ function mulberry32(seed) {
   };
 }
 
-function runFullBoot(tasks) {
-  const boot = document.querySelector("[data-boot]");
-  if (!boot) return false;
+// The early open's record: the surface it decided and the
+// screen it raised, if any. runBoot reads it to adopt the
+// screen instead of deciding the load a second time.
+let earlyScreen = null;
 
+// Open the full boot screen ahead of the page's module graph.
+// Called by the page's own small module script, which imports
+// only this module; see the header. The decision is the same
+// one runBoot makes, made with the same inputs (by the time a
+// module runs, the document is parsed, so the badge check sees
+// what runBoot would see). A load that does not boot in full
+// gets no screen, and any cover the parse-time script laid is
+// lifted again, so nothing stays hidden behind a boot that is
+// not coming.
+export function openBootEarly() {
+  if (earlyScreen) return earlyScreen.surface;
+  const experimental = isExperimentalPage();
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+  const surface = decideBootSurface({
+    experimental,
+    reducedMotion,
+    sessionSeen: experimental ? false : sessionBootSeen(),
+    home: isHomePage(),
+  });
+  earlyScreen = { surface, screen: null };
+  if (surface !== "full") {
+    delete document.documentElement.dataset.bootHide;
+    clearBootCoverTimer();
+    return surface;
+  }
+  const boot = document.querySelector("[data-boot]");
+  if (!boot) return surface;
+  // The flag is written as the screen opens, the rule runBoot
+  // has always followed; badge pages never write it.
+  if (!experimental) markSessionBootSeen();
+  document.documentElement.dataset.bootHide = "";
+  // The mark tells the parse-time cover's watchdog the screen
+  // has an owner now; that watchdog is stood down.
+  boot.dataset.bootAdopted = "";
+  clearBootCoverTimer();
+  const screen = buildBootScreen(boot);
+  earlyScreen.screen = screen;
+  // The failsafe: if the page's module never adopts this
+  // screen, the wait is bounded by the same timeout the
+  // boot's tasks race. The screen comes down and the page
+  // is revealed; a runBoot that arrives afterwards finds
+  // the screen gone and reports through the indicator
+  // instead of reopening a ceremony over a revealed page.
+  screen.watchdog = setTimeout(() => {
+    screen.watchdog = null;
+    if (screen.adopted || screen.isDone()) return;
+    screen.done();
+    delete document.documentElement.dataset.bootHide;
+  }, TASK_TIMEOUT);
+  return surface;
+}
+
+// The parse-time cover (chrome.js) leaves a watchdog timer on
+// the window for the case where this module never loads at
+// all; once any part of this module is running, that watchdog
+// has done its job and is stood down.
+function clearBootCoverTimer() {
+  if (window.__bootCoverTimer) {
+    clearTimeout(window.__bootCoverTimer);
+    window.__bootCoverTimer = null;
+  }
+}
+
+// The full boot screen, built once and wired to the page's
+// tasks as a second step. buildBootScreen raises the screen
+// (the wordmark clone, the spinner, the painting and its fill
+// machinery) with no tasks yet; wireTasks gives it the page's
+// task list, building the log lines and setting the fill in
+// motion. A screen nobody has wired yet idles with its
+// spinner turning, its log empty, and its painting at empty:
+// the honest picture of work not yet announced.
+function buildBootScreen(boot) {
   const log = boot.querySelector("[data-boot-log]");
   const logoSlot = boot.querySelector("[data-boot-logo]");
   const wordmark = document.querySelector(".wordmark");
@@ -294,6 +398,7 @@ function runFullBoot(tasks) {
   }
 
   let settled = 0;
+  let taskTotal = 0;
   let tasksSettled = false;
   let exitScheduled = false;
 
@@ -320,8 +425,8 @@ function runFullBoot(tasks) {
 
   const settle = () => {
     settled += 1;
-    fillTarget = Math.round(settled * (ICON_TOTAL / tasks.length));
-    if (settled !== tasks.length) return;
+    fillTarget = Math.round(settled * (ICON_TOTAL / taskTotal));
+    if (settled !== taskTotal) return;
     tasksSettled = true;
     maybeExit();
   };
@@ -329,52 +434,95 @@ function runFullBoot(tasks) {
   // One row per task, up front with its spinner turning; the row
   // resolves in place the moment its task settles. Nothing here is
   // on a timer except the timeout race beside each task.
-  for (const task of tasks) {
-    const line = document.createElement("li");
-    line.className = "boot__line";
+  function wireTasks(taskList) {
+    taskTotal = taskList.length;
+    for (const task of taskList) {
+      const line = document.createElement("li");
+      line.className = "boot__line";
 
-    const mark = span("boot__mark", SPINNER[frame]);
-    const result = span("boot__value is-pending", "_");
-    marks.push(mark);
+      const mark = span("boot__mark", SPINNER[frame]);
+      const result = span("boot__value is-pending", "_");
+      marks.push(mark);
 
-    line.append(
-      mark,
-      span("boot__task", task.label),
-      // Longer than any gap it has to fill; the overflow is clipped.
-      span("boot__dots", ".".repeat(80)),
-      result
-    );
-    log.append(line);
+      line.append(
+        mark,
+        span("boot__task", task.label),
+        // Longer than any gap it has to fill; the overflow is clipped.
+        span("boot__dots", ".".repeat(80)),
+        result
+      );
+      log.append(line);
 
-    const timedOut = new Promise((resolve) => {
-      timers.push(setTimeout(() => resolve({ timedOut: true }), TASK_TIMEOUT));
-    });
+      const timedOut = new Promise((resolve) => {
+        timers.push(setTimeout(() => resolve({ timedOut: true }), TASK_TIMEOUT));
+      });
 
-    Promise.race([task.promise, timedOut]).then(
-      (value) => {
-        if (!boot.isConnected) return; // the visitor skipped ahead
-        mark.dataset.done = "1";
-        result.className = "boot__value";
-        if (value && value.timedOut) {
-          mark.textContent = "!";
-          result.textContent = "still working";
-        } else {
-          mark.textContent = "✓";
-          result.textContent = task.format(value);
+      Promise.race([task.promise, timedOut]).then(
+        (value) => {
+          if (!boot.isConnected) return; // the visitor skipped ahead
+          mark.dataset.done = "1";
+          result.className = "boot__value";
+          if (value && value.timedOut) {
+            mark.textContent = "!";
+            result.textContent = "still working";
+          } else {
+            mark.textContent = "✓";
+            result.textContent = task.format(value);
+          }
+          settle();
+        },
+        () => {
+          if (!boot.isConnected) return;
+          mark.dataset.done = "1";
+          mark.textContent = "×";
+          result.className = "boot__value";
+          result.textContent = "failed";
+          settle();
         }
-        settle();
-      },
-      () => {
-        if (!boot.isConnected) return;
-        mark.dataset.done = "1";
-        mark.textContent = "×";
-        result.className = "boot__value";
-        result.textContent = "failed";
-        settle();
-      }
-    );
+      );
+    }
   }
 
+  const screen = {
+    boot,
+    startedAt,
+    // The early open's failsafe timer, when this screen was
+    // raised ahead of the page's module; adoption clears it.
+    watchdog: null,
+    adopted: false,
+    isDone: () => bootDone,
+    done,
+    adopt() {
+      screen.adopted = true;
+      if (screen.watchdog) {
+        clearTimeout(screen.watchdog);
+        screen.watchdog = null;
+      }
+    },
+    wireTasks,
+  };
+  return screen;
+}
+
+function runFullBoot(tasks) {
+  const boot = document.querySelector("[data-boot]");
+  if (!boot) return false;
+  if (earlyScreen && earlyScreen.screen) {
+    // The early open raised this screen ahead of the page's
+    // module graph; adopt it and wire the tasks into it, so
+    // the ceremony the reader has been watching is the one
+    // that completes. A screen the reader already skipped,
+    // or the failsafe already took down, is not reopened over
+    // the page in front of them: the caller falls back to
+    // the indicator for this load's work.
+    const screen = earlyScreen.screen;
+    if (screen.boot !== boot || screen.isDone()) return false;
+    screen.adopt();
+    screen.wireTasks(tasks);
+    return true;
+  }
+  const screen = buildBootScreen(boot);
+  screen.wireTasks(tasks);
   return true;
 }
 
@@ -442,27 +590,26 @@ function runFullBoot(tasks) {
 // whole surface is removed in one step. No fades, the way
 // every pixel on the site behaves.
 //
-// Tapping the spinner expands it into an overlay panel: a
-// header carrying the painting with the chip's own count
-// (and latency, once closed) at its right, above a table
-// of the batch's tasks, one row per
-// task, its mark, its label, and its status right-aligned on
-// the same line, always: a row never wraps, and a long label
-// ellipsises rather than pushing its status down. One status
-// rule for every row: a status text the task set wins; a
-// completed task without one shows its own measured duration;
-// a running task shows its status text or its share; a failed
-// task shows its reason. The panel is the same registry seen
+// Tapping the spinner opens the boot view: the bootloader's
+// own component over the page, its painting at the boot's
+// size above the batch's task lines in the boot log's shape,
+// one line per task: its mark, its label, a dotted leader,
+// and its value at the right edge. One status rule for
+// every line: a status text the task set wins; a completed
+// task without one shows its own measured duration; a
+// running task shows its status text or its share; a failed
+// task shows its reason. The view is the same registry seen
 // closer, not a second state: it renders the current batch
 // only, and tasks that register while it is open gain their
-// row on the next report. Tapping the spinner again, or
-// anywhere outside the panel, collapses it back to the chip.
-// While the panel is open a closed batch stays up until it
-// is collapsed; the one-second hold runs only against the
-// chip alone.
+// line on the next report. Tapping the spinner again
+// collapses it back to the chip, and the view dismisses the
+// way the boot screen does: a tap on it, or any key, cuts
+// away. While the view is open a closed batch stays up
+// until it is dismissed; the one-second hold runs only
+// against the chip alone.
 //
 // Two suppressions, both honest: while the full boot screen is
-// up it is the surface, so the spinner waits (and the panel
+// up it is the surface, so the spinner waits (and the view
 // cannot open), and mounts when the screen clears if work is
 // still in flight; and a reduced-motion load shows neither
 // surface, as it shows no boot. The registry itself always
@@ -477,9 +624,10 @@ function runFullBoot(tasks) {
 // the grid plus twice the pad.
 const SPINNER_CELL = 2;
 const SPINNER_PAD = 4;
-// The panel's painting is the boot screen's own: its 5px
-// cells in its 80px box, so the two surfaces are one picture.
-const PANEL_CELL = 5;
+// The boot view's painting is the boot screen's own, built
+// at the boot's ICON_CELL size in its 80px box: the chip,
+// the view, and the boot screen are one picture at three
+// sizes, never separate drawings.
 const ICON_TOTAL = ICON.reduce((n, row) => n + row.length, 0);
 
 // The fill's pacing (Ben, 2026-11-22, retimed): twenty steps
@@ -489,7 +637,7 @@ const ICON_TOTAL = ICON.reduce((n, row) => n + row.length, 0);
 // picture. Live progress still leads as it always has; the
 // pacing only governs how the display catches up when the
 // target leaps (a fast batch closing, a retired chip
-// finishing, a panel opening on finished work).
+// finishing, a view opening on finished work).
 const LOADER_FILL_STEPS = 20;
 
 // The painting's base layer (Ben, 2026-11-22): the state of
@@ -513,17 +661,22 @@ const ICON_BASE = ICON.reduce(
 
 let loaderBatch = null;
 
-// A chip whose batch was replaced under it inside its
-// minimum: the element stays in the corner for the rest of
-// its second, retired. It is not a dead remnant: its
+// A chip whose batch was replaced under it while its
+// completion was still owed: the element stays in the
+// corner for the rest of what it is owed, retired. What a
+// finished chip is owed is the later of its minimum on
+// screen, counted from its mount, and its settle hold,
+// counted from its batch's close, plus its painting
+// played out to whole and the completed painting's dwell
+// after that. It is not a dead remnant: its
 // painting plays out to whole on the fill step while it
 // retires (a finished batch's picture completes as an
 // animation, never a snap), its count and latency are its
 // batch's final ones, and its tap still opens its own
-// batch's panel. The incoming batch adopts the element on
+// batch's view. The incoming batch adopts the element on
 // its mount frame (the usual case); the retirement timers
 // only ever fire for a batch nothing adopted.
-let retiredChip = null; // { view, batch, timer, fillTimer, minElapsed }
+let retiredChip = null; // { view, batch, timer, fillTimer, gateElapsed }
 
 // Promise-identity dedupe for the adapter: a promise with a
 // live task already is that task, whoever asks again.
@@ -542,25 +695,40 @@ function loaderFullBootOnScreen() {
   return !!boot && !boot.hidden;
 }
 
+// Whether an element is still in the document: walk its
+// parent chain to the body. A chip whose element has left
+// the document (the page's DOM was swapped out from under
+// the module) has no corner to retire in or be adopted
+// from; its retirement is moot and the corner is free.
+function elInDocument(el) {
+  for (let n = el; n; n = n.parentNode || n.parent || null) {
+    if (n === document.body) return true;
+  }
+  return false;
+}
+
 function openLoaderBatch(startedAt) {
   return {
     startedAt,
     tasks: [],
     closed: false,
+    closedAt: null, // when the batch closed; the settle hold counts from here
     holdElapsed: false, // the settle hold has run out (removal also waits on the painting)
     latency: null,
     coveredByBoot: false,
     chipMountedAt: null, // when the chip appeared, for its minimum
     // The batch's one fill level: how many of the painting's
-    // cells are lit. The chip and the panel are two views of
+    // cells are lit. The chip and the view are two views of
     // this single state, never two animations: each step
     // moves the level, and every view renders the level, so
     // the two paintings show the same cells at every moment.
     filled: 0,
+    wholeAt: null, // when the fill first reached whole; the dwell counts from here
     chip: null, // { el, icon, count, time, cells, rendered, owner }
-    panel: null, // { el, icon, cells, rendered, head, count, time, lines, rows }
+    view: null, // { el, icon, cells, rendered, log, rows, onKey }
     fillTimer: null,
     holdTimer: null,
+    dwellTimer: null, // the wake-up for a removal waiting out the dwell
     watchTimer: null,
     spinTimer: null,
     spinFrame: 0,
@@ -593,12 +761,12 @@ function batchShare(batch) {
   return sum / batch.tasks.length;
 }
 
-// The count both surfaces report: done/total, failures named
-// when there are any. The chip and the panel's header alike
-// stack it over the batch's measured latency, the latency
-// line joining once the batch has closed; the two pieces
-// never share a line. One source for the count, so the two
-// surfaces can never disagree.
+// The count the chip reports: done/total, failures named
+// when there are any. The chip stacks it over the batch's
+// measured latency, the latency line joining once the batch
+// has closed; the two pieces never share a line. The boot
+// view carries no figures of its own: its lines carry the
+// per-task values, and the count stays the chip's line.
 function countText(batch) {
   const { done, failed, total } = batchCounts(batch);
   let text = `${done}/${total}`;
@@ -609,9 +777,9 @@ function countText(batch) {
 // The batch a registration joins: the live one, a fresh one
 // when the registry is idle, and a fresh one again when the
 // previous batch has closed (the new work gets its own counts
-// and its own latency; the finished chip, if it has not yet
-// had its second on screen, stays up for the rest of it while
-// its batch is replaced under it).
+// and its own latency; the finished chip, if its completion
+// is still owed, stays up for the rest of it while its batch
+// is replaced under it).
 function currentLoaderBatch(startedAt) {
   let batch = loaderBatch;
   if (batch && batch.closed) {
@@ -670,7 +838,7 @@ function settleLoaderTask(batch, task, state, reason) {
 // caller's own fraction, 0 to 1, and may move it backwards:
 // the aggregate is recomputed from the reports, so a revert
 // shows. status() sets the task's own line of text, the one
-// the expanded panel shows beside its label. complete() and
+// the boot view shows beside its label. complete() and
 // fail() end the task; reports after the ending are ignored.
 function taskHandle(batch, task) {
   return {
@@ -802,7 +970,7 @@ function buildSpinner(batch) {
   // batch that adopted it. The element in the corner is
   // never a dead one.
   const view = { el: root, icon, count, time, cells, rendered: 0, owner: batch };
-  root.addEventListener("click", () => toggleLoaderPanel(view.owner));
+  root.addEventListener("click", () => toggleBootView(view.owner));
   batch.chip = view;
   batch.chipMountedAt = performance.now();
   batch.fillTimer = setInterval(() => stepLoaderFill(batch), 75);
@@ -818,7 +986,7 @@ function buildSpinner(batch) {
 // steps from there toward the new batch's share, in
 // whichever direction that lies (the display moves on the
 // step, never in a snap), and the tap opens the new batch's
-// panel. The minimum runs from the adoption, so the element
+// view. The minimum runs from the adoption, so the element
 // serves at least a second in the new batch's name too:
 // adoption only ever lengthens the surface's stay in the
 // corner, never shortens it.
@@ -826,6 +994,7 @@ function adoptSpinner(batch) {
   const { view } = retiredChip;
   clearTimeout(retiredChip.timer);
   if (retiredChip.fillTimer) clearInterval(retiredChip.fillTimer);
+  if (retiredChip.dwellTimer) clearTimeout(retiredChip.dwellTimer);
   retiredChip = null;
   view.owner = batch;
   batch.chip = view;
@@ -865,7 +1034,7 @@ function syncIconView(view, filled) {
 
 // Every painting a batch currently has: the chip's view
 // (the live chip, or the retired chip still in the corner
-// showing this batch), and the panel's, when it is open.
+// showing this batch), and the view's, when it is open.
 function batchIconViews(batch) {
   const views = [];
   if (batch.chip) views.push(batch.chip);
@@ -876,7 +1045,7 @@ function batchIconViews(batch) {
   ) {
     views.push(retiredChip.view);
   }
-  if (batch.panel) views.push(batch.panel);
+  if (batch.view) views.push(batch.view);
   return views;
 }
 
@@ -884,7 +1053,7 @@ function batchIconViews(batch) {
 // batch of cells per tick at the loader's pacing
 // (LOADER_FILL_STEPS), in whichever direction the target
 // lies, then render the level on every painting the batch
-// has. The chip and the panel are one picture at two
+// has. The chip and the view are one picture at two
 // sizes: they show the same cells at every moment by
 // construction, not by two animations kept in step.
 function stepBatchFill(batch, target) {
@@ -894,9 +1063,29 @@ function stepBatchFill(batch, target) {
   } else if (batch.filled > target) {
     batch.filled = Math.max(target, batch.filled - perStep);
   }
+  // The moment the painting becomes whole starts the
+  // completed dwell; a level that steps back down off
+  // whole (a running batch whose progress reverted) has
+  // no completed painting to dwell on, and a later
+  // completion starts a fresh dwell.
+  if (batch.filled >= ICON_TOTAL) {
+    if (batch.wholeAt == null) batch.wholeAt = performance.now();
+  } else if (batch.wholeAt != null) {
+    batch.wholeAt = null;
+  }
   for (const view of batchIconViews(batch)) {
     syncIconView(view, batch.filled);
   }
+}
+
+// Whether the completed painting has been on screen for
+// its dwell yet. A batch whose painting never reached
+// whole has no dwell to wait out.
+function completedDwellElapsed(batch) {
+  return (
+    batch.wholeAt == null ||
+    performance.now() >= batch.wholeAt + COMPLETED_DWELL_MS
+  );
 }
 
 function stepLoaderFill(batch) {
@@ -916,18 +1105,33 @@ function stepLoaderFill(batch) {
   maybeFinishClosedBatch(batch);
 }
 
-// A closed batch's chip leaves when both halves are done:
-// its hold has run out, and its painting has played out to
-// whole on the fill step. Whichever half lands last calls
-// this. On the retimed pacing a fast batch's play-out runs
-// past its hold (up to a second and a half from the mount),
-// so the hold alone no longer removes it; the two waits are
-// a maximum, never a sum, so nothing is stacked. While the
-// panel is open the batch stays, as it always has:
-// collapsing the panel ends it through teardown.
+// A closed batch's chip leaves when all three are done:
+// its hold has run out, its painting has played out to
+// whole on the fill step, and the completed painting has
+// then dwelt on screen for its ~300 ms. Whichever lands
+// last finishes the batch. On the retimed pacing a fast
+// batch's play-out runs past its hold (up to a second and
+// a half from the mount), so the hold alone no longer
+// removes it; the waits are a maximum, never a sum, so
+// nothing is stacked. The dwell is the one wait counted
+// from the painting rather than the batch: when it is the
+// last one out, nothing else is left running to call this
+// again (the fill timer stops at whole), so it leaves a
+// wake-up timer behind. While the view is open the batch
+// stays, as it always has: dismissing the view ends it
+// through teardown.
 function maybeFinishClosedBatch(batch) {
-  if (!batch.closed || !batch.holdElapsed || batch.panel) return;
+  if (!batch.closed || !batch.holdElapsed || batch.view) return;
   if (batch.chip && batch.filled < ICON_TOTAL) return;
+  if (batch.chip && !completedDwellElapsed(batch)) {
+    if (!batch.dwellTimer) {
+      batch.dwellTimer = setTimeout(() => {
+        batch.dwellTimer = null;
+        maybeFinishClosedBatch(batch);
+      }, Math.max(0, batch.wholeAt + COMPLETED_DWELL_MS - performance.now()));
+    }
+    return;
+  }
   teardownLoaderBatch(batch);
 }
 
@@ -965,14 +1169,22 @@ function ensureSpinner(batch) {
     }
     return;
   }
+  if (retiredChip && !elInDocument(retiredChip.view.el)) {
+    // The retired chip's element is gone from the document:
+    // its retirement is moot, and it bars nothing.
+    clearTimeout(retiredChip.timer);
+    if (retiredChip.fillTimer) clearInterval(retiredChip.fillTimer);
+    if (retiredChip.dwellTimer) clearTimeout(retiredChip.dwellTimer);
+    retiredChip = null;
+  }
   if (retiredChip) {
     // A retired chip is serving the rest of its second in
     // the corner. This batch adopts its element rather than
     // stacking a second chip on top of it or waiting behind
-    // it, unless the retired batch's panel is open and the
+    // it, unless the retired batch's view is open and the
     // visitor is reading it: then this chip waits for the
     // corner to clear, on a short poll, and mounts fresh.
-    if (!retiredChip.batch.panel) {
+    if (!retiredChip.batch.view) {
       adoptSpinner(batch);
       return;
     }
@@ -994,27 +1206,44 @@ function ensureSpinner(batch) {
 }
 
 // Every report lands here: the chip's count follows the
-// roll-up while the batch runs, and the panel, when it is
+// roll-up while the batch runs, and the view, when it is
 // open, redraws its rows from the same state.
 function renderLoader(batch) {
   if (batch.chip && !batch.closed) {
     batch.chip.count.textContent = countText(batch);
   }
-  if (batch.panel) renderLoaderPanel(batch);
+  if (batch.view) renderBootView(batch);
 }
 
-// A retired chip leaves the corner when both halves of its
-// retirement are done: its second on screen has run out,
-// and its painting has played out to whole on the fill
-// step. Whichever half lands last calls this. While the
-// retired batch's panel is open the chip stays, as it
-// always has: collapsing the panel removes the chip with
+// A retired chip leaves the corner when its retirement
+// is done: the time it was owed has run out, its painting
+// has played out to whole on the fill step, and the
+// completed painting has then dwelt on screen for its
+// ~300 ms, the same dwell a live batch's chip gets.
+// Whichever lands last calls this; when the dwell is the
+// last one out it leaves a wake-up timer behind, since
+// the retirement's fill timer stops at whole. While the
+// retired batch's view is open the chip stays, as it
+// always has: dismissing the view removes the chip with
 // its batch, through teardown.
 function finishRetiredChip(retired) {
   if (retiredChip !== retired) return;
-  if (!retired.minElapsed || retired.batch.filled < ICON_TOTAL) return;
-  if (retired.batch.panel) return;
+  if (!retired.gateElapsed || retired.batch.filled < ICON_TOTAL) return;
+  if (retired.batch.view) return;
+  if (!completedDwellElapsed(retired.batch)) {
+    if (!retired.dwellTimer) {
+      retired.dwellTimer = setTimeout(() => {
+        retired.dwellTimer = null;
+        finishRetiredChip(retired);
+      }, Math.max(
+        0,
+        retired.batch.wholeAt + COMPLETED_DWELL_MS - performance.now()
+      ));
+    }
+    return;
+  }
   if (retired.fillTimer) clearInterval(retired.fillTimer);
+  if (retired.dwellTimer) clearTimeout(retired.dwellTimer);
   retired.view.el.remove();
   retiredChip = null;
 }
@@ -1022,11 +1251,11 @@ function finishRetiredChip(retired) {
 function teardownLoaderBatch(batch, { keepChip = false } = {}) {
   // Every timer field is nulled as it is cleared, not just
   // stopped: a retired batch lives on past its teardown (its
-  // chip stays in the corner, its panel can still open), and
-  // buildLoaderPanel reads a null fillTimer as "no stepper
-  // running" and restarts one for the panel's painting. A
+  // chip stays in the corner, its view can still open), and
+  // buildBootView reads a null fillTimer as "no stepper
+  // running" and restarts one for the view's painting. A
   // stale handle left here once kept that restart from ever
-  // firing, so a retired batch's panel opened with its
+  // firing, so a retired batch's view opened with its
   // painting blank and no step ever painted it.
   if (batch.fillTimer) clearInterval(batch.fillTimer);
   batch.fillTimer = null;
@@ -1034,57 +1263,79 @@ function teardownLoaderBatch(batch, { keepChip = false } = {}) {
   batch.watchTimer = null;
   if (batch.holdTimer) clearTimeout(batch.holdTimer);
   batch.holdTimer = null;
+  if (batch.dwellTimer) clearTimeout(batch.dwellTimer);
+  batch.dwellTimer = null;
   if (batch.spinTimer) clearInterval(batch.spinTimer);
   batch.spinTimer = null;
-  if (batch.panel) {
-    batch.panel.el.remove();
-    batch.panel = null;
-    document.removeEventListener("pointerdown", onLoaderOutsideTap);
+  if (batch.view) {
+    removeEventListener("keydown", batch.view.onKey);
+    batch.view.el.remove();
+    batch.view = null;
   }
   if (retiredChip && retiredChip.batch === batch) {
     // This batch's chip was retired under it earlier and is
-    // still in the corner (the path here is its panel being
-    // collapsed, the one teardown a retired batch can get):
+    // still in the corner (the path here is its view being
+    // dismissed, the one teardown a retired batch can get):
     // the element goes with its batch.
     clearTimeout(retiredChip.timer);
     if (retiredChip.fillTimer) clearInterval(retiredChip.fillTimer);
+    if (retiredChip.dwellTimer) clearTimeout(retiredChip.dwellTimer);
     retiredChip.view.el.remove();
     retiredChip = null;
   }
   if (batch.chip) {
     const view = batch.chip;
     batch.chip = null;
-    // A chip replaced inside its minimum (keepChip, the
-    // currentLoaderBatch path) retires: it stays on screen
-    // for the rest of its second, but finished, not frozen.
-    // Its painting plays out to whole on the fill's own
-    // step: the batch's fill timer was cleared above, so a
+    // A chip replaced while its completion is still owed
+    // (keepChip, the currentLoaderBatch path: the batch
+    // here has always closed) retires: it stays on screen,
+    // finished, not frozen, until what it is owed has run.
+    // What it is owed is the later of its minimum on
+    // screen, counted from its mount, and its settle hold,
+    // counted from the close; its painting plays out to
+    // whole across that time on the retirement's own step,
+    // and the chip leaves only once both are done and the
+    // completed painting has dwelt. The
+    // gate was once the minimum alone, so a batch that
+    // closed after its chip's first second (a long render,
+    // above all: the music pipeline's next step always
+    // registers after the step before it has closed its
+    // batch, deep inside the hold) had its finished chip
+    // removed in one step by that registration, and the
+    // corner never showed the completion at all. Its
+    // painting plays out to whole on the fill's own step:
+    // the batch's fill timer was cleared above, so a
     // timer of the retirement's own walks the remaining
     // cells in, a step a tick, the way every fill on the
-    // site moves. A finished batch's picture completes; it
-    // never snaps to whole. Its count and latency are
+    // site moves. A finished batch's picture completes;
+    // it never snaps to whole. Its count and latency are
     // already its final ones, and its tap still opens its
-    // own batch's panel. The chip leaves once its second
-    // is up AND the picture is whole, whichever lands last
-    // (finishRetiredChip). Every other removal (the hold
-    // expiring, the visitor collapsing the panel) takes
-    // the chip in one step, as it always has.
-    const shownFor =
+    // own batch's panel. The chip leaves once its owed
+    // time is up AND the picture is whole, whichever
+    // lands last (finishRetiredChip). Every other removal
+    // (the hold expiring on an unreplaced batch, the
+    // visitor collapsing the panel) takes the chip in one
+    // step, as it always has.
+    const now = performance.now();
+    const owedUntil = Math.max(
       batch.chipMountedAt == null
-        ? SPINNER_MIN_MS
-        : performance.now() - batch.chipMountedAt;
-    if (keepChip && shownFor < SPINNER_MIN_MS) {
+        ? 0
+        : batch.chipMountedAt + SPINNER_MIN_MS,
+      batch.closedAt == null ? 0 : batch.closedAt + SPINNER_HOLD_MS
+    );
+    if (keepChip && owedUntil > now && elInDocument(view.el)) {
       const retired = {
         view,
         batch,
         timer: null,
         fillTimer: null,
-        minElapsed: false,
+        dwellTimer: null,
+        gateElapsed: false,
       };
       retiredChip = retired;
       // The retirement steps the batch's own level, like
       // every other fill: the retired chip's painting, and
-      // its panel's when the panel is opened from it, are
+      // its view's when the view is opened from it, are
       // the one state rendered at two sizes.
       stepBatchFill(batch, ICON_TOTAL);
       retired.fillTimer = setInterval(() => {
@@ -1097,9 +1348,9 @@ function teardownLoaderBatch(batch, { keepChip = false } = {}) {
       }, 75);
       retired.timer = setTimeout(() => {
         retired.timer = null;
-        retired.minElapsed = true;
+        retired.gateElapsed = true;
         finishRetiredChip(retired);
-      }, SPINNER_MIN_MS - shownFor);
+      }, Math.max(0, owedUntil - now));
     } else {
       view.el.remove();
     }
@@ -1109,7 +1360,8 @@ function teardownLoaderBatch(batch, { keepChip = false } = {}) {
 
 function closeLoaderBatch(batch) {
   batch.closed = true;
-  batch.latency = Math.round(performance.now() - batch.startedAt);
+  batch.closedAt = performance.now();
+  batch.latency = Math.round(batch.closedAt - batch.startedAt);
   if (!batch.chip) {
     // Never mounted. An instant batch (work already settled
     // when it registered) has nothing worth reporting on a
@@ -1139,14 +1391,14 @@ function closeLoaderBatch(batch) {
   batch.chip.count.textContent = countText(batch);
   batch.chip.time.textContent = `${batch.latency} ms`;
   batch.chip.time.hidden = false;
-  if (batch.panel) renderLoaderPanel(batch);
-  updatePanelSpin(batch);
+  if (batch.view) renderBootView(batch);
+  updateViewSpin(batch);
   // The hold runs only against the chip alone: a batch whose
-  // panel is open stays up until the panel is collapsed. The
+  // view is open stays up until the view is dismissed. The
   // hold expiring is one half of the removal; the other is
   // the painting reaching whole, and whichever lands last
   // finishes the batch (maybeFinishClosedBatch).
-  if (!batch.panel) {
+  if (!batch.view) {
     batch.holdTimer = setTimeout(() => {
       batch.holdElapsed = true;
       maybeFinishClosedBatch(batch);
@@ -1155,117 +1407,114 @@ function closeLoaderBatch(batch) {
 }
 
 // ----------------------------------------------------------------
-// The expanded panel: the boot screen's view of the registry's
-// current batch. The chip is the summary; tapping it opens
-// the full picture: a header row carrying the framed
-// painting at the left, filling in the boot's stepped style
-// over the batch, with the count and its latency stacked at
-// the painting's right (the chip's two lines in the chip's
-// own arrangement beside the picture, each on its own fitted
-// backing, never combined), then one line per task in the
-// boot log's own shape: the name, a dotted leader, and the
-// value at the right edge. No progress bar: the painting's
-// fill is the progress, as it is on the boot screen. The
-// panel holds no state of its own; every render rebuilds
-// its lines from the batch, and its painting renders the
-// batch's one fill level, so what it shows is the registry
-// as it stands, the chip's picture at the boot's size.
+// The boot view: the one detail UI, and it is the bootloader
+// itself. The chip is the summary; tapping it opens the
+// boot screen's own component over the page (the same
+// inner, the same logo slot with the wordmark clone, the
+// same row: the framed painting at the boot's size filling
+// in the boot's stepped style over the batch, and the log
+// of task lines in the boot's own shape: the mark, the
+// name, a dotted leader, and the value at the right edge),
+// presenting the batch the chip summarizes. There is no
+// second layout: an earlier panel design carried its own
+// header of figures beside the painting, and it is gone;
+// the figures live in the view's lines, and the count and
+// the latency stay the chip's own two lines. No progress
+// bar: the painting's fill is the progress, as it is on
+// the boot screen. The view holds no state of its own;
+// every render rebuilds its lines from the batch, and its
+// painting renders the batch's one fill level, so what it
+// shows is the registry as it stands, the chip's picture
+// at the boot's size. Dismissal is the boot screen's own
+// close behaviour: a tap on the view cuts away, and any
+// key cuts away; the chip's tap toggles it.
 // ----------------------------------------------------------------
 
-function toggleLoaderPanel(batch) {
+function toggleBootView(batch) {
   // The live batch, or the retired batch whose chip is still
   // in the corner showing it: either one's tap is real.
   if (loaderBatch !== batch && (!retiredChip || retiredChip.batch !== batch)) {
     return;
   }
-  if (batch.panel) {
-    destroyLoaderPanel(batch);
+  if (batch.view) {
+    destroyBootView(batch);
     return;
   }
   // The full boot is the surface while it is up, and a
-  // reduced-motion load has no surface at all: the panel
+  // reduced-motion load has no surface at all: the view
   // opens under neither, exactly like the chip.
   if (loaderReducedMotion() || loaderFullBootOnScreen()) return;
-  buildLoaderPanel(batch);
+  buildBootView(batch);
 }
 
-function elContains(root, node) {
-  for (let n = node; n; n = n.parentNode || n.parent || null) {
-    if (n === root) return true;
-  }
-  return false;
-}
-
-function onLoaderOutsideTap(event) {
-  // The panel in the page belongs to the live batch, or to
-  // the retired batch whose chip is still in the corner.
-  const batch =
-    retiredChip && retiredChip.batch.panel ? retiredChip.batch : loaderBatch;
-  if (!batch || !batch.panel) return;
-  if (batch.panel.el && elContains(batch.panel.el, event.target)) return;
-  const chipEl = batch.chip
-    ? batch.chip.el
-    : retiredChip && retiredChip.batch === batch
-      ? retiredChip.view.el
-      : null;
-  if (chipEl && elContains(chipEl, event.target)) return;
-  destroyLoaderPanel(batch);
-}
-
-function buildLoaderPanel(batch) {
-  // Opening the panel during the completion hold keeps the
+function buildBootView(batch) {
+  // Opening the view during the completion hold keeps the
   // batch up past it: the hold resumes its meaning only when
-  // the panel collapses again.
+  // the view is dismissed again.
   if (batch.holdTimer) {
     clearTimeout(batch.holdTimer);
     batch.holdTimer = null;
   }
   const root = document.createElement("div");
-  root.className = "boot-panel";
+  root.className = "boot boot--view";
+  root.dataset.bootView = "";
+  root.setAttribute("role", "button");
+  root.setAttribute("aria-label", "Hide loading details");
 
-  // The header row: the painting at the left, the boot
-  // screen's own at its own size, and the figures at its
-  // right. The painting is the chip's picture at the larger
-  // size, not a second animation: it renders the batch's
-  // one fill level, so it opens on exactly the cells the
-  // chip is showing at that instant and steps with it.
+  const inner = document.createElement("div");
+  inner.className = "boot__inner";
+
+  // The logo slot, filled the way the boot screen fills it:
+  // a clone of the page's wordmark, painted in when the
+  // block glyphs land.
+  const logoSlot = document.createElement("div");
+  logoSlot.className = "boot__logo";
+  const wordmark = document.querySelector(".wordmark");
+  if (wordmark) {
+    const logo = wordmark.cloneNode(true);
+    logoSlot.append(logo);
+    document.fonts.ready.then(() => logo.classList.add("is-booting"));
+  }
+
+  const row = document.createElement("div");
+  row.className = "boot__row";
+
+  // The painting: the chip's picture at the boot's size, not
+  // a second animation. It renders the batch's one fill
+  // level, so it opens on exactly the cells the chip is
+  // showing at that instant and steps with it.
   const icon = document.createElement("span");
-  icon.className = "boot-panel__icon";
-  const cells = buildIconCells("boot__cell", PANEL_CELL);
+  icon.className = "boot__icon";
+  const cells = buildIconCells("boot__cell", ICON_CELL);
 
-  const head = document.createElement("div");
-  head.className = "boot-panel__head";
-  // The figures are the chip's two lines in the same shape:
-  // the count, and the latency under it once the batch has
-  // closed, each on its own fitted backing.
-  const headCount = loaderSpan("boot-panel__count", countText(batch));
-  const headTime = loaderSpan("boot-panel__time", "");
-  headTime.hidden = true;
-  head.append(headCount, headTime);
+  const main = document.createElement("div");
+  main.className = "boot__main";
+  const log = document.createElement("ul");
+  log.className = "boot__log";
+  main.append(log);
 
-  const header = document.createElement("div");
-  header.className = "boot-panel__header";
-  header.append(icon, head);
-
-  const lines = document.createElement("div");
-  lines.className = "boot-panel__lines";
-
-  root.append(header, lines);
+  row.append(icon, main);
+  inner.append(logoSlot, row);
+  root.append(inner);
   document.body.append(root);
-  batch.panel = {
-    el: root, icon, cells, rendered: 0,
-    head, count: headCount, time: headTime, lines,
-    rows: new Map(),
-  };
-  // The panel's painting opens on the batch's level as it
+  const view = { el: root, icon, cells, rendered: 0, log, rows: new Map(), onKey: null };
+  batch.view = view;
+  // The boot screen's own close behaviour: any key or a tap
+  // on the view itself cuts away. The click listener leaves
+  // with the element; the keydown one is taken off by hand
+  // when the view goes, or it would outlive it.
+  view.onKey = () => destroyBootView(batch);
+  addEventListener("keydown", view.onKey);
+  root.addEventListener("click", () => destroyBootView(batch));
+  // The view's painting opens on the batch's level as it
   // stands, the chip's exact cells at this instant.
-  syncIconView(batch.panel, batch.filled);
+  syncIconView(view, batch.filled);
   // The batch's fill timer does the stepping while it runs,
   // and a retired batch's retirement timer steps the same
   // level. A batch with neither running and its painting
   // short of whole (its chip filled and stopped the timer,
-  // the panel only opening now) gets the timer restarted
-  // for the panel's sake, and stepLoaderFill stops it
+  // the view only opening now) gets the timer restarted
+  // for the view's sake, and stepLoaderFill stops it
   // again once the picture is whole.
   if (
     !batch.fillTimer &&
@@ -1275,26 +1524,25 @@ function buildLoaderPanel(batch) {
     batch.fillTimer = setInterval(() => stepLoaderFill(batch), 75);
     stepLoaderFill(batch);
   }
-  for (const task of batch.tasks) addPanelTask(batch, task);
-  document.addEventListener("pointerdown", onLoaderOutsideTap);
-  renderLoaderPanel(batch);
+  for (const task of batch.tasks) addViewTask(batch, task);
+  renderBootView(batch);
 }
 
-// One task's line, added when the panel opens and whenever
-// a task registers while it is open: the panel is a view of
+// One task's line, added when the view opens and whenever
+// a task registers while it is open: the view is a view of
 // the registry, not a snapshot of it. The line is the boot
 // log's own: mark, name, a dotted leader, and the value.
-function addPanelTask(batch, task) {
-  const panel = batch.panel;
-  const row = document.createElement("div");
-  row.className = "boot-panel__line";
-  const mark = loaderSpan("boot-panel__mark", SPINNER[batch.spinFrame]);
-  const label = loaderSpan("boot-panel__task", task.label);
-  const dots = loaderSpan("boot-panel__dots", ".".repeat(80));
-  const status = loaderSpan("boot-panel__status", "");
-  row.append(mark, label, dots, status);
-  panel.lines.append(row);
-  panel.rows.set(task, { row, mark, status });
+function addViewTask(batch, task) {
+  const view = batch.view;
+  const row = document.createElement("li");
+  row.className = "boot__line";
+  const mark = loaderSpan("boot__mark", SPINNER[batch.spinFrame]);
+  const label = loaderSpan("boot__task", task.label);
+  const dots = loaderSpan("boot__dots", ".".repeat(80));
+  const value = loaderSpan("boot__value", "");
+  row.append(mark, label, dots, value);
+  view.log.append(row);
+  view.rows.set(task, { row, mark, value });
 }
 
 // The one status rule every row follows: a status text the
@@ -1311,50 +1559,47 @@ function taskStatusText(task) {
   return task.statusText ?? `${task.durationMs} ms`;
 }
 
-function renderLoaderPanel(batch) {
-  const panel = batch.panel;
-  if (!panel) return;
+function renderBootView(batch) {
+  const view = batch.view;
+  if (!view) return;
   for (const task of batch.tasks) {
-    if (!panel.rows.has(task)) addPanelTask(batch, task);
+    if (!view.rows.has(task)) addViewTask(batch, task);
   }
   for (const task of batch.tasks) {
-    const { mark, status } = panel.rows.get(task);
+    const { mark, value } = view.rows.get(task);
     if (task.state === "done") mark.textContent = "✓";
     else if (task.state === "failed") mark.textContent = "×";
     else if (task.state === "expired") mark.textContent = "!";
     else mark.textContent = SPINNER[batch.spinFrame % SPINNER.length];
-    status.textContent = taskStatusText(task);
+    value.textContent = taskStatusText(task);
   }
-  panel.count.textContent = countText(batch);
-  panel.time.textContent = batch.closed ? `${batch.latency} ms` : "";
-  panel.time.hidden = !batch.closed;
-  updatePanelSpin(batch);
+  updateViewSpin(batch);
 }
 
-// The panel's marks turn while any of its tasks is running,
+// The view's marks turn while any of its tasks is running,
 // on the boot spinner's own 80 ms step; the timer lives only
-// while the panel does.
-function updatePanelSpin(batch) {
+// while the view does.
+function updateViewSpin(batch) {
   const anyRunning = batch.tasks.some((t) => t.state === "running");
-  if (batch.panel && anyRunning && !batch.spinTimer) {
+  if (batch.view && anyRunning && !batch.spinTimer) {
     batch.spinTimer = setInterval(() => {
       batch.spinFrame = (batch.spinFrame + 1) % SPINNER.length;
-      renderLoaderPanel(batch);
+      renderBootView(batch);
     }, 80);
-  } else if ((!batch.panel || !anyRunning) && batch.spinTimer) {
+  } else if ((!batch.view || !anyRunning) && batch.spinTimer) {
     clearInterval(batch.spinTimer);
     batch.spinTimer = null;
   }
 }
 
-function destroyLoaderPanel(batch) {
-  if (!batch.panel) return;
-  batch.panel.el.remove();
-  batch.panel = null;
-  document.removeEventListener("pointerdown", onLoaderOutsideTap);
-  updatePanelSpin(batch);
-  // Collapsing a closed batch ends it in one step: its hold
-  // was suspended for as long as the panel was open.
+function destroyBootView(batch) {
+  if (!batch.view) return;
+  removeEventListener("keydown", batch.view.onKey);
+  batch.view.el.remove();
+  batch.view = null;
+  updateViewSpin(batch);
+  // Dismissing a closed batch ends it in one step: its hold
+  // was suspended for as long as the view was open.
   if (batch.closed) teardownLoaderBatch(batch);
 }
 // The home page, for the boot rule that is its alone: the
@@ -1400,11 +1645,18 @@ export function runBoot(tasks, { t0 = performance.now() } = {}) {
 
   if (surface === "none" || tasks.length === 0) return surface;
 
-  if (surface === "full") {
+  // A screen the early open already raised is this load's
+  // surface, whatever the flag says on this second decision:
+  // the early open spent the flag itself when it opened, so
+  // reading it again here would demote the load to the
+  // indicator and strand the open screen.
+  const earlyFull = !!(earlyScreen && earlyScreen.screen);
+  if (surface === "full" || earlyFull) {
     // The flag is written as the screen opens, so a load that
     // never shows it does not spend it, and a fresh tab or session
-    // sees it again. Badge pages never write it.
-    if (!experimental) markSessionBootSeen();
+    // sees it again. Badge pages never write it. An adopted
+    // screen's flag was already written by openBootEarly.
+    if (!experimental && !earlyFull) markSessionBootSeen();
     // Every full boot presents as a covering screen, not a
     // block above visible content: the document is marked
     // before the screen opens, so the page stays hidden
@@ -1412,7 +1664,7 @@ export function runBoot(tasks, { t0 = performance.now() } = {}) {
     document.documentElement.dataset.bootHide = "";
     if (runFullBoot(tasks)) {
       watchBootHide();
-      return surface;
+      return "full";
     }
     delete document.documentElement.dataset.bootHide;
     // A page with no boot screen in its markup gets the small
