@@ -7,11 +7,11 @@
   somebody's looking, the wind, the tide, and the way you're going.
 */
 
-import { Look } from "./look.js?v=k3";
-import { LOOKS } from "./ground.js?v=k3";
-import { Sheet, bayer, stone, roof, slot } from "./places.js?v=k3";
-import * as Stand from "./stand.js?v=k3";
-import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds, underWater } from "./castle.js?v=k3";
+import { Look } from "./look.js?v=m5754eab";
+import { LOOKS } from "./ground.js?v=m5754eab";
+import { Sheet, bayer, stone, roof, slot } from "./places.js?v=m5754eab";
+import * as Stand from "./stand.js?v=m5754eab";
+import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds, underWater } from "./castle.js?v=m5754eab";
 
 // Ground painted past the edge of the map, for windows wider than a room.
 // Mist in the same dots as everything else, thinner towards its edges.

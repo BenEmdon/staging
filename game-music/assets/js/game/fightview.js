@@ -7,11 +7,11 @@
   theirs. Whoever fights beside you stands along the bottom edge.
 */
 
-import { Surface, IDX, bayer, grain } from "./pixels.js?v=k3";
-import { boom, ULTS, HUES } from "./fx.js?v=k3";
-import * as art from "./art.js?v=k3";
-import { one, body, place, picture, long, make, LIT, surface, TALL } from "./figures.js?v=k3";
-import { CARDS } from "./cards.js?v=k3";
+import { Surface, IDX, bayer, grain } from "./pixels.js?v=m5754eab";
+import { boom, ULTS, HUES } from "./fx.js?v=m5754eab";
+import * as art from "./art.js?v=m5754eab";
+import { one, body, place, picture, long, make, LIT, surface, TALL } from "./figures.js?v=m5754eab";
+import { CARDS } from "./cards.js?v=m5754eab";
 
 const hex = (k) => { const v = LIT[IDX[k]]; return `rgb(${v & 255},${(v >> 8) & 255},${(v >> 16) & 255})`; };
 const colours = new Map();
