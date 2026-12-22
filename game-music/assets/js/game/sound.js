@@ -39,7 +39,7 @@
   when the clock stops, because you've looked away, so does everything.
 */
 
-import { TUNES, JINGLES } from "./about.js?v=mba19dc3";
+import { TUNES, JINGLES } from "./about.js?v=md850cf3";
 
 const AUDIO = new URL("../../audio/", import.meta.url).href;
 const FILES = {
@@ -57,7 +57,7 @@ const AHEAD = 5; // pieces waiting their turn
 const NOTES = PHONE ? 2e6 : 4e6; // samples of single notes the band keeps by
 const LOUD = [0.68, 0.84, 1, 0.76, 0.86]; // one or two, a few, everybody; a monster near, very near
 const HOLD = 6; // seconds it has to have been quieter before anybody leaves
-const CALM = 0.6; // and how much of that before a monster's forgotten
+const CALM = 1.5; // and how much of that before a monster's forgotten: they pace, and the music shouldn't
 const FILL = [18, 50]; // when the rest join in, if the game never says
 const MUTED = "lamplight-quiet"; // where the sound button's last answer is kept
 
@@ -141,7 +141,7 @@ async function hire() {
   const raw = await recordings();
   let worker = null;
   try {
-    worker = new Worker(new URL("./band-worker.js?v=mba19dc3", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("./band-worker.js?v=md850cf3", import.meta.url), { type: "module" });
     const says = (what, send) => new Promise((yes, no) => {
       const late = setTimeout(() => no(new Error("no answer")), 20000);
       worker.onerror = (e) => { clearTimeout(late); no(e); };
@@ -160,7 +160,7 @@ async function hire() {
     return play;
   } catch {
     if (worker) worker.terminate();
-    const [{ stage, tuneUp }, notes] = await Promise.all([import("./band.js?v=mba19dc3"), import("./tunes.js?v=mba19dc3")]);
+    const [{ stage, tuneUp }, notes] = await Promise.all([import("./band.js?v=md850cf3"), import("./tunes.js?v=md850cf3")]);
     const kept = Object.values(raw).flat().every(([, d]) => d.length) ? raw : await recordings();
     const band = stage(tuneUp(kept), NOTES);
     let busy = Promise.resolve();

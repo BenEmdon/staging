@@ -6,18 +6,18 @@
   nothing here changes when it does.
 */
 
-import { Surface, paint, tables, IDX, bayer } from "./pixels.js?v=mba19dc3";
-import { draw, drawPal, PALS } from "./beasts.js?v=mba19dc3";
-import { drawSmall, setHero } from "./people.js?v=mba19dc3";
-import { thing, panel } from "./pictures.js?v=mba19dc3";
-import { small } from "./icons.js?v=mba19dc3";
+import { Surface, paint, tables, IDX, bayer } from "./pixels.js?v=md850cf3";
+import { draw, drawPal, PALS } from "./beasts.js?v=md850cf3";
+import { drawSmall, setHero } from "./people.js?v=md850cf3";
+import { thing, panel } from "./pictures.js?v=md850cf3";
+import { small } from "./icons.js?v=md850cf3";
 
 let Look = null;
 let backdrop = null; // the old painted places, until the new ones land
 export async function loadLook() {
   if (Look !== null) return;
-  try { ({ backdrop } = await import("./scenes.js?v=mba19dc3")); } catch { backdrop = null; }
-  try { const m = await import("./look.js?v=mba19dc3"); Look = m.Look || m; if (Look.load) await Look.load(); } catch { Look = false; }
+  try { ({ backdrop } = await import("./scenes.js?v=md850cf3")); } catch { backdrop = null; }
+  try { const m = await import("./look.js?v=md850cf3"); Look = m.Look || m; if (Look.load) await Look.load(); } catch { Look = false; }
 }
 const has = (name) => !!Look && (Look.has ? Look.has(name) : true);
 
@@ -61,7 +61,7 @@ const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 export async function want(who, foes = [], area = "") {
   await loadLook();
   if (!Look || !Look.want) return;
-  const names = [`fight/hero-${who}`, ...foes.map(artName)];
+  const names = foes.map(artName);
   const ready = Promise.all([Look.want(names), area && Look.wantBack ? Look.wantBack(area) : 0]);
   try { await Promise.race([ready, new Promise((r) => { setTimeout(r, 2000); })]); } catch { /* the stand-ins will do */ }
 }
