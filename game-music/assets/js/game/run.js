@@ -16,9 +16,9 @@
   is on the main road, never down a side way. (See needs().)
 */
 
-import { mulberry32, hash } from "./pixels.js?v=m535d73d";
-import { TYPES, KINDS_OF_HURT, CARDS, BAGS, answers, matchup } from "./cards.js?v=m535d73d";
-import { FOES, WALKERS, ENDS } from "./foes.js?v=m535d73d";
+import { mulberry32, hash } from "./pixels.js?v=mba19dc3";
+import { TYPES, KINDS_OF_HURT, CARDS, BAGS, answers, matchup } from "./cards.js?v=mba19dc3";
+import { FOES, WALKERS, ENDS } from "./foes.js?v=mba19dc3";
 
 export const ROAD = ["desert", "seaside", "forest", "field"];
 export const WAYS_IN = ["halls", "cellars"];
