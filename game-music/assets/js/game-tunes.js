@@ -9,9 +9,9 @@
   same tune with hardly anybody on it, with everybody, and gone sour.
 */
 
-import { setUpPage, themeWatchers } from "./game/page.js?v=m5754eab";
-import { Sound } from "./game/sound.js?v=m5754eab";
-import { TUNES, JINGLES, tuneSteps } from "./game/tunes.js?v=m5754eab";
+import { setUpPage, themeWatchers } from "./game/page.js?v=mf88699e";
+import { Sound } from "./game/sound.js?v=mf88699e";
+import { TUNES, JINGLES, tuneSteps } from "./game/tunes.js?v=mf88699e";
 
 const GROUPS = [
   ["the road", ["kingdom", "town", "desert", "seaside", "cave", "forest", "meadow", "field"]],

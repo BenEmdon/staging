@@ -14,7 +14,7 @@ pre{white-space:pre-wrap;margin:8px 0}
 <main>
 <div>
 <button data-go="danger">wild</button><button data-go="town">town</button><button data-go="quiet">quiet</button><button data-go="cave">cave</button><button data-go="lair">lair</button>
-<button data-do="strike">pick a fight</button><button data-do="feeble">monsters have 1 hp</button><button data-do="frail">I have 1 hp</button><button data-do="beside">stand next to one</button><button data-do="off">monsters gone</button>
+<button data-do="strike">pick a fight</button><button data-do="feeble">monsters have 1 hp</button><button data-do="frail">I have 1 hp</button><button data-do="beside">stand next to one</button><button data-do="off">monsters gone</button> <button data-do="time">time it, 60 s</button><button data-do="still">sound off</button>
 </div>
 <pre data-now role="status"></pre>
 <pre data-log></pre>
@@ -29,9 +29,26 @@ let seen = 0;
 const go = (type) => { const rows = g().road.rows.flat().filter((o) => o.type === type); const i = rows.indexOf(g().stop); g().enter(rows[(i + 1) % rows.length], true); };
 const does = {
   strike: () => { const a = g(); const foe = a.place.foes.find((o) => !o.gone && !o.watcher); if (foe) a.fight(foe, "seen"); },
-  feeble: async () => { const { FOES } = await f.contentWindow.eval("import('./assets/js/game/foes.js?v=m5754eab')"); for (const o of Object.values(FOES)) o.hp = 1; },
+  feeble: async () => { const { FOES } = await f.contentWindow.eval("import('./assets/js/game/foes.js?v=mf88699e')"); for (const o of Object.values(FOES)) o.hp = 1; },
   frail: () => { g().run.hp = 1; },
   beside: () => { const a = g(); const foe = a.place.foes.find((o) => !o.gone && !o.watcher); if (foe) { foe.state = "round"; Object.assign(a.hero, { x: foe.x, y: foe.y + 5, fx: foe.x, fy: foe.y + 5 }); a.listen(); } },
+  // What the music costs the page: every call into it is timed, and so is every frame.
+  time: () => {
+    const w = f.contentWindow; const b = g().sound.band; const P = w.performance;
+    const cost = []; const wrap = (o, k) => { const was = o[k]; o[k] = function t(...a) { const t0 = P.now(); const r = was.apply(this, a); const d = P.now() - t0; if (!t.in) cost.push([k, d]); return r; }; };
+    const reel = b.deck && Object.getPrototypeOf(b.deck.now.src);
+    if (reel && !w.timed) { w.timed = cost; wrap(reel, "play"); wrap(reel, "more"); for (const k of ["swap", "danger", "energy", "scene", "change", "ahead"]) wrap(b, k); }
+    const list = w.timed || cost; list.length = 0;
+    const frames = []; let last = 0; const until = P.now() + 60000; const long = [];
+    let see = null; try { see = new w.PerformanceObserver((l) => { for (const e of l.getEntries()) long.push(e.duration); }); see.observe({ type: "longtask" }); } catch { /* not here */ }
+    const n0 = b.log.length; const m0 = b.moved;
+    const go2 = (t) => { if (last) frames.push(t - last); last = t; if (P.now() < until) { w.requestAnimationFrame(go2); return; }
+      if (see) see.disconnect(); frames.sort((x, y) => x - y); const q = (p) => frames[Math.floor(frames.length * p)].toFixed(1);
+      const by = {}; for (const [k, d] of list) { const o = by[k] ||= [0, 0, 0]; o[0] += 1; o[1] += d; o[2] = Math.max(o[2], d); }
+      told.unshift(`60 s, muted ${b.quiet}, ${b.log.length - n0} changes, ${((b.moved - m0) / 32000).toFixed(0)} s of music. frames: typical ${q(0.5)} ms, 95 in 100 under ${q(0.95)}, worst ${frames.at(-1).toFixed(0)}. long tasks ${long.length}${long.length ? `, worst ${Math.max(...long).toFixed(0)}` : ""}. music on the page: ${Object.entries(by).map(([k, o]) => `${k} x${o[0]} total ${o[1].toFixed(1)} worst ${o[2].toFixed(1)}`).join("; ")} ms. gaps ${b.lates}, lag ${b.lag.toFixed(2)}`); };
+    w.requestAnimationFrame(go2); told.unshift("timing");
+  },
+  still: () => { const b = g().sound.band; g().sound.mute(!b.quiet); },
   off: () => { for (const o of g().place.foes) o.gone = true; g().listen(); },
 };
 document.querySelector("main").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.go) go(b.dataset.go); else does[b.dataset.do](); });

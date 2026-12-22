@@ -1,8 +1,8 @@
 // The Long Road to Dawnspire: everything you can see goes through here.
 // Drawings live in assets/img/game (sheets + atlas.json). A name with no drawing yet gets a plain stand-in.
-import * as Places from "./places.js?v=m5754eab";
-import { PAINT, back } from "./backs.js?v=m5754eab";
-import { T, Px, paintGround, noise, rnd } from "./ground.js?v=m5754eab";
+import * as Places from "./places.js?v=mf88699e";
+import { PAINT, back } from "./backs.js?v=mf88699e";
+import { T, Px, paintGround, noise, rnd } from "./ground.js?v=mf88699e";
 
 const BASE = new URL("../../img/game/", import.meta.url);
 const V = "k3";
