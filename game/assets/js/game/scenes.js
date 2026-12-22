@@ -7,11 +7,11 @@
   of layers, and the near ones slide further than the far ones.
 */
 
-import { Surface, IDX, bayer, grain, mulberry32 } from "./pixels.js?v=d222059";
-import { Cel } from "./cel.js?v=d222059";
-import { R, step, fog, near, prop, house, lamp, piece } from "./grounds.js?v=d222059";
-import { marenBig, hero, maren, drawSmall, YOU } from "./people.js?v=d222059";
-import { draw } from "./beasts.js?v=d222059";
+import { Surface, IDX, bayer, grain, mulberry32 } from "./pixels.js?v=d222104";
+import { Cel } from "./cel.js?v=d222104";
+import { R, step, fog, near, prop, house, lamp, piece } from "./grounds.js?v=d222104";
+import { marenBig, hero, maren, drawSmall, YOU } from "./people.js?v=d222104";
+import { draw } from "./beasts.js?v=d222104";
 
 const paintAll = (s, fn) => { for (let y = 0; y < s.h; y += 1) for (let x = 0; x < s.w; x += 1) { const c = fn(x, y); if (c) s.px[y * s.w + x] = c; } return s; };
 const layer = (w, h, fn) => { const s = new Surface(w, h); fn(s); return s; };

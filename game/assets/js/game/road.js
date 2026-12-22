@@ -8,11 +8,11 @@
   changing one never shifts the others.
 */
 
-import { mulberry32, hash } from "./pixels.js?v=d222059";
-import * as R from "./rooms.js?v=d222059";
-import { OX, OY } from "./castle.js?v=d222059";
-import { party, FIGHTS, TORCH_AT } from "./run.js?v=d222059";
-import { FOES } from "./foes.js?v=d222059";
+import { mulberry32, hash } from "./pixels.js?v=d222104";
+import * as R from "./rooms.js?v=d222104";
+import { OX, OY } from "./castle.js?v=d222104";
+import { party, FIGHTS, TORCH_AT } from "./run.js?v=d222104";
+import { FOES } from "./foes.js?v=d222104";
 
 export const stream = (seed, name) => mulberry32(hash(`${seed}/${name}`));
 
@@ -302,7 +302,7 @@ function slant(p, rng) {
   for (const e of [...p.exits, ...Object.values(p.links)]) keep(e.x, e.y, 2);
   for (const b of p.boats) for (let i = 0; i < b.w; i += 1) keep(b.x + i, b.y, 2);
   keep(p.start[0], p.start[1], 2);
-  for (let y = 0; y < p.h; y += 1) for (let x = 0; x < p.w; x += 1) if (p.t[y][x] === "=" || p.t[y][x] === "%") keep(x, y); // the foot and the head of every ladder and bridge
+  for (let y = 0; y < p.h; y += 1) for (let x = 0; x < p.w; x += 1) if ("=%AI".includes(p.t[y][x])) keep(x, y); // the foot and the head of every ladder and bridge
   if (p.cart) return;
   const can = (x, y) => (p.t[y][x] === "." || p.t[y][x] === ",") && !kept.has(`${x},${y}`);
   const deep = Math.min(5, (p.w - 5) >> 1);

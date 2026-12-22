@@ -11,15 +11,15 @@
   it, kept in this browser and nowhere else.
 */
 
-import { Look } from "./look.js?v=d222059";
-import * as C from "./castle.js?v=d222059";
-import * as Road from "./road.js?v=d222059";
-import * as Run from "./run.js?v=d222059";
-import * as F from "./fights.js?v=d222059";
-import { MapView } from "./mapview.js?v=d222059";
-import { CUTS, TITLE } from "./cuts.js?v=d222059";
-import { UI } from "./ui.js?v=d222059";
-import * as S from "./story.js?v=d222059";
+import { Look } from "./look.js?v=d222104";
+import * as C from "./castle.js?v=d222104";
+import * as Road from "./road.js?v=d222104";
+import * as Run from "./run.js?v=d222104";
+import * as F from "./fights.js?v=d222104";
+import { MapView } from "./mapview.js?v=d222104";
+import { CUTS, TITLE } from "./cuts.js?v=d222104";
+import { UI } from "./ui.js?v=d222104";
+import * as S from "./story.js?v=d222104";
 
 const Fights = F.Fights || F.default || F;
 const { T, FACE } = C;
