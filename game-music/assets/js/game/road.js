@@ -1,0 +1,550 @@
+/*
+  The Long Road to Dawnspire: what a seed deals.
+
+  run.js says which places come in what order, who lives there and who's
+  at the end of each. This file says how you get through them: which way
+  each place is explored, which rooms, what's hiding, who's standing about
+  and what's in the chests. Every system draws from its own stream, so
+  changing one never shifts the others.
+*/
+
+import { mulberry32, hash } from "./pixels.js?v=k3";
+import * as R from "./rooms.js?v=k3";
+import { OX, OY } from "./castle.js?v=k3";
+import { party, FIGHTS, TORCH_AT } from "./run.js?v=k3";
+import { FOES } from "./foes.js?v=k3";
+
+export const stream = (seed, name) => mulberry32(hash(`${seed}/${name}`));
+
+export const PLACES = {
+  wick: { name: "Wick", line: "Home. Everybody's up." },
+  desert: { name: "The Long Sand", line: "It looked shorter on the map." },
+  seaside: { name: "The Seaside", line: "Bracing. Everybody says so." },
+  forest: { name: "The Muttering Wood", line: "It's only talking about you." },
+  field: { name: "The Big Field", line: "You can see the castle from here. It can see you." },
+  halls: { name: "The Halls", line: "Somebody's still up. Several somebodies." },
+  cellars: { name: "The Cellars", line: "Where the water goes." },
+  dawnspire: { name: "Dawnspire", line: "All the way up." },
+};
+const HOURS = [null, "day", "sunset", "night", "deep", "dawn"];
+export const HOUR_WORD = { day: "afternoon", sunset: "sunset", night: "night", deep: "midnight", dawn: "nearly dawn" };
+
+export const ODD = {
+  rain: { name: "It's raining", line: "Nobody can hear a thing." },
+  market: { name: "Market day", line: "Every town's got one more thing to sell." },
+  goose: { name: "The goose is out", line: "Nobody's saying whose goose." },
+  washing: { name: "Washing day", line: "Sheets on every line. You could hide behind those." },
+  fog: { name: "Fog", line: "You can't see them. They can't see you." },
+  asleep: { name: "Everybody's tired", line: "Half of them have nodded off. Shh." },
+};
+
+const NAMES = {
+  dunes: ["The First Dune", "The Dune You've Seen Before", "The Bones of Something", "The Old Riverbed", "The Standing Stones"],
+  ruins: ["The Roofs", "Under the Dome", "Washing Street", "The Sunken Tower", "Somebody's Attic"],
+  tide: ["The Long Beach", "Gull Island", "The Rock Pools", "The Ribs", "Three Headlands"],
+  caravan: ["The Cart Track", "A Lift to the Edge", "The Long Flat Bit", "Tea at the Bones", "The Turned-Round Sign"],
+  cliffs: ["The First Step", "Gull Street", "The High Path", "Somebody's Bench", "Pink Ladders"],
+  treetops: ["The Low Bridge", "The Sagging Bridge", "Four Ways Over", "The Oldest Tree", "Over Their Heads"],
+  river: ["The Wide Bend", "Two Jetties", "Reed Corner", "The Hill in the River", "Round and Round"],
+  brambles: ["The Thicket", "Two Ways Round", "The Hollow Trunk", "Mushroom Street", "The Prickly Bit"],
+  chimes: ["The Clearing", "The Same Clearing", "Not That Way", "Moth Light", "Too Many Trees"],
+  beam: ["The Stubble", "Haystack Row", "The Scarecrow", "The Long Wall", "Two Carts"],
+  barley: ["In the Barley", "The Crooked Path", "The Ring", "The Gate With No Fence", "Something Rustling"],
+  candles: ["The Long Hall", "The Library", "The Small Dog Gallery", "Dinner for Forty", "The Blue Room"],
+  party: ["The Ballroom", "The Birthday", "Under the Long Table", "The Last Dance", "The Cloakroom"],
+  lamps: ["Three Cold Lamps", "Barrels: Do Not", "The Crossroads", "Somebody Lives Here", "The Old Drain"],
+  levers: ["The Wheel Room", "Green Water", "The Slow Stream", "The Long Drop", "The Knitted Lever"],
+  shadows: ["The Stopped Clock", "The Map Room", "The Tree on the Landing"],
+  water: ["The Two Islands", "The Broken Pier", "Pot Alley", "Washing Channel", "The Deep Bit"],
+};
+const QUIET_NAME = { desert: "The Palace in the Lake", seaside: "The Bench", forest: "The Still Pool", field: "The Small Shrine", halls: "The Kitchen", cellars: "Behind the Waterfall", dawnspire: "The Window" };
+const WAY_IN = { desert: "well", seaside: "waterfall", forest: "stump", field: "shrine" };
+
+/* ---------- the road ---------- */
+
+// Rows of stops. Where a row has two, you choose at the fork.
+export function plan(run) {
+  const { seed } = run;
+  const legs = run.road.steps.filter((o) => o.step > 0 && built(o.area)).map((o) => ({
+    area: o.area, step: o.step, hour: HOURS[o.step], boss: o.boss, way: stream(seed, `rooms/way/${o.area}`).pick(Object.keys(R.ROOMS[o.area])),
+  }));
+  const rows = [[{ type: "home", area: "wick", way: "wick", name: "Wick", hour: "day", step: 0 }]];
+  legs.forEach((leg) => {
+    const r = stream(seed, `rooms/${leg.area}`);
+    const pool = r.shuffle(R.ROOMS[leg.area][leg.way].map((_, n) => n));
+    const names = r.shuffle(NAMES[leg.way].slice());
+    const at = (more) => ({ area: leg.area, way: leg.way, hour: leg.hour, step: leg.step, ...more });
+    const maps = R.ROOMS[leg.area][leg.way];
+    // The first one's twice as tall, where two of them go together.
+    const top = [3, 1, 2, 4].map((n) => pool[n]).find((n) => n !== undefined && n !== pool[0] && tall(maps[pool[0]], maps[n]));
+    const long = leg.way !== "chimes" && top !== undefined;
+    const room = (n, more = {}) => at({ type: "danger", map: pool[n % pool.length], flip: r() < 0.5, name: names[n % names.length], ...more });
+    const town = R.TOWNS[leg.area];
+    rows.push([room(0, long ? { first: true, top } : { first: true })]);
+    if (FIGHTS[leg.step] > 1) rows.push(r.shuffle([room(1), room(2, { prize: r() < 0.5 ? "chest" : "crowd" })]));
+    if (town) rows.push([at({ type: "town", name: town.name })]);
+    if (FIGHTS[leg.step] >= 3 && !long) rows.push([room(3)]);
+    if (R.QUIET[leg.area]) rows.push([at({ type: "quiet", name: QUIET_NAME[leg.area] })]);
+    if (leg.step === TORCH_AT) rows.push([at({ type: "cave", name: "The Blue Cave", from: WAY_IN[leg.area] })]);
+    rows.push([at({ type: "lair", boss: leg.boss, name: FOES[leg.boss].name })]);
+  });
+  rows.forEach((row, y) => row.forEach((s, i) => { s.row = y; s.id = `${y}.${i}`; }));
+  // Two side trips, wherever there's a dangerous room to hide one in.
+  const s = stream(seed, "secret/where");
+  const spots = s.shuffle(rows.flat().filter((o) => o.type === "danger" && o.step < 4));
+  s.shuffle(Object.keys(R.SECRETS)).slice(0, 2).forEach((id, i) => { if (spots[i]) spots[i].secret = id; });
+  // One way round in each place, off to one side of the road.
+  const b = stream(seed, "byways");
+  const kinds = b.shuffle(R.BYWAYS.map((_, n) => n));
+  legs.forEach((leg, i) => {
+    if (leg.step > 4 || NO_BYWAY.has(leg.way)) return;
+    const at = b.shuffle(rows.flat().filter((o) => o.area === leg.area && o.type === "danger" && !o.secret))[0];
+    if (at) { at.byway = kinds[i % kinds.length]; at.side = b() < 0.5 ? "l" : "r"; }
+  });
+  return { rows, legs, odd: stream(seed, "rooms/odd").pick(Object.keys(ODD)) };
+}
+
+// Where going round the side would skip the whole point.
+const NO_BYWAY = new Set(["ruins", "water", "river", "chimes", "lamps", "levers"]);
+
+// Two rooms, one on top of the other, as one long one. Nothing that opens
+// or shuts can be in both.
+const LINKED = /[jklmnGVETU*12]/;
+const swapFor = { p: "y", q: "z" };
+export function tall(low, high) {
+  if (!low || !high || low === high || low.floors || high.floors || low.dark || high.dark || low.map[0].length !== high.map[0].length) return null;
+  const [a, b] = [low.map.join(""), high.map.join("")];
+  if (LINKED.test(a.replace(/U/g, "")) || LINKED.test(b.replace(/U/g, ""))) return null;
+  let up = high.map;
+  if (/[pq]/.test(a) && /[pq]/.test(b)) { if (/[yz]/.test(a + b)) return null; up = up.map((r) => r.replace(/[pq]/g, (c) => swapFor[c])); }
+  if (/[yz]/.test(a) && /[yz]/.test(up.join(""))) return null;
+  const n = up.length;
+  // Whoever's up there keeps their own round: 3 to 8 become A to F's cousins.
+  up = up.map((r) => r.replace(/[3-8]/g, (c) => String.fromCharCode(UP + Number(c))));
+  return { ...low, map: [...up, ...low.map], put: [...(high.put || []), ...(low.put || []).map((o) => ({ ...o, y: o.y + n }))], boats: [...(high.boats || []), ...(low.boats || []).map(([x, y, ...o]) => [x, y + n, ...o])], cart: low.cart ? { ...low.cart, y: low.cart.y + n } : undefined };
+}
+const UP = 0x2460;
+const whose = (k) => (k >= "3" && k <= "8") || (k.charCodeAt(0) >= UP + 3 && k.charCodeAt(0) <= UP + 8);
+
+export const built = (area) => R.BUILT.includes(area);
+export const following = (road, stop) => road.rows[stop.row + 1] || [];
+
+/* ---------- one room ---------- */
+
+const TALL = new Set(["house", "bakery", "shed", "palace", "wreck", "stall", "cart", "waterfall", "inn"]);
+const FLAT = new Set(["plate", "window", "steps", "paperbird"]);
+const LINKS = "jklmn";
+export const SPOILS = { cards: { icon: "deck" }, coins: { icon: "coin" }, heart: { icon: "heart" }, anvil: { icon: "hammer" }, purge: { icon: "scissors" }, keep: { icon: "gift" } };
+
+// One floor, from letters to a place things can stand in.
+function floor(spec, { flip = false, exits = [], look, area, hour, way, rng, id }) {
+  const turn = { l: "r", r: "l", u: "u", d: "d", "/": "\\", "\\": "/" };
+  const rows = spec.map.map((r) => (flip ? [...r].reverse().map((c) => (c === "/" || c === "\\" ? turn[c] : c)).join("") : r));
+  const iw = rows[0].length;
+  const w = iw + 2;
+  const h = rows.length + 3;
+  const t = Array.from({ length: h }, () => Array(w).fill("#"));
+  rows.forEach((r, y) => [...r].forEach((c, x) => { t[y + OY][x + OX] = c; }));
+  const wet = (c) => c === "~" || c === "S";
+  // Water runs on past the edge, except at home, where it's a pond.
+  if (area !== "wick") for (let y = OY; y < h - 1; y += 1) { if (wet(t[y][1])) t[y][0] = t[y][1]; if (wet(t[y][w - 2])) t[y][w - 1] = t[y][w - 2]; }
+  for (let x = 0; x < w; x += 1) { if (wet(t[OY][x])) { t[1][x] = t[OY][x]; t[0][x] = t[OY][x]; } if (wet(t[h - 2][x])) t[h - 1][x] = t[h - 2][x]; }
+  const X = (x, n = 1) => (flip ? iw - x - n : x) + OX;
+  const mid = (w - 1) >> 1;
+  const p = {
+    id, look: spec.look || look, area, way, hour, mood: spec.mood || "", name: spec.name, w, h, t, start: [mid, h - 2], stamp: 0, tick: 0,
+    dark: !!spec.dark, under: !!spec.dark, wet: !!spec.wet, grown: [], glim: false, beam: null, torchAt: null, foes: [], things: [], people: [], exits: [], links: {}, boats: [], gone: [], lever: 0, lamps: 0, opened: false, steps: 0, marks: {}, sun: null, eye: null, tide: null, gust: null,
+  };
+  for (const [name, x, y, bw, bh, more] of (spec.put || []).map((o) => [o.name, o.x, o.y, o.w, o.h, o])) {
+    const o = { ...more, name, x: X(x, bw), y: y + OY, w: bw, h: bh };
+    p.things.push(o);
+    if (!o.flat && !FLAT.has(name)) for (let j = 0; j < bh; j += 1) for (let i = 0; i < bw; i += 1) t[o.y + j][o.x + i] = TALL.has(name) || (name === "lamp") ? "H" : "X";
+  }
+  for (let y = 0; y < h; y += 1) for (let x = 0; x < w; x += 1) {
+    const k = t[y][x];
+    const thing = (name, more = {}) => { p.things.push({ name, x, y, w: 1, h: 1, ...more }); t[y][x] = more.flat ? "." : "X"; };
+    if (k === "C") thing("chest");
+    else if (k === "U") thing("hum-chest");
+    else if (k === "T") { thing("torch-stand"); p.lamps += 1; } else if (k === "V") thing("lever");
+    else if (k === "t") thing("torch", { flat: true });
+    else if (k === "i") thing("candle", { lit: true });
+    else if (k === "f") thing("brazier", { act: "lit" });
+    else if (k === "r") thing("tray", { flat: true });
+    else if (k === "e") thing("nest");
+    else if (k === "d") { t[y][x] = "."; (p.animals = p.animals || []).push({ who: ["maid", "old-lord", "cook", "gardener"][(x + y) % 4], x, y, fx: x, fy: y, go: 0, dir: "r", dance: "rdlu", at: (x * 3 + y) % 4, wait: 20 }); }
+    else if (k === "E") { thing("eye"); p.eye = [x, y]; } else if (k === "/" || k === "\\") thing("mirror", { turn: k });
+    else if (k === "*") { p.sun = { x, y, dir: flip ? turn[spec.sun || "d"] : spec.sun || "d", beam: !!spec.sun }; t[y][x] = "."; } else if (LINKS.includes(k)) { p.links[k] = { x, y, name: (spec.links || {})[k] || "ladder", shut: false }; t[y][x] = "L"; } else if (k === "x" || k === "B" || k === "c" || k === "9" || whose(k)) { (p.marks[k] = p.marks[k] || []).push([x, y]); t[y][x] = k === "9" ? "," : "."; }
+  }
+  for (const [who, x, y, dir] of spec.people || []) p.people.push({ who, x: X(x), y: y + OY, dir: flip ? turn[dir] : dir });
+  if (spec.sand) p.sand = spec.sand.slice();
+  if (p.sand) p.links[p.sand[1]].shut = true;
+  (spec.boats || []).forEach(([x, y, go, bw = 2]) => p.boats.push({ x: X(x, bw), y: y + OY, w: bw, go: flip ? [...go].map((c) => turn[c] || c).join("") : go, at: 0, wait: rng ? rng.int(30) : 0, fx: 0, fy: 0, move: 0, ...(way === "river" ? { pace: 19 } : {}) }));
+  if (t.some((r) => r.includes("S"))) p.tide = tideOf(p);
+  if (area === "desert" && !p.under && p.look !== "inside") p.gust = { clock: 200 + (rng ? rng.int(200) : 0), state: "still" };
+  if (way === "beam" && !p.under && spec.map[0].length > 13) p.beam = { x: 0, dir: 1, clock: 0, wait: 120 };
+  if (spec.cart) { const c = spec.cart; p.cart = { x: X(c.x, 2), y: c.y + OY, go: c.go, tea: c.tea, at: 0, state: "ready", move: 0, clock: 0 }; p.cart.fx = p.cart.x; p.cart.fy = p.cart.y; }
+  if (way === "candles" || way === "shadows") p.glim = p.things.some((o) => o.name === "candle");
+  // The way out is at the top. Among the chimes there are four, and only
+  // the ones that lead somewhere ring.
+  const chimes = way === "chimes" && spec.map[0].length === 15 && exits.length;
+  if (chimes) { const at = rng.shuffle([2, 6, 10, 14]); exits.forEach((to, i) => { p.exits.push({ x: at[i], y: 1, to, shut: false, rings: true }); }); at.slice(exits.length).forEach((x) => p.exits.push({ x, y: 1, to: { name: "Out?" }, shut: false, wrong: true })); p.exits.forEach((e) => { t[1][e.x] = "D"; }); p.chimes = true; p.X = X; return p; }
+  const slots = exits.length === 1 ? [mid] : exits.length === 2 ? [3, w - 4] : [];
+  exits.forEach((to, i) => { p.exits.push({ x: slots[i], y: 1, to, shut: false }); t[1][slots[i]] = "D"; });
+  p.X = X;
+  return p;
+}
+
+// How far each bit of wet sand is from the sea, so the water knows where
+// to come next.
+function tideOf(p) {
+  const far = new Map();
+  let edge = [];
+  for (let y = 0; y < p.h; y += 1) for (let x = 0; x < p.w; x += 1) if (p.t[y][x] === "S") { far.set(y * p.w + x, 0); edge.push([x, y]); }
+  let most = 0;
+  while (edge.length) {
+    const next = [];
+    for (const [x, y] of edge) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const [nx, ny] = [x + dx, y + dy];
+      const k = ny * p.w + nx;
+      const wet = p.t[ny] && (p.t[ny][nx] === "w" || (p.t[ny][nx] === "X" && p.things.some((o) => o.x === nx && o.y === ny && o.name === "chest")));
+      if (!wet || far.has(k)) continue;
+      far.set(k, far.get(y * p.w + x) + 1);
+      most = Math.max(most, far.get(k));
+      next.push([nx, ny]);
+    }
+    edge = next;
+  }
+  return { far, most, level: 0, state: "low", clock: 0 };
+}
+
+const VISITS = { chest: "keep", crowd: "cards" };
+
+// Everything about one stop: its floors, and who's on them.
+export function room(run, road, stop) {
+  const { seed } = run;
+  const rng = stream(seed, `rooms/one/${stop.id}`);
+  const next = following(road, stop);
+  const base = { look: stop.area, area: stop.area, hour: stop.hour, way: stop.way, rng, id: stop.id };
+  const spec = {
+    home: () => R.WICK, danger: () => { const m = R.ROOMS[stop.area][stop.way]; return (stop.top !== undefined && tall(m[stop.map], m[stop.top])) || m[stop.map]; }, town: () => R.TOWNS[stop.area], quiet: () => R.QUIET[stop.area],
+    cave: () => R.CAVE, lair: () => R.LAIRS[stop.boss] || R.LAIRS.any,
+  }[stop.type]();
+  const floors = { main: floor(spec, { ...base, flip: !!stop.flip, exits: next.length ? next : [{ end: true, type: "end", name: "The sun's gone down" }] }) };
+  const main = floors.main;
+  for (const [name, f] of Object.entries(spec.floors || {})) floors[name] = floor(f, { ...base, flip: !!stop.flip });
+  if (stop.type === "home") {
+    floors.house = floor(R.HOME, { ...base });
+    main.start = [main.X(4), 24 + OY];
+    link(main, "a", main.X(4), 23 + OY, "door", "house");
+    floors.house.links.a = { x: floors.house.start[0], y: floors.house.h - 2, name: "door", to: "main", shut: false };
+    floors.house.t[floors.house.h - 2][floors.house.start[0]] = "L";
+    floors.house.start = [floors.house.X(4), 1 + OY];
+  }
+  for (const f of Object.values(floors)) { f.type = stop.type; f.road = stop.type === "home" ? null : road.odd; }
+  if (stop.type === "cave") main.from = stop.from;
+  // The same letter on another floor is the other end of it.
+  const all = Object.entries(floors);
+  for (const [name, f] of all) for (const [k, l] of Object.entries(f.links)) if (!l.to) { const o = all.find(([n, g]) => n !== name && g.links[k]); l.to = o ? o[0] : null; }
+
+  if (stop.type === "danger") {
+    people(main, rng, run, stop);
+    for (const [name, f] of all) if (name !== "main") people(f, rng, run, stop, true);
+    if (stop.secret) hideSecret(floors, stop, rng, run, base);
+    if (stop.byway !== undefined) goRound(floors, stop, stream(seed, `byways/${stop.id}`), run, base);
+  }
+  if (stop.type === "cave") { const [a, b] = main.marks[3]; const w = foe(main, a[0], a[1], ["cavewolf"], "cards", { round: "walk", sight: 3 }); w.round = roundOf(main, [a, b]); w.wolf = true; }
+  if (stop.type === "lair") { const [x, y] = main.marks.B[0]; foe(main, x, y, [stop.boss], "boss", { boss: true, sight: 2, all: true }); main.exits.forEach((e) => { e.shut = true; }); main.start = [main.start[0], main.start[1]]; }
+  if (road.odd === "asleep") for (const f of Object.values(floors)) f.foes.forEach((o, i) => { if (!o.boss && !o.wolf && o.state === "round" && (i + stop.row) % 2 === 0 && !inTheWay(f, o)) { o.state = "asleep"; } });
+  if (stop.type === "danger" && road.odd === "washing") sheets(main, rng);
+  if (stop.type === "danger" && road.odd === "goose" && !main.animals) { const at = spotFor(main, rng, 1, 1); if (at) main.animals = [{ who: "goose", x: at[0], y: at[1], fx: at[0], fy: at[1], go: 0, dir: "d", wait: 40 }]; }
+  if (stop.type === "town") {
+    // One or two people passing through, never the same ones twice in a run.
+    const roam = stream(seed, "people/passing").shuffle(["witch", "peddler", "old-knight", "beekeeper", "osk"]);
+    const at = rng.shuffle((spec.spots || []).slice());
+    [...roam, roam[0]].slice((stop.step - 1) * 2, stop.step * 2).slice(0, 1 + rng.int(2)).forEach((who, i) => { if (at[i]) main.people.push({ who, x: main.X(at[i][0]), y: at[i][1] + OY, dir: at[i][2] }); });
+    const [w, job] = { desert: ["hat-seller", "cat"], seaside: ["harbourmaster", "permit"], forest: ["carpenter", "plank"], field: ["innkeeper", "goose"] }[stop.area];
+    const j = main.people.find((o) => o.who === w);
+    if (j) j.job = job;
+  }
+  if (stop.type === "town") main.animals = stop.area === "desert" ? [catIn(main, rng)] : stop.area === "field" ? [{ ...catIn(main, rng, [[3, 11], [11, 11], [3, 8], [13, 9]]), who: "goose" }] : [];
+  // Whatever the seed did, there's a way through. Anybody asleep across it
+  // is woken up, and the goose stays at home.
+  if (!through(main)) { for (const f of main.foes) if (f.state === "asleep") f.state = "round"; if (!main.animals || !main.animals.some((b) => b.key)) main.animals = main.type === "danger" ? undefined : main.animals; }
+  if (stop.type !== "lair") for (const [name, f] of Object.entries(floors)) slant(f, stream(seed, `edge/${stop.id}/${name}`));
+  return { stop, floors, at: "main" };
+}
+
+// How many separate bits of ground there are.
+function pieces(p) {
+  const seen = new Set();
+  let n = 0;
+  const dry = (x, y) => p.t[y] && p.t[y][x] !== undefined && !["#", "o", "b", "X", "H", "~", "S"].includes(p.t[y][x]);
+  for (let y = 0; y < p.h; y += 1) for (let x = 0; x < p.w; x += 1) {
+    if (!dry(x, y) || seen.has(y * p.w + x)) continue;
+    n += 1;
+    const edge = [[x, y]];
+    seen.add(y * p.w + x);
+    while (edge.length) { const [a, b] = edge.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (b + dy) * p.w + a + dx; if (dry(a + dx, b + dy) && !seen.has(k)) { seen.add(k); edge.push([a + dx, b + dy]); } } }
+  }
+  return n;
+}
+
+// Out of doors nothing is square. The hedge or the cliff comes in and goes
+// out again a step at a time, so its edge runs on the diagonal, and it
+// closes in towards the way on. It never takes a square anybody needs.
+function slant(p, rng) {
+  if (p.under || !["wick", "desert", "seaside", "forest", "field"].includes(p.look)) return;
+  const kept = new Set();
+  const keep = (x, y, n = 1) => { for (let j = -n; j <= n; j += 1) for (let i = -n; i <= n; i += 1) kept.add(`${x + i},${y + j}`); };
+  for (const o of p.things) for (let j = 0; j < (o.h || 1); j += 1) for (let i = 0; i < (o.w || 1); i += 1) keep(o.x + i, o.y + j);
+  for (const o of [...p.people, ...(p.animals || []), ...p.foes]) { keep(o.x, o.y); for (const s of o.spots || []) keep(s[0], s[1]); }
+  for (const f of p.foes) for (let y = 0; y < p.h; y += 1) for (let x = 0; x < p.w; x += 1) if (onRound(f, x, y)) keep(x, y);
+  for (const e of [...p.exits, ...Object.values(p.links)]) keep(e.x, e.y, 2);
+  for (const b of p.boats) for (let i = 0; i < b.w; i += 1) keep(b.x + i, b.y, 2);
+  keep(p.start[0], p.start[1], 2);
+  for (let y = 0; y < p.h; y += 1) for (let x = 0; x < p.w; x += 1) if (p.t[y][x] === "=" || p.t[y][x] === "%") keep(x, y); // the foot and the head of every ladder and bridge
+  if (p.cart) return;
+  const can = (x, y) => (p.t[y][x] === "." || p.t[y][x] === ",") && !kept.has(`${x},${y}`);
+  const deep = Math.min(5, (p.w - 5) >> 1);
+  const wall = (x, y) => p.t[y] && p.t[y][x] === "#";
+  // A bit more wall, if nothing's lost by it.
+  const fill = (cells) => { const was = []; const before = pieces(p); for (const [x, y] of cells) if (y > OY && y < p.h - 1 && x > 0 && x < p.w - 1 && can(x, y)) { was.push([x, y, p.t[y][x]]); p.t[y][x] = "#"; } if (was.length && pieces(p) !== before) for (const [x, y, c] of was) p.t[y][x] = c; };
+  for (const side of [1, -1]) {
+    let d = rng.int(3);
+    let go = 1;
+    for (let y = OY; y < p.h - 1; y += 1) {
+      const from = side > 0 ? 1 : p.w - 2;
+      const want = Math.max(d, deep - 1 - (y - OY), 2 - (p.h - 2 - y));
+      const was = [];
+      const before = pieces(p);
+      for (let k = 0; k < want; k += 1) { const x = from + side * k; if (p.t[y][x] === "#") continue; if (!can(x, y) || p.t[y][x - side] !== "#") break; was.push([x, p.t[y][x]]); p.t[y][x] = "#"; }
+      if (was.length && pieces(p) !== before) for (const [x, c] of was) p.t[y][x] = c; // that would have cut something off
+      d += go;
+      if (d >= 3 || (d > 1 && rng() < 0.3)) go = -1; else if (d <= 0) go = rng() < 0.6 ? 1 : 0;
+      d = Math.max(0, d);
+    }
+  }
+  // Long level walls get a shoulder here and there, and corners are cut across.
+  for (let y = OY; y < p.h - 3; y += 1) for (let x = 2; x < p.w - 2; x += 1) {
+    if (!wall(x, y) || wall(x, y + 1) || !can(x, y + 1) || rng() > 0.2) continue;
+    const n = 1 + rng.int(3);
+    fill(Array.from({ length: n }, (_, i) => [x + i, y + 1]).filter(([a]) => wall(a, y)));
+  }
+  for (let go = 0; go < 2; go += 1) {
+    const cut = [];
+    for (let y = OY + 1; y < p.h - 1; y += 1) for (let x = 1; x < p.w - 1; x += 1) if (can(x, y) && (wall(x - 1, y) || wall(x + 1, y)) && (wall(x, y - 1) || wall(x, y + 1)) && rng() < (go ? 0.5 : 0.85)) cut.push([x, y]);
+    for (const c of cut) fill([c]);
+  }
+}
+
+// Can you walk from the way in to every way out, round everybody who won't
+// budge? Boats, levers, ladders and gates count as open: they are, sooner
+// or later (tools/dawnspire-rooms/check.mjs tries those for real).
+export const through = (p) => reach(p).ok;
+function reach(p) {
+  const shut = new Set([...p.foes.filter((f) => !f.gone && f.state === "asleep"), ...p.people].map((o) => `${o.x},${o.y}`));
+  const boats = new Set();
+  for (const b of p.boats) { let { x, y } = b; const put = () => { for (let i = 0; i < b.w; i += 1) boats.add(`${x + i},${y}`); }; put(); for (const c of b.go) if (c !== ".") { x += { l: -1, r: 1 }[c] || 0; y += { u: -1, d: 1 }[c] || 0; put(); } }
+  const seen = new Set([p.start.join()]);
+  const edge = [p.start, ...(p.start && Object.values(p.links).map((l) => [l.x, l.y]))];
+  edge.forEach((e) => seen.add(e.join()));
+  while (edge.length) {
+    const [x, y] = edge.pop();
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const n = `${x + dx},${y + dy}`;
+      const k = p.t[y + dy] && p.t[y + dy][x + dx];
+      if (seen.has(n) || shut.has(n) || k === undefined || (["#", "o", "b", "X", "H"].includes(k) || ((k === "~" || k === "S") && !boats.has(n)))) continue;
+      seen.add(n);
+      if (k !== "D") edge.push([x + dx, y + dy]);
+    }
+  }
+  return { seen, ok: p.exits.every((e) => e.wrong || seen.has(`${e.x},${e.y}`)) };
+}
+
+// A gap in the side of the road, and another one further up that it comes
+// back out of.
+function goRound(floors, stop, rng, run, base) {
+  const p = floors.main;
+  const right = stop.side === "r";
+  const [x, inner] = right ? [p.w - 1, p.w - 2] : [0, 1];
+  const { seen } = reach(p);
+  const good = [];
+  for (let y = OY + 1; y < p.h - 2; y += 1) if ([".", ":", ","].includes(p.t[y][inner]) && seen.has(`${inner},${y}`) && !p.foes.some((f) => onRound(f, inner, y)) && !p.things.some((o) => o.y === y && inner >= o.x && inner < o.x + o.w)) good.push(y);
+  const low = good.filter((y) => y > p.h * 0.5);
+  const high = good.filter((y) => low.length && y < p.h * 0.5 && y < low[0] - 4);
+  if (!low.length || !high.length) { delete stop.byway; return; }
+  const f = floor(R.BYWAYS[stop.byway], { ...base, flip: right });
+  Object.assign(f, { type: "side", name: R.BYWAYS[stop.byway].name });
+  floors.side = f;
+  for (const [k, y] of [["m", rng.pick(low)], ["n", rng.pick(high)]]) {
+    const l = f.links[k];
+    f.t[l.y][l.x] = ".";
+    Object.assign(l, { x: right ? 0 : f.w - 1, name: "gap", to: "main" });
+    f.t[l.y][l.x] = "L";
+    link(p, k, x, y, "gap", "side");
+  }
+  f.start = [f.links.m.x + (right ? 1 : -1), f.links.m.y];
+  people(f, rng, run, stop, true);
+  if (R.BYWAYS[stop.byway].nap) for (const o of f.foes) if (o.state === "round") o.state = "asleep";
+  for (const o of f.people) o.dir = "d";
+  for (const c of f.things) if (c.name === "chest") c.holds = rng.pick(["keep", "cards", "rare"]);
+}
+
+function link(p, k, x, y, name, to) { p.links[k] = { x, y, name, to, shut: false }; p.t[y][x] = "L"; }
+
+function catIn(p, rng, spots = p.marks.c) {
+  const [x, y] = rng.pick(spots);
+  return { who: "cat", x, y, fx: x, fy: y, go: 0, dir: "d", wait: 60, spots, key: true };
+}
+
+export function foe(p, x, y, party, reward, more = {}) {
+  const f = { i: p.foes.length, party, lead: party[0], reward, x, y, home: [x, y], fx: x, fy: y, go: 0, dir: "d", face: "d", round: "D...", at: 0, wait: 30, sight: 3, wide: false, state: "round", gone: false, ...more };
+  p.foes.push(f);
+  return f;
+}
+
+function people(p, rng, run, stop, under = false) {
+  const spoils = ["cards", ...rng.shuffle(["coins", "heart", "anvil", "purge"])];
+  let n = 0;
+  // On a long road, some from the near half and some from the far one.
+  const list = Object.keys(p.marks).filter(whose).sort();
+  const far = list.filter((k) => k > "9");
+  const near = list.filter((k) => k <= "9");
+  const most = under ? 9 : stop.top === undefined ? (stop.step === 1 && stop.first ? 2 : 9) : [9, 3, 4, 5, 5, 3][stop.step];
+  const order = [];
+  while (near.length || far.length) { if (near.length) order.push(near.shift()); if (far.length) order.push(far.shift()); }
+  for (const k of order) {
+    const spots = p.marks[k];
+    // The very first room only wants two of them about.
+    if (n >= most) continue;
+    const f = foe(p, spots[0][0], spots[0][1], party(rng, run.road, stop.step), spoils[n % spoils.length], { wait: 20 + rng.int(40) });
+    n += 1;
+    f.round = roundOf(p, spots);
+    f.dir = (f.round[0] || "d").toLowerCase().replace(".", "d");
+    f.face = f.dir;
+  }
+  for (const [x, y] of p.marks[9] || []) if (rng() < 0.75) foe(p, x, y, party(rng, run.road, stop.step).slice(0, 1), rng.pick(["anvil", "heart", "coins"]), { state: "lurk", sight: 0 });
+  for (const [x, y] of p.marks.x || []) foe(p, x, y, ["watcher"], null, { watcher: true, sight: 3, all: true, round: "" });
+  for (const c of p.things) if (c.name === "chest") c.holds = stop.prize && !under ? VISITS[stop.prize] : rng.pick(["coins", "cards", "heart", "coins"]);
+}
+
+// Somewhere clear, away from where you come in and out of everybody's way.
+function spotFor(p, rng, w, h) {
+  const good = [];
+  const [sx, sy] = p.start;
+  for (let y = OY; y < p.h - 2 - h; y += 1) for (let x = OX; x + w < p.w; x += 1) {
+    let ok = Math.abs(x - sx) + Math.abs(y - sy) > 4;
+    for (let j = -1; j <= h && ok; j += 1) for (let i = -1; i <= w && ok; i += 1) {
+      const inside = i >= 0 && i < w && j >= 0 && j < h;
+      const k = p.t[y + j] && p.t[y + j][x + i];
+      if (inside ? k !== "." : (j === h && ![".", ","].includes(k)) || k === "X" || k === "L" || k === "H") ok = false;
+      if (inside && (p.foes.some((f) => (f.x === x + i && f.y === y + j) || onRound(f, x + i, y + j)) || p.exits.some((e) => Math.abs(e.x - x - i) < 1 && y + j < 3))) ok = false;
+    }
+    if (ok) good.push([x, y]);
+  }
+  // Never where it would shut anything off.
+  const open = room4(p);
+  for (const [x, y] of rng.shuffle(good)) {
+    const was = [];
+    for (let j = 0; j < h; j += 1) for (let i = 0; i < w; i += 1) { was.push([x + i, y + j, p.t[y + j][x + i]]); p.t[y + j][x + i] = "X"; }
+    const left = room4(p);
+    was.forEach(([a, b, k]) => { p.t[b][a] = k; });
+    if (left === open - w * h) return [x, y];
+  }
+  return null;
+}
+// How much of a floor you can get to from where you come in.
+function room4(p) {
+  const seen = new Set([p.start.join()]);
+  let edge = [p.start];
+  while (edge.length) {
+    const next = [];
+    for (const [x, y] of edge) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const [nx, ny] = [x + dx, y + dy];
+      if ([".", ":", ",", "=", "w", "%", "L", "p", "q", "y", "z", "1", "2", "I", "A"].includes(p.t[ny] && p.t[ny][nx]) && !seen.has(`${nx},${ny}`)) { seen.add(`${nx},${ny}`); next.push([nx, ny]); }
+    }
+    edge = next;
+  }
+  return seen.size;
+}
+// Nobody nods off in a doorway, or anywhere you'd have to step over them.
+function inTheWay(p, f) {
+  if (p.exits.some((e) => Math.abs(e.x - f.x) + Math.abs(e.y - f.y) < 2)) return true;
+  const open = room4(p);
+  const was = p.t[f.y][f.x];
+  p.t[f.y][f.x] = "X";
+  const left = room4(p);
+  p.t[f.y][f.x] = was;
+  return left !== open - 1;
+}
+function onRound(f, x, y) {
+  let [a, b] = f.home;
+  if (a === x && b === y) return true;
+  for (const c of f.round) { if (c === "u") b -= 1; else if (c === "d") b += 1; else if (c === "l") a -= 1; else if (c === "r") a += 1; if (a === x && b === y) return true; }
+  return false;
+}
+
+function hideSecret(floors, stop, rng, run, base) {
+  const s = R.SECRETS[stop.secret];
+  const p = floors.main;
+  const big = s.in === "house-door";
+  const at = spotFor(p, rng, big ? 3 : 1, big ? 3 : 1) || (big ? null : spotFor(p, rng, 1, 1));
+  if (!at) { stop.secret = null; return; }
+  const [x, y] = at;
+  if (big) { p.things.push({ name: "house", x, y, w: 3, h: 2, tone: 3, secret: true }); for (let j = 0; j < 2; j += 1) for (let i = 0; i < 3; i += 1) p.t[y + j][x + i] = "H"; }
+  const [lx, ly] = big ? [x + 1, y + 2] : [x, y];
+  const f = floor({ ...s, map: s.map }, { ...base });
+  f.type = "side";
+  f.name = s.name;
+  f.secret = stop.secret;
+  floors.secret = f;
+  link(p, "s", lx, ly, s.in, "secret");
+  f.links.s = { ...f.links.j, to: "main" };
+  delete f.links.j;
+  // The bird that never got to you.
+  const near = [[1, 0], [-1, 0], [0, 1], [1, 1], [-1, 1]].map(([a, b]) => [lx + a, ly + b]).find(([a, b]) => p.t[b] && p.t[b][a] === "." && !p.foes.some((o) => onRound(o, a, b)));
+  if (near) p.things.push({ name: "paperbird", x: near[0], y: near[1], w: 1, h: 1, flat: true, secret: stop.secret });
+  people(f, rng, run, stop, true);
+  for (const c of f.things) if (c.name === "chest") c.holds = rng.pick(["wear", "rare", "keep"]);
+}
+
+function sheets(p, rng) {
+  for (let i = 0; i < 2; i += 1) {
+    const at = spotFor(p, rng, 3, 1);
+    if (!at) return;
+    p.things.push({ name: "washing", x: at[0], y: at[1], w: 3, h: 1, flat: true });
+    for (let k = 0; k < 3; k += 1) p.t[at[1]][at[0] + k] = ",";
+  }
+}
+
+// Between the same numbers and back, with a look round at each.
+export function roundOf(p, spots) {
+  if (spots.length < 2) return "D..L..D..R..";
+  const loop = [...spots, spots[0]];
+  let out = "";
+  for (let i = 0; i + 1 < loop.length; i += 1) {
+    const way = plain(p, loop[i], loop[i + 1]);
+    let [x, y] = loop[i];
+    let last = "d";
+    for (const [nx, ny] of way) { last = nx > x ? "r" : nx < x ? "l" : ny > y ? "d" : "u"; out += last; x = nx; y = ny; }
+    out += `${last.toUpperCase()}.`;
+    if (last === "l" || last === "r") out += "D.";
+  }
+  return out || "D...";
+}
+
+// Dry land only, whatever the water's doing.
+function plain(p, a, b) {
+  const ok = (x, y) => [".", ":", ",", "="].includes(p.t[y] && p.t[y][x]);
+  const back = new Map([[a.join(), null]]);
+  let edge = [a];
+  while (edge.length) {
+    const next = [];
+    for (const [x, y] of edge) {
+      if (x === b[0] && y === b[1]) { const out = []; let k = b.join(); while (back.get(k)) { out.unshift(k.split(",").map(Number)); k = back.get(k); } return out; }
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = [x + dx, y + dy]; if (ok(...n) && !back.has(n.join())) { back.set(n.join(), [x, y].join()); next.push(n); } }
+    }
+    edge = next;
+  }
+  return [];
+}
