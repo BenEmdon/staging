@@ -5,11 +5,11 @@
   taps, and runs its clock. The game itself is in assets/js/game/.
 */
 
-import { Game } from "./game/play.js?v=d222123";
-import * as F from "./game/fights.js?v=d222123";
-import { Look } from "./game/look.js?v=d222123";
-import { Sound } from "./game/sound.js?v=d222123";
-import { Sfx } from "./game/sfx.js?v=d222123";
+import { Game } from "./game/play.js?v=d222137";
+import * as F from "./game/fights.js?v=d222137";
+import { Look } from "./game/look.js?v=d222137";
+import { Sound } from "./game/sound.js?v=d222137";
+import { Sfx } from "./game/sfx.js?v=d222137";
 
 const Fights = F.Fights || F.default || F;
 const root = document.querySelector("[data-game]");
@@ -39,7 +39,9 @@ const fit = () => {
   game.ui.wide = w;
   game.ui.tall = h;
   const dpr = window.devicePixelRatio || 1;
-  const n = Math.max(1, Math.floor(Math.min((w * dpr) / 176, (h * dpr) / 192)));
+  // A big window shows more of the place, not bigger dots: about a whole room.
+  const big = w > 900 && h > 600 && !was;
+  const n = Math.max(1, big ? Math.max(Math.ceil((w * dpr) / 584), Math.floor(Math.min((w * dpr) / 352, (h * dpr) / 256))) : Math.floor(Math.min((w * dpr) / 176, (h * dpr) / 192)));
   const [vw, vh] = [Math.ceil((w * dpr) / n), Math.ceil((h * dpr) / n)];
   const scale = n / dpr;
   if (game.view.w === vw && game.view.h === vh && game.ui.scale === scale) return;
@@ -53,6 +55,15 @@ const fit = () => {
 };
 new ResizeObserver(fit).observe(stage);
 fit();
+
+// A pointer over anything that does something.
+let over = null;
+stage.addEventListener("pointermove", (e) => {
+  if (e.pointerType !== "mouse") return;
+  const r = canvas.getBoundingClientRect();
+  const hot = game.over((e.clientX - r.left) / game.ui.scale, (e.clientY - r.top) / game.ui.scale);
+  if (hot !== over) { over = hot; canvas.style.cursor = hot ? "pointer" : ""; }
+});
 
 /* ---------- sound ---------- */
 
@@ -92,7 +103,7 @@ document.addEventListener("keydown", (e) => {
   else if (key === "t") game.flipTorch();
   else if (key === "c") ui.showBag();
   else if (key === "p") ui.showMap();
-  else if (key === "Escape") { if (game.throwing) game.aimPebble(); } else return;
+  else if (key === "Escape") { if (game.throwing) game.aimPebble(); else ui.showMenu(flip, () => band.quiet); } else return;
   e.preventDefault();
 });
 document.addEventListener("keyup", (e) => { const key = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (WAY[key]) game.lift(WAY[key]); if (key === "x" || key === "Shift") game.running = false; });

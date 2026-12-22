@@ -7,11 +7,11 @@
   The fights and everything about cards draw themselves (fights.js).
 */
 
-import { Look } from "./look.js?v=d222123";
-import * as S from "./story.js?v=d222123";
-import * as F from "./fights.js?v=d222123";
-import { PLACES, HOUR_WORD, ODD } from "./road.js?v=d222123";
-import { T } from "./castle.js?v=d222123";
+import { Look } from "./look.js?v=d222137";
+import * as S from "./story.js?v=d222137";
+import * as F from "./fights.js?v=d222137";
+import { PLACES, HOUR_WORD, ODD } from "./road.js?v=d222137";
+import { T } from "./castle.js?v=d222137";
 
 const Fights = F.Fights || F.default || F;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -275,6 +275,16 @@ export class UI {
     this.sheet(`<div class="dw-map"><h2>Pip's map</h2><ol>${rows}</ol><p>${esc(HOUR_WORD[g.stop.hour] ? `It's ${HOUR_WORD[g.stop.hour]}. ` : "")}${esc(ODD[g.road.odd].name)}. ${esc(ODD[g.road.odd].line)}</p><button type="button" class="lf-btn lf-btn--sm" data-act="0" data-first>fold it up</button></div>`, () => this.shut(), "is-paper");
     this.acts = [() => this.shut()];
     g.noise("rustle");
+  }
+
+  // Escape, on a computer. The game waits while it's up.
+  showMenu(flip, quiet) {
+    const g = this.game;
+    if (this.open || g.mode !== "walk" || g.busy || this.talking || g.cut) return;
+    const f = g.w.flags;
+    const rows = [["Carry on", () => this.shut()], f.map && ["Map", () => { this.shut(); this.showMap(); }], f.bag && ["Deck", () => { this.shut(); this.showBag(); }], [quiet() ? "Sound on" : "Sound off", () => { flip(); this.shut(); }], ["Stop for today", () => { g.save(); g.title(); }]].filter(Boolean);
+    this.sheet(`<h2>A breather</h2><div class="dw-list">${rows.map(([l], i) => `<button type="button" class="lf-btn ${i ? "" : "lf-btn--go"}" data-act="${i}" ${i ? "" : "data-first"}>${l}</button>`).join("")}</div>`, () => this.shut());
+    this.acts = rows.map((r) => r[1]);
   }
 
   /* ---------- before a run ---------- */
