@@ -1,6 +1,6 @@
 // The band, playing in the next room, so the game never waits for it.
-import { TUNES, JINGLES } from "./tunes.js?v=d222058";
-import { perform, tuneUp } from "./band.js?v=d222058";
+import { TUNES, JINGLES } from "./tunes.js?v=d222059";
+import { perform, tuneUp } from "./band.js?v=d222059";
 
 let sets = null;
 self.onmessage = ({ data }) => {
