@@ -29,7 +29,7 @@ let seen = 0;
 const go = (type) => { const rows = g().road.rows.flat().filter((o) => o.type === type); const i = rows.indexOf(g().stop); g().enter(rows[(i + 1) % rows.length], true); };
 const does = {
   strike: () => { const a = g(); const foe = a.place.foes.find((o) => !o.gone && !o.watcher); if (foe) a.fight(foe, "seen"); },
-  feeble: async () => { const { FOES } = await f.contentWindow.eval("import('./assets/js/game/foes.js?v=m9f62e09')"); for (const o of Object.values(FOES)) o.hp = 1; },
+  feeble: async () => { const { FOES } = await f.contentWindow.eval("import('./assets/js/game/foes.js?v=m2b27281')"); for (const o of Object.values(FOES)) o.hp = 1; },
   frail: () => { g().run.hp = 1; },
   beside: () => { const a = g(); const foe = a.place.foes.find((o) => !o.gone && !o.watcher); if (foe) { foe.state = "round"; Object.assign(a.hero, { x: foe.x, y: foe.y + 5, fx: foe.x, fy: foe.y + 5 }); a.listen(); } },
   // What the music costs the page: every call into it is timed, and so is every frame.

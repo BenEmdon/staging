@@ -8,12 +8,12 @@
   changing one never shifts the others.
 */
 
-import { mulberry32, hash } from "./pixels.js?v=m9f62e09";
-import * as R from "./rooms.js?v=m9f62e09";
-import { OX, OY } from "./castle.js?v=m9f62e09";
-import { shape } from "./shape.js?v=m9f62e09";
-import { party, FIGHTS, TORCH_AT } from "./run.js?v=m9f62e09";
-import { FOES } from "./foes.js?v=m9f62e09";
+import { mulberry32, hash } from "./pixels.js?v=m2b27281";
+import * as R from "./rooms.js?v=m2b27281";
+import { OX, OY } from "./castle.js?v=m2b27281";
+import { shape } from "./shape.js?v=m2b27281";
+import { party, FIGHTS, TORCH_AT } from "./run.js?v=m2b27281";
+import { FOES } from "./foes.js?v=m2b27281";
 
 export const stream = (seed, name) => mulberry32(hash(`${seed}/${name}`));
 
@@ -417,7 +417,7 @@ function people(p, rng, run, stop, under = false) {
   const list = Object.keys(p.marks).filter(whose).sort();
   const far = list.filter((k) => k > "9");
   const near = list.filter((k) => k <= "9");
-  const most = under ? (SIMPLE ? 3 : 9) : SIMPLE ? (stop.first && stop.step === 1 ? 2 : 3) : stop.top === undefined ? (stop.step === 1 && stop.first ? 2 : 9) : [9, 3, 4, 5, 5, 3][stop.step];
+  const most = under ? (SIMPLE ? 3 : 9) : SIMPLE ? ((stop.first && stop.step === 1) || stop.area === "desert" ? 2 : 3) : stop.top === undefined ? (stop.step === 1 && stop.first ? 2 : 9) : [9, 3, 4, 5, 5, 3][stop.step];
   const order = [];
   while (near.length || far.length) { if (near.length) order.push(near.shift()); if (far.length) order.push(far.shift()); }
   for (const k of order) {
