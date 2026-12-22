@@ -6,18 +6,18 @@
   nothing here changes when it does.
 */
 
-import { Surface, paint, tables, IDX, bayer } from "./pixels.js?v=d222209";
-import { draw, drawPal, PALS } from "./beasts.js?v=d222209";
-import { drawSmall, setHero } from "./people.js?v=d222209";
-import { thing, panel } from "./pictures.js?v=d222209";
-import { small } from "./icons.js?v=d222209";
+import { Surface, paint, tables, IDX, bayer } from "./pixels.js?v=d222219";
+import { draw, drawPal, PALS } from "./beasts.js?v=d222219";
+import { drawSmall, setHero } from "./people.js?v=d222219";
+import { thing, panel } from "./pictures.js?v=d222219";
+import { small } from "./icons.js?v=d222219";
 
 let Look = null;
 let backdrop = null; // the old painted places, until the new ones land
 export async function loadLook() {
   if (Look !== null) return;
-  try { ({ backdrop } = await import("./scenes.js?v=d222209")); } catch { backdrop = null; }
-  try { const m = await import("./look.js?v=d222209"); Look = m.Look || m; if (Look.load) await Look.load(); } catch { Look = false; }
+  try { ({ backdrop } = await import("./scenes.js?v=d222219")); } catch { backdrop = null; }
+  try { const m = await import("./look.js?v=d222219"); Look = m.Look || m; if (Look.load) await Look.load(); } catch { Look = false; }
 }
 const has = (name) => !!Look && (Look.has ? Look.has(name) : true);
 
@@ -140,7 +140,7 @@ export function one(ctx, o, x, y) {
   if (has(name)) {
     ctx.save();
     ctx.globalAlpha = alpha * (1 - gone);
-    Look.draw(ctx, name, Math.round(x), Math.round(y), { act, t, flash: tint ? (kind === "foe" ? "white" : "hit") : null, gear: o.gear, neck: o.neck, charging: o.charging, mad: o.mad, state: o.state });
+    Look.draw(ctx, name, Math.round(x), Math.round(y), { act, t, flash: tint ? (tint === "ink" ? "dark" : kind === "foe" ? "white" : "hit") : null, gear: o.gear, neck: o.neck, charging: o.charging, mad: o.mad, state: o.state });
     ctx.restore();
     return Look.size ? Look.size(name).h : 110;
   }

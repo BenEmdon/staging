@@ -39,7 +39,7 @@
   when the clock stops, because you've looked away, so does everything.
 */
 
-import { TUNES, JINGLES } from "./about.js?v=d222209";
+import { TUNES, JINGLES } from "./about.js?v=d222219";
 
 const AUDIO = new URL("../../audio/", import.meta.url).href;
 const FILES = {
@@ -141,7 +141,7 @@ async function hire() {
   const raw = await recordings();
   let worker = null;
   try {
-    worker = new Worker(new URL("./band-worker.js?v=d222209", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("./band-worker.js?v=d222219", import.meta.url), { type: "module" });
     const says = (what, send) => new Promise((yes, no) => {
       const late = setTimeout(() => no(new Error("no answer")), 20000);
       worker.onerror = (e) => { clearTimeout(late); no(e); };
@@ -160,7 +160,7 @@ async function hire() {
     return play;
   } catch {
     if (worker) worker.terminate();
-    const [{ stage, tuneUp }, notes] = await Promise.all([import("./band.js?v=d222209"), import("./tunes.js?v=d222209")]);
+    const [{ stage, tuneUp }, notes] = await Promise.all([import("./band.js?v=d222219"), import("./tunes.js?v=d222219")]);
     const kept = Object.values(raw).flat().every(([, d]) => d.length) ? raw : await recordings();
     const band = stage(tuneUp(kept), NOTES);
     let busy = Promise.resolve();
@@ -316,7 +316,10 @@ export class Sound {
     if (!this.away && this.ctx.state !== "running") this.ctx.resume().catch(() => {});
     if (this.on) return;
     this.on = true;
-    this.follow();
+    // The first press is often the one that leaves the title. See where it
+    // goes before putting anything on, or two bars of the wrong tune play.
+    if (this.keeps && !this.deck) setTimeout(() => { if (this.on) this.follow(); }, 180);
+    else this.follow();
   }
 
   // Everything a page needs to do, in one go. Nothing makes a sound before
@@ -400,6 +403,14 @@ export class Sound {
     this.swap();
   }
 
+  // Somewhere that isn't right, monster or no monster: the same tune, gone
+  // minor. A monster close by still makes it worse.
+  spooky(v) {
+    if (!!v === !!this.eerie) return;
+    this.eerie = v ? 1 : 0;
+    this.swap();
+  }
+
   heat(v) {
     if (!!v === !!this.hot) return;
     if (v) this.shush("find"); // there was something in the chest, and it wasn't pleased
@@ -452,7 +463,7 @@ export class Sound {
     const t = TUNES[id];
     if (!t) return 0;
     if (id !== this.want()) return first(id);
-    const fear = this.hot ? 0 : this.fear;
+    const fear = this.hot ? 0 : Math.max(this.fear, this.eerie || 0);
     if (fear && t.gains.length > 3) return 2 + fear;
     return Math.max(t.least || 0, this.late && !this.hot && !t.least ? Math.min(1, this.level) : this.level, fear ? 1 : 0);
   }

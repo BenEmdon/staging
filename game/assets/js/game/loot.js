@@ -5,9 +5,9 @@
   these, so what the test players win is what you win.
 */
 
-import { mulberry32, hash } from "./pixels.js?v=d222209";
-import { CARDS, KEEPS, CORNERS, KINDS_OF_HURT, offerCards, offerKeeps, canBetter } from "./cards.js?v=d222209";
-import { MODES, needs, seasonOf, typesIn } from "./run.js?v=d222209";
+import { mulberry32, hash } from "./pixels.js?v=d222219";
+import { CARDS, KEEPS, CORNERS, KINDS_OF_HURT, offerCards, offerKeeps, canBetter, wordsOf } from "./cards.js?v=d222219";
+import { MODES, needs, seasonOf, typesIn } from "./run.js?v=d222219";
 
 export const stream = (run, name) => mulberry32(hash(`${run.seed}/loot/${name}`));
 
@@ -31,7 +31,7 @@ export function put(run, c) { count = Math.max(count, run.deck.length) + 1; cons
 // What's in the bag you started with counts as in season.
 export const season = (run) => seasonOf(run, run.types || []);
 export function cards(run, name, n = 3, bonus = 0) {
-  return offerCards(stream(run, name), n + (run.keeps.includes("mirror") ? 2 : 0), run.step * 0.55, null, bonus, { season: season(run), need: needs(run, run.step) });
+  return offerCards(stream(run, name), n + (run.keeps.includes("mirror") ? 2 : 0), run.step * 0.55, null, bonus, { season: season(run), need: needs(run, run.step), known: run.step < 3 ? run.deck.flatMap(wordsOf) : null });
 }
 
 // Which cornerstone your deck is leaning towards: the ones most like it first.
