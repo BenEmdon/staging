@@ -4,10 +4,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Tunes from Lamplight Keep · Ben Emdon</title>
+    <title>Tunes from The Long Road to Dawnspire · Ben Emdon</title>
     <meta
       name="description"
-      content="Every tune in Lamplight Keep, a small game, and where each one plays."
+      content="Every tune in The Long Road to Dawnspire, a small game, and where each one plays."
     />
     <!-- An experiment, kept unlisted while it is reviewed. -->
     <meta name="robots" content="noindex" />
@@ -26,16 +26,17 @@
          both nav rows, the scene controls, the footer, and the keys
          panel are rendered from it below. A plain script, not a
          module: it has to be loaded before the body parses. -->
-    <script src="assets/js/chrome.js?v=20261222-gamenav"></script>
+    <script src="assets/js/chrome.js?v=20261222-dawn"></script>
 
     <link rel="stylesheet" href="assets/css/fonts.css" />
 
-    <link rel="stylesheet" href="assets/css/tokens.css?v=20261216-pixel2" />
-    <link rel="stylesheet" href="assets/css/base.css?v=20261122h" />
-    <link rel="stylesheet" href="assets/css/layout.css?v=20261216-pixel2" />
-    <link rel="stylesheet" href="assets/css/components.css?v=20261216-pixel2" />
-    <link rel="stylesheet" href="assets/css/cobalt.css?v=mcolor3" />
-    <link rel="stylesheet" href="assets/css/game.css?v=k1" />
+    <link rel="stylesheet" href="assets/css/tokens.css?v=d222032-pixel2" />
+    <link rel="stylesheet" href="assets/css/base.css?v=d222032" />
+    <link rel="stylesheet" href="assets/css/layout.css?v=d222032-pixel2" />
+    <link rel="stylesheet" href="assets/css/components.css?v=d222032-pixel2" />
+    <link rel="stylesheet" href="assets/css/cobalt.css?v=d222032" />
+    <link rel="stylesheet" href="assets/css/game.css?v=d222032" />
+    <link rel="stylesheet" href="assets/css/game-tunes.css?v=d222032" />
     <!-- Visit counting: GoatCounter; the config lives in chrome.js. -->
     <script
       data-goatcounter="https://benemdon.goatcounter.com/count"
@@ -48,12 +49,11 @@
     <!-- The boot screen, rendered by the shared chrome. -->
     <script>window.SiteChrome && SiteChrome.boot()</script>
     <script type="module">
-      import { openBootEarly } from "./assets/js/boot.js?v=20261122s";
+      import { openBootEarly } from "./assets/js/boot.js?v=d222032";
       openBootEarly();
     </script>
 
     <main class="page">
-      <p><a class="tag-link" href="/staging/"><span class="tag">experiment</span></a></p>
       <header>
         <h1>
           <span class="sr-only">Tunes from the game</span>
@@ -73,11 +73,29 @@
       <section class="section">
         <h2 class="section__title" id="tunes"><span class="prompt" aria-hidden="true">$</span> tunes<a class="anchor" href="#tunes" aria-label="Link to this section">#</a></h2>
         <p>
-          The music in <a href="game.html">Lamplight Keep</a>. The four areas
-          have a second layer for when somebody's seen you, and it comes in
-          over whatever's playing.
+          The music in <a href="game.html">The Long Road to Dawnspire</a>. Press a
+          drawing to hear the tune from there, then change what's going on. It's
+          the same tune in the same place, and it turns on the beat.
         </p>
-        <ul class="tunes" data-tunes></ul>
+        <div class="tunes__moods" role="group" aria-label="What's going on">
+          <button type="button" class="gbtn" data-mood="quiet" aria-pressed="true">nobody about</button>
+          <button type="button" class="gbtn" data-mood="people" aria-pressed="false">people about</button>
+          <button type="button" class="gbtn" data-mood="monster" aria-pressed="false">monster near</button>
+          <span data-mood-says role="status"></span>
+        </div>
+        <div data-tunes></div>
+      </section>
+
+      <section class="section">
+        <h2 class="section__title" id="how"><span class="prompt" aria-hidden="true">$</span> how they're written<a class="anchor" href="#how" aria-label="Link to this section">#</a></h2>
+        <ul class="how">
+          <li>One short idea, said again and again, in small steps.</li>
+          <li>The tune first, then one voice singing along or answering.</li>
+          <li>It gets passed around the band.</li>
+          <li>More people join when there's more going on, always on the bar.</li>
+          <li>When a monster's near, it slips into the minor.</li>
+          <li>Old modes, lutes, pipes and drums.</li>
+        </ul>
       </section>
 
       <pre class="divider" aria-hidden="true">░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░</pre>
@@ -86,9 +104,9 @@
       <script>window.SiteChrome && SiteChrome.footer()</script>
     </main>
 
-    <script>window.SiteChrome && SiteChrome.keys([["1","tunes"]])</script>
+    <script>window.SiteChrome && SiteChrome.keys([["1","tunes"],["2","how"]])</script>
 
-    <script type="module" src="assets/js/game-tunes.js?v=k1"></script>
-    <script type="module" src="assets/js/keycaps.js?v=mcolor3"></script>
+    <script type="module" src="assets/js/game-tunes.js?v=d222032"></script>
+    <script type="module" src="assets/js/keycaps.js?v=d222032"></script>
   </body>
 </html>
