@@ -1,10 +1,11 @@
 // The Long Road to Dawnspire: everything you can see goes through here.
 // Drawings live in assets/img/game (sheets + atlas.json). A name with no drawing yet gets a plain stand-in.
-import * as Places from "./places.js?v=d222032";
-import { T, Px, paintGround, noise, rnd } from "./ground.js";
+import * as Places from "./places.js?v=d222058";
+import { PAINT, back } from "./backs.js?v=d222058";
+import { T, Px, paintGround, noise, rnd } from "./ground.js?v=d222058";
 
 const BASE = new URL("../../img/game/", import.meta.url);
-const V = "d222032";
+const V = "d222058";
 let atlas = {}, sheets = {}, ready = null;
 const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
@@ -77,7 +78,7 @@ export const Look = {
       else ctx.drawImage(im, sx, sy, b.w, h, x - b.ax, y - b.ay - up, b.w, h);
     };
     const was = ctx.globalAlpha; if (o.alpha != null) ctx.globalAlpha = was * o.alpha;
-    const gear = o.gear || [], pre = name.startsWith("fight/") ? "fight-gear/" : "gear/", under = gear.map((g) => atlas[pre + g + "-back"]).filter(Boolean);
+    const gear = o.gear || [], pre = name.startsWith("fight/back-") ? "fight-gear/back-" : name.startsWith("fight/") ? "fight-gear/" : "gear/", under = gear.map((g) => atlas[pre + g + "-back"]).filter(Boolean);
     for (const g of under) put(g, o.flash);
     put(a, o.flash || (o.neck && o.neck.toLowerCase() !== "#d9594c" ? o.neck.toLowerCase() : null));
     for (const g of gear) { const e = atlas[pre + g]; if (e) put(e, o.flash || (g === "cloak" && o.neck && o.neck.toLowerCase() !== "#d9594c" ? o.neck.toLowerCase() : null)); }
@@ -129,12 +130,12 @@ export const Look = {
     const all = [...lights]; for (const q of room.things || []) { const e = GLOW[q.name]; if (e && (!e.act || (q.act || "lit") === e.act)) { const s = place(q); all.push({ x: s.x, y: s.y - e.up, r: e.r, c: e.c }); } }
     if (dark) {
       const m = (g.dark ||= canvas(W, h)), x = m.getContext("2d"); x.globalCompositeOperation = "source-over"; x.clearRect(0, 0, W, h); x.fillStyle = "rgba(12,10,34," + (dark === true ? 0.88 : dark) + ")"; x.fillRect(0, 0, W, h); x.globalCompositeOperation = "destination-out";
-      for (const l of all) for (const [k, a] of [[1, 0.22], [0.9, 0.3], [0.78, 0.45], [0.64, 0.7], [0.5, 1]]) { x.fillStyle = `rgba(0,0,0,${a})`; disc(x, l.x, l.y, l.r * k + Math.sin(t / 160 + k * 9) * 1.2); }
+      for (const l of all) { const p = pool(Math.round(l.r + Math.sin(t / 160 + l.x) * 1.3), "#000", 1); x.drawImage(p, Math.round(l.x) - (p.width >> 1), Math.round(l.y) - (p.height >> 1)); }
       ctx.drawImage(m, 0, 0);
     }
-    if ((H && room.hour !== "day") || dark) { ctx.save(); ctx.globalCompositeOperation = "lighter"; for (const l of all) if (!l.c || l.r > 60) for (const [k, a] of [[1, 0.035], [0.8, 0.04], [0.6, 0.05], [0.38, 0.06]]) { ctx.fillStyle = (l.c || "rgba(255,176,84,A)").replace("A", a); disc(ctx, l.x, l.y, l.r * k + Math.sin(t / 170 + k * 7) * 0.8); } ctx.restore(); }
+    if ((H && room.hour !== "day") || dark) { ctx.save(); ctx.globalCompositeOperation = "lighter"; for (const l of all) if (!l.c || l.r > 60) { const p = pool(Math.round(l.r * 0.9 + Math.sin(t / 170 + l.x) * 1), (l.c || "rgba(255,176,84,A)").replace("A", 0.16), 0); ctx.drawImage(p, Math.round(l.x) - (p.width >> 1), Math.round(l.y) - (p.height >> 1)); } ctx.restore(); }
   },
-  // Backdrops for fights and scenes: painted 520 x 320 with the floor line at 190. Any window up to that size gets a cut from the middle.
+  // Backdrops for fights and scenes, painted at the size asked for (backs.js).
   // o: { w, h, floor } is the window, and where the ground should start in it.
   back(ctx, name, t = 0, o = {}) { const w = o.w || 320, h = o.h || 180, n = Look.backs[name] ? name : "wick"; const f = Look.backs[n]; if (f) f(ctx, t, { floor: Math.round(h * 0.62), ...o, w, h }); },
   backs: {},
@@ -143,52 +144,38 @@ export const Look = {
   titlePlan: Places.titlePlan,
   pic(ctx, name, x, y, o = {}) { const a = atlas[name]; if (a) { ctx.drawImage(sheets[a.s], a.x + (o.frame || 0) * a.w, a.y, a.w, a.h, x, y, a.w, a.h); return true; } const s = standIn(name); let n = 0; for (const c of name) n = (n * 31 + c.charCodeAt(0)) % 360; ctx.fillStyle = `hsl(${n} 35% 42%)`; ctx.fillRect(x, y, s.w, s.h); ctx.fillStyle = `hsl(${n} 45% 62%)`; ctx.fillRect(x + (s.w >> 2), y + (s.h >> 2), s.w >> 1, s.h >> 1); return false; },
 };
-const HOURS = { day: null, sunset: "#ffc8a0", night: "#7c88cc", deep: "#5c64a8", dawn: "#d8b4d0" };
+const HOURS = { day: null, sunset: "#ffe6d0", night: "#7c88cc", deep: "#5c64a8", dawn: "#d8b4d0" };
 const GLOW = { "prop/lamp": { act: "lit", up: 16, r: 44 }, "prop/fire": { up: 5, r: 40 }, "prop/torch": { up: 18, r: 40 }, "prop/torch-stand": { act: "lit", up: 12, r: 40 }, "prop/candle": { act: "lit", up: 8, r: 28 }, "prop/brazier": { act: "lit", up: 10, r: 46 } };
 const css = (c) => `rgb(${c[0]},${c[1]},${c[2]})`;
+// A pool of light in dots: whole in the middle, thinning out through the checker. Made once a size.
+const pools = new Map();
+function pool(r, c, full) {
+  const k = r + c + full; if (pools.has(k)) return pools.get(k); if (pools.size > 90) pools.clear();
+  const m = canvas(r * 2 + 2, r * 2 + 2), x = m.getContext("2d"); x.fillStyle = c;
+  for (let j = 0; j < r * 2 + 2; j++) for (let i = 0; i < r * 2 + 2; i++) { const d = Math.hypot(i - r - 0.5, j - r - 0.5) / r, v = full ? (1 - d) * 2.3 : (1 - d) * 1.5; if (v > (Places.bayer(i, j) + 0.5) / 16) x.fillRect(i, j, 1, 1); }
+  pools.set(k, m); return m;
+}
 function disc(x, cx, cy, r) { cx = Math.round(cx); cy = Math.round(cy); for (let y = -Math.floor(r); y <= r; y++) { const w = Math.floor(Math.sqrt(r * r - y * y)); x.fillRect(cx - w, cy + y, w * 2, 1); } }
 // Where a thing stands: x, y is its top left tile, w x h its base. Its feet are the middle of the bottom edge.
 function place(q) { return { x: Math.round((q.x + (q.w || 1) / 2) * T), y: Math.round((q.y + (q.h || 1)) * T) - 3 }; }
 function thing(ctx, q, t) { let n = q.name, fr; if (!atlas[n]) { const alt = { "prop/house": "prop/house-" + (["red", "blue", "straw"][(q.x + q.y) % 3]) }[n]; if (alt && atlas[alt]) n = alt; } const A = ACTS[n]; if (A) fr = A[q.act] ?? 0; if (n === "prop/flower") n = "prop/flower-white"; Look.draw(ctx, n, q.x, q.y, { ...q, frame: fr, t: t + q.x * 37 }); }
 const ACTS = { "prop/lamp": { dead: 0, catching: 1, lit: 3 }, "prop/chest": { shut: 0, shaking: 1, open: 2 }, "prop/gate": { shut: 0, open: 1 }, "prop/lever": { off: 0, on: 1 }, "prop/hum-chest": { shut: 0, open: 1 }, "prop/torch-stand": { dead: 0, lit: 1 }, "prop/candle": { out: 0, lit: 1 } };
-function blades(ctx, row, g, t) { const c = g.look.hide; for (const [x, y, h, i, big] of row) { const sw = Math.sin(t / 500 + x * 0.09) * 0.9; for (let k = 0; k < h; k++) { const u = k / h; ctx.fillStyle = css(c[Math.min(4, Math.max(0, Math.floor(u * 3.4 + (i < 0 ? 0.9 : 0) - (i > 1 ? 0.7 : 0) + big * 0.5)))]); ctx.fillRect(Math.round(x + u * u * (i * 1.5 + sw)), y - k, 1, 1); } } }
+// Tall grass is one drawn clump, over and over, with its tips leaning on the wind.
+const CLUMP = ["......4......", "..4...4...4..", "..43.443.34..", "4.33.343.33.4", "33.334333.333", ".33.3433.332.", ".2333343332..", "..233333322..", "..22333322...", "...1222221...", "...0112110..."];
+function blades(ctx, row, g, t) {
+  const c = g.look.hide, sets = (g.clumps ||= [-1, 0, 1].map((lean) => [0, 1, 2].map((k) => { const m = canvas(15, 11), x = m.getContext("2d"); CLUMP.forEach((r, j) => { for (let i = 0; i < 13; i++) { const q = r[k === 1 ? 12 - i : i]; if (q !== ".") { x.fillStyle = css(c[Math.max(0, +q - (k === 2 && q > 2 ? 1 : 0))]); x.fillRect(1 + i + (j < 3 ? lean : j < 5 && lean > 0 ? lean : 0), j, 1, 1); } } }); return m; })));
+  for (const [x, y, k] of row) ctx.drawImage(sets[1 + Math.round(Math.sin(t / 560 + x * 0.05 + y * 0.03) * 1.2)][k], x - 7, y - 10);
+}
 function stub(ctx, name, x, y, o) {
   const s = standIn(name), l = x - s.ax, u = y - s.ay; ctx.save(); if (o.alpha != null) ctx.globalAlpha *= o.alpha; ctx.fillStyle = "rgba(30,44,52,.3)"; ctx.fillRect(l, y - 2, s.w, 4); ctx.fillStyle = o.flash === "hit" ? "#d8404c" : "#6c6088"; const r = Math.min(8, s.w >> 2); ctx.fillRect(l + r, u, s.w - r * 2, s.h); ctx.fillRect(l, u + r, s.w, s.h - r); ctx.fillStyle = "#a49ac0"; ctx.fillRect(l + r, u + 1, s.w - r * 2, 2);
   if (s.w >= 40) { ctx.fillStyle = "#fff"; ctx.font = "8px sans-serif"; ctx.textAlign = "center"; ctx.fillText(name.split("/")[1], x, u + s.h / 2); } ctx.restore();
 }
-if (typeof window !== "undefined") window.Look = Look;
 
-// ---- backdrops
-const BACKS = { wick: 1, desert: 1, seaside: 1, cave: 1, forest: 1, field: 1, halls: 1, cellars: 1, spire: 1, roof: 1, ruins: 1 };
-const big = {}, top = {};
-const bigPic = (n) => { if (big[n] === undefined) { big[n] = null; waits[n] = image(new URL(n + ".png?v=" + V, BASE)).then((i) => { const c = canvas(1, 1), x = c.getContext("2d"); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, 1, 1).data; top[n] = `rgb(${d[0]},${d[1]},${d[2]})`; big[n] = i; }, () => {}); } return big[n]; };
+// ---- backdrops, painted by backs.js
+const big = {}, waits = {};
+const bigPic = (n) => { if (big[n] === undefined) { big[n] = null; waits[n] = image(new URL(n + ".png?v=" + V, BASE)).then((i) => { big[n] = i; }, () => {}); } return big[n]; };
 const ALIAS = { dawnspire: "spire", home: "wick", town: "wick", tower: "spire" };
-Look.wantBack = (n) => (n === "title" ? soon("logo") : soon("back-" + (ALIAS[n] || n)));
-const soon = (n) => { bigPic(n); return waits[n]; }, waits = {};
-for (const n in BACKS) Look.backs[n] = (ctx, t, { w, h, floor }) => {
-  const im = bigPic("back-" + n); if (!im) { ctx.fillStyle = "#2c2448"; ctx.fillRect(0, 0, w, h); return; }
-  const ox = Math.round((w - 520) / 2), oy = Math.round(floor - 190);
-  if (oy > 0) { ctx.fillStyle = top["back-" + n]; ctx.fillRect(0, 0, w, oy); }
-  ctx.drawImage(im, ox, oy);
-  if (w > 520 || oy + 320 < h) { for (let y = oy + 320; y < h; y += 80) ctx.drawImage(im, 0, 236, 520, 80, ox, y, 520, 80); if (w > 520) { ctx.drawImage(im, 0, 0, 4, 320, 0, oy, ox + 1, 320); ctx.drawImage(im, 516, 0, 4, 320, ox + 519, oy, ox + 1, 320); } }
-  const dot = (x, y, c, a = 1, b = 1) => { ctx.fillStyle = c; ctx.fillRect(Math.round(x) + ox + 100, Math.round(y) + oy + 74, a, b); };
-  LIFE[n](dot, t / 1000);
-};
+Look.wantBack = async (n) => { if (n === "title") { bigPic("logo"); await waits.logo; } };
+for (const n of Object.keys(PAINT)) Look.backs[n] = (ctx, t, o) => back(ctx, n, t, o);
 for (const a in ALIAS) Look.backs[a] = Look.backs[ALIAS[a]];
-const R = (i, s = 1) => noise(i * 7.31 + 0.5, s * 3.77 + 0.5, 11);
-const wrap = (v, a, b) => a + ((((v - a) % (b - a)) + b - a) % (b - a));
-const birds = (dot, t, n, y, c) => { for (let i = 0; i < n; i++) { const x = wrap(R(i) * 900 + t * (9 + i * 2), -110, 430), v = y + R(i, 2) * 30 + Math.sin(t * 0.7 + i) * 3, up = Math.sin(t * 7 + i * 2) > 0; dot(x, v, c); dot(x - 1, v - (up ? 1 : 0), c); dot(x + 1, v - (up ? 1 : 0), c); dot(x - 2, v - (up ? 1 : -1), c); dot(x + 2, v - (up ? 1 : -1), c); } };
-const glint = (dot, t, n, y0, y1, c, x0 = -100, x1 = 420) => { for (let i = 0; i < n; i++) { const s = Math.sin(t * 1.3 + i * 2.4); if (s > 0.2) { const l = Math.round(s * 5); dot(x0 + R(i) * (x1 - x0) - l, y0 + R(i, 3) * (y1 - y0), c, l * 2); } } };
-const flames = (dot, t, a, b, y = 43) => { for (const x of [-56, 28, 112, 206, 290, 374]) { const f = Math.floor(t * 9 + x); dot(x - 2 + (f % 2), y - 2 - (f % 3), a, 3, 3); dot(x - 1 + ((f * 7) % 3) - 1, y - 5 - (f % 2), b, 1, 2); const u = (t * 0.8 + x * 0.13) % 1; if (u < 0.7) dot(x + Math.sin(u * 9 + x) * 3, y - 6 - u * 16, b); } };
-const LIFE = {
-  wick(dot, t) { birds(dot, t, 3, -20, "#46648c"); for (let i = 0; i < 14; i++) { const x = wrap(R(i) * 520 + t * (10 + R(i, 4) * 8), -100, 420), y = 90 + R(i, 2) * 120 + Math.sin(t * 1.4 + i * 2) * 7; dot(x, y, i % 3 ? "#fff6e0" : "#f8c0b8", Math.sin(t * 5 + i) > 0 ? 2 : 1); } },
-  desert(dot, t) { for (let i = 0; i < 30; i++) { const v = 40 + R(i, 4) * 50, x = wrap(R(i) * 520 + t * v, -120, 420), y = 112 + R(i, 2) * R(i, 2) * 130 + Math.sin(t * 2 + i) * 2; dot(x, y, i % 3 ? "#fae8bc" : "#d8a868", 2 + (i % 5)); } birds(dot, t * 0.6, 2, -14, "#8c6470"); },
-  seaside(dot, t) { glint(dot, t, 46, 88, 118, "#d4f4f8", 40); birds(dot, t, 4, 0, "#f8fcff"); const s = Math.sin(t * 0.9) * 2.4; for (let x = -100; x < 420; x += 2) { const y = 126 + Math.sin(x * 0.03 + 0.6) * 3 - Math.max(0, 40 - x) * 0.1 + s + Math.sin(x * 0.11) * 1.3; dot(x, y, "#ffffff", 2); if (s > 0) dot(x, y - 1, "#a8e0e4", 2); } },
-  cave(dot, t) { for (let i = 0; i < 34; i++) { const x = 150 + R(i) * 22, y = wrap(R(i, 2) * 170 + t * (90 + R(i, 3) * 50), -40, 100); dot(x, y, i % 3 ? "#e4fcfc" : "#7ccce0", 1, 3 + (i % 5)); } for (let i = 0; i < 9; i++) dot(144 + R(i + Math.floor(t * 8)) * 34, 97 + R(i, 5) * 6, "#f0ffff", 2); glint(dot, t, 16, 101, 118, "#8ce4ec", 80, 240); for (let i = 0; i < 5; i++) { const u = (t * 0.5 + R(i) * 3) % 3; if (u < 0.6) dot(-60 + R(i, 7) * 440, 20 + u * u * 270, "#a0dcf0", 1, 2); } for (const [x, y] of [[-30, 118], [40, 116], [222, 111], [280, 112], [364, 118]]) if (Math.sin(t * 1.7 + x) > 0.86) { dot(x - 1, y, "#fff", 3); dot(x, y - 1, "#fff", 1, 3); } },
-  forest(dot, t) { for (let i = 0; i < 26; i++) { const a = Math.sin(t * 1.6 + i * 1.7); if (a > -0.1) dot(-90 + R(i) * 500 + Math.sin(t * 0.4 + i) * 9, 40 + R(i, 2) * 130 + Math.cos(t * 0.5 + i * 2) * 7, a > 0.6 ? "#fbffc8" : "#c8e88c", a > 0.7 ? 2 : 1, a > 0.7 ? 2 : 1); } for (let i = 0; i < 6; i++) { const u = (t * 0.07 + R(i)) % 1; dot(-60 + R(i, 3) * 420 + Math.sin(u * 22) * 8, 10 + u * 130, "#8cc058", 2); } },
-  field(dot, t) { birds(dot, t, 5, -6, "#5c6484"); for (let i = 0; i < 34; i++) { const v = 26 + R(i, 4) * 26, x = wrap(R(i) * 520 + t * v, -110, 430), y = 96 + R(i, 2) * 130 + Math.sin(t * 1.8 + i) * 5; dot(x, y, i % 4 ? "#fff0b0" : "#ffffff", i % 3 ? 1 : 2); } },
-  halls(dot, t) { flames(dot, t, "#ffd468", "#fff4b8"); }, cellars(dot, t) { flames(dot, t, "#a0f4d4", "#e8fff4"); glint(dot, t, 26, 125, 132, "#c4fcec"); },
-  spire(dot, t) { flames(dot, t, "#c4b4ff", "#f4f0ff"); for (let i = 0; i < 12; i++) { const u = (t * 0.05 + R(i)) % 1; dot(-90 + R(i, 3) * 500 + Math.sin(u * 14 + i) * 5, 170 - u * 200, "#8c7cc8"); } },
-  roof(dot, t) { for (let i = 0; i < 40; i++) { const s = Math.sin(t * 2.1 + i * 1.9); if (s > 0.55) { const x = -98 + R(i) * 516, y = -70 + R(i, 2) * 150; dot(x, y, "#ffffff"); if (s > 0.94) { dot(x - 1, y, "#c8d0f8", 3); dot(x, y - 1, "#c8d0f8", 1, 3); } } } for (let i = 0; i < 16; i++) { const x = wrap(R(i, 6) * 520 + t * 60, -100, 420); dot(x, 40 + R(i, 7) * 160, "#7c6cb0", 4 + (i % 5)); } },
-  ruins(dot, t) { flames(dot, t, "#ffd468", "#fff4b8"); for (const [x, y] of [[60, 60], [252, 76], [-40, 50]]) for (let i = 0; i < 14; i++) dot(x + R(i, 4) * 3 - 1, wrap(i * 21 + t * 120, -74, y), "#f6dca8", 1, 5); },
-};
+if (typeof window !== "undefined") window.Look = Look;

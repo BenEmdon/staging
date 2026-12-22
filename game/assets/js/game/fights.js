@@ -8,14 +8,14 @@
   noise and the numbers landing together.
 */
 
-import { Fight } from "./fight.js?v=d222032";
-import { Roof } from "./roof.js?v=d222032";
-import * as K from "./cards.js?v=d222032";
-import * as L from "./loot.js?v=d222032";
-import { MODES, canPost, needs, bagsFor } from "./run.js?v=d222032";
-import { FOES } from "./foes.js?v=d222032";
-import { FightView, room, layout, hue } from "./fightview.js?v=d222032";
-import { loadLook, want, picture, long, portrait } from "./figures.js?v=d222032";
+import { Fight } from "./fight.js?v=d222058";
+import { Roof } from "./roof.js?v=d222058";
+import * as K from "./cards.js?v=d222058";
+import * as L from "./loot.js?v=d222058";
+import { MODES, canPost, needs, bagsFor } from "./run.js?v=d222058";
+import { FOES } from "./foes.js?v=d222058";
+import { FightView, room, layout, hue } from "./fightview.js?v=d222058";
+import { loadLook, want, picture, long, portrait } from "./figures.js?v=d222058";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const el = (tag, cls = "", html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
