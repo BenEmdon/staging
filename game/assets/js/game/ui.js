@@ -7,11 +7,11 @@
   The fights and everything about cards draw themselves (fights.js).
 */
 
-import { Look } from "./look.js?v=d222219";
-import * as S from "./story.js?v=d222219";
-import * as F from "./fights.js?v=d222219";
-import { PLACES, HOUR_WORD, ODD } from "./road.js?v=d222219";
-import { T } from "./castle.js?v=d222219";
+import { Look } from "./look.js?v=d222302";
+import * as S from "./story.js?v=d222302";
+import * as F from "./fights.js?v=d222302";
+import { PLACES, HOUR_WORD, ODD } from "./road.js?v=d222302";
+import { T } from "./castle.js?v=d222302";
 
 const Fights = F.Fights || F.default || F;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -326,7 +326,7 @@ export class UI {
         <div class="dw-pair" role="radiogroup" aria-label="Him or her">${["her", "him"].map((w, i) => `<button type="button" role="radio" aria-checked="${pick.who === w}" class="dw-who k-box k-${pick.who === w ? "sun" : "night"}" data-act="${i}"><canvas data-look="fight/hero-${w}"${i ? "" : " data-flip"} data-neck="${pick.neck}"></canvas><b>${w === "her" ? "Her" : "Him"}</b></button>`).join("")}</div>
         <div class="dw-necks" role="radiogroup" aria-label="Neckerchief">${NECKS.map(([c, n], i) => `<button type="button" role="radio" aria-checked="${pick.neck === c}" aria-label="${n}" title="${n}" class="${pick.neck === c ? "is-on" : ""}" style="--c:${c}" data-act="${i + 2}"></button>`).join("")}</div>
         <div class="dw-pair" role="radiogroup" aria-label="How hard">${[["easy", "Easy", "Most people get there."], ["normal", "Normal", "You'll fall over a lot."]].map(([m, n, t], i) => `<button type="button" role="radio" aria-checked="${pick.mode === m}" class="dw-mode k-box k-${pick.mode === m ? "sun" : "night"}" data-act="${i + 8}"><b>${n}</b><span>${t}</span></button>`).join("")}</div>
-        <label class="dw-seed"><span>Same road as a friend? Type their word.</span><input type="text" maxlength="16" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="or leave it" value="${esc(this.seedWord ?? word)}" data-seed /></label>
+        <label class="dw-seed"><span>Same road as a friend? Type their word.</span><input type="text" maxlength="22" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="or leave it" value="${esc(this.seedWord ?? word)}" data-seed /></label>
         <div class="lf-foot"><button type="button" class="lf-btn lf-btn--go" data-act="10" data-first>Good morning</button></div>`, null, "is-who");
       const input = this.el.sheetin.querySelector("[data-seed]");
       input.addEventListener("input", () => { this.seedWord = input.value; });

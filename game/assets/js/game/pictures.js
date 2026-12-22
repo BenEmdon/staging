@@ -7,11 +7,11 @@
   types and plans are still typed out by hand, in icons.js.
 */
 
-import { Surface, IDX, bayer } from "./pixels.js?v=d222219";
-import { Cel } from "./cel.js?v=d222219";
-import { CARDS, ALLIES } from "./cards.js?v=d222219";
-import { PALS, drawPal, trim } from "./beasts.js?v=d222219";
-import { step, R } from "./grounds.js?v=d222219";
+import { Surface, IDX, bayer } from "./pixels.js?v=d222302";
+import { Cel } from "./cel.js?v=d222302";
+import { CARDS, ALLIES } from "./cards.js?v=d222302";
+import { PALS, drawPal, trim } from "./beasts.js?v=d222302";
+import { step, R } from "./grounds.js?v=d222302";
 
 const F = { curve: false };
 const HOLE = { lit: 2, dim: 2 };
@@ -183,7 +183,7 @@ export const thing = (id, scale = 0.42) => once(`t${id}${scale}`, () => {
   return trim(c.s);
 });
 
-const BACKS = { fire: "wine", frost: "blue", storm: "purple", steel: "steel", root: "moss", stone: "stone", light: "gold", shadow: "shade", none: "bark", curse: "shade" };
+const BACKS = { fire: "wine", frost: "blue", storm: "purple", steel: "steel", root: "moss", stone: "stone", light: "gold", shadow: "shade", crush: "stone", pierce: "steel", ice: "blue", lightning: "gold", dark: "shade", growth: "moss", none: "bark", curse: "shade" };
 // The whole panel, painted behind and all, for the front of a card.
 export const panel = (id, w = 48, h = 34) => once(`p${id}`, () => {
   const d = CARDS[id];
