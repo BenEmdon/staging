@@ -11,16 +11,16 @@
   it, kept in this browser and nowhere else.
 */
 
-import { Look } from "./look.js?v=m9ed6c80";
-import { TOUCH, nameAt, chance } from "./touch.js?v=m9ed6c80";
-import * as C from "./castle.js?v=m9ed6c80";
-import * as Road from "./road.js?v=m9ed6c80";
-import * as Run from "./run.js?v=m9ed6c80";
-import * as F from "./fights.js?v=m9ed6c80";
-import { MapView } from "./mapview.js?v=m9ed6c80";
-import { CUTS, TITLE } from "./cuts.js?v=m9ed6c80";
-import { UI } from "./ui.js?v=m9ed6c80";
-import * as S from "./story.js?v=m9ed6c80";
+import { Look } from "./look.js?v=mff3ba2c";
+import { TOUCH, nameAt, chance } from "./touch.js?v=mff3ba2c";
+import * as C from "./castle.js?v=mff3ba2c";
+import * as Road from "./road.js?v=mff3ba2c";
+import * as Run from "./run.js?v=mff3ba2c";
+import * as F from "./fights.js?v=mff3ba2c";
+import { MapView } from "./mapview.js?v=mff3ba2c";
+import { CUTS, TITLE } from "./cuts.js?v=mff3ba2c";
+import { UI } from "./ui.js?v=mff3ba2c";
+import * as S from "./story.js?v=mff3ba2c";
 
 const Fights = F.Fights || F.default || F;
 const { T, FACE } = C;
