@@ -6,7 +6,7 @@
 
 import { createThemeScene } from "../theme-scene.js";
 import { animateWordmark, setUpStaticWordmark } from "../wordmark.js";
-import { runBoot, registerTask } from "../boot.js?v=md850cf3";
+import { runBoot, registerTask } from "../boot.js?v=m9ed6c80";
 
 const bootT0 = performance.now();
 let clockDone;

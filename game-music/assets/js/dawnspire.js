@@ -5,11 +5,11 @@
   taps, and runs its clock. The game itself is in assets/js/game/.
 */
 
-import { Game } from "./game/play.js?v=md850cf3";
-import * as F from "./game/fights.js?v=md850cf3";
-import { Look } from "./game/look.js?v=md850cf3";
-import { Sound } from "./game/sound.js?v=md850cf3";
-import { Sfx } from "./game/sfx.js?v=md850cf3";
+import { Game } from "./game/play.js?v=m9ed6c80";
+import * as F from "./game/fights.js?v=m9ed6c80";
+import { Look } from "./game/look.js?v=m9ed6c80";
+import { Sound } from "./game/sound.js?v=m9ed6c80";
+import { Sfx } from "./game/sfx.js?v=m9ed6c80";
 
 const Fights = F.Fights || F.default || F;
 const root = document.querySelector("[data-game]");

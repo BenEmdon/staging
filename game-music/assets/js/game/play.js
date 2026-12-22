@@ -11,16 +11,16 @@
   it, kept in this browser and nowhere else.
 */
 
-import { Look } from "./look.js?v=md850cf3";
-import { TOUCH, nameAt, chance } from "./touch.js?v=md850cf3";
-import * as C from "./castle.js?v=md850cf3";
-import * as Road from "./road.js?v=md850cf3";
-import * as Run from "./run.js?v=md850cf3";
-import * as F from "./fights.js?v=md850cf3";
-import { MapView } from "./mapview.js?v=md850cf3";
-import { CUTS, TITLE } from "./cuts.js?v=md850cf3";
-import { UI } from "./ui.js?v=md850cf3";
-import * as S from "./story.js?v=md850cf3";
+import { Look } from "./look.js?v=m9ed6c80";
+import { TOUCH, nameAt, chance } from "./touch.js?v=m9ed6c80";
+import * as C from "./castle.js?v=m9ed6c80";
+import * as Road from "./road.js?v=m9ed6c80";
+import * as Run from "./run.js?v=m9ed6c80";
+import * as F from "./fights.js?v=m9ed6c80";
+import { MapView } from "./mapview.js?v=m9ed6c80";
+import { CUTS, TITLE } from "./cuts.js?v=m9ed6c80";
+import { UI } from "./ui.js?v=m9ed6c80";
+import * as S from "./story.js?v=m9ed6c80";
 
 const Fights = F.Fights || F.default || F;
 const { T, FACE } = C;

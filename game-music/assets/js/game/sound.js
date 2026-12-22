@@ -39,7 +39,7 @@
   when the clock stops, because you've looked away, so does everything.
 */
 
-import { TUNES, JINGLES } from "./about.js?v=md850cf3";
+import { TUNES, JINGLES } from "./about.js?v=m9ed6c80";
 
 const AUDIO = new URL("../../audio/", import.meta.url).href;
 const FILES = {
@@ -141,7 +141,7 @@ async function hire() {
   const raw = await recordings();
   let worker = null;
   try {
-    worker = new Worker(new URL("./band-worker.js?v=md850cf3", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("./band-worker.js?v=m9ed6c80", import.meta.url), { type: "module" });
     const says = (what, send) => new Promise((yes, no) => {
       const late = setTimeout(() => no(new Error("no answer")), 20000);
       worker.onerror = (e) => { clearTimeout(late); no(e); };
@@ -160,7 +160,7 @@ async function hire() {
     return play;
   } catch {
     if (worker) worker.terminate();
-    const [{ stage, tuneUp }, notes] = await Promise.all([import("./band.js?v=md850cf3"), import("./tunes.js?v=md850cf3")]);
+    const [{ stage, tuneUp }, notes] = await Promise.all([import("./band.js?v=m9ed6c80"), import("./tunes.js?v=m9ed6c80")]);
     const kept = Object.values(raw).flat().every(([, d]) => d.length) ? raw : await recordings();
     const band = stage(tuneUp(kept), NOTES);
     let busy = Promise.resolve();
@@ -316,7 +316,10 @@ export class Sound {
     if (!this.away && this.ctx.state !== "running") this.ctx.resume().catch(() => {});
     if (this.on) return;
     this.on = true;
-    this.follow();
+    // The first press is often the one that leaves the title. See where it
+    // goes before putting anything on, or two bars of the wrong tune play.
+    if (this.keeps && !this.deck) setTimeout(() => { if (this.on) this.follow(); }, 180);
+    else this.follow();
   }
 
   // Everything a page needs to do, in one go. Nothing makes a sound before
