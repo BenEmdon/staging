@@ -10,7 +10,7 @@ button{font:inherit;margin:0 4px 6px 0}
 pre{white-space:pre-wrap;margin:8px 0}
 </style>
 <iframe title="the game"></iframe>
-<script>document.querySelector("iframe").src = `dawnspire.html${location.search}`;</script>
+<script>document.querySelector("iframe").src = `${location.search.includes("old") ? "../game/" : ""}dawnspire.html${location.search}`;</script>
 <main>
 <div>
 <button data-go="danger">wild</button><button data-go="town">town</button><button data-go="quiet">quiet</button><button data-go="cave">cave</button><button data-go="lair">lair</button>
@@ -29,7 +29,7 @@ let seen = 0;
 const go = (type) => { const rows = g().road.rows.flat().filter((o) => o.type === type); const i = rows.indexOf(g().stop); g().enter(rows[(i + 1) % rows.length], true); };
 const does = {
   strike: () => { const a = g(); const foe = a.place.foes.find((o) => !o.gone && !o.watcher); if (foe) a.fight(foe, "seen"); },
-  feeble: async () => { const { FOES } = await f.contentWindow.eval("import('./assets/js/game/foes.js?v=mf88699e')"); for (const o of Object.values(FOES)) o.hp = 1; },
+  feeble: async () => { const { FOES } = await f.contentWindow.eval("import('./assets/js/game/foes.js?v=k3')"); for (const o of Object.values(FOES)) o.hp = 1; },
   frail: () => { g().run.hp = 1; },
   beside: () => { const a = g(); const foe = a.place.foes.find((o) => !o.gone && !o.watcher); if (foe) { foe.state = "round"; Object.assign(a.hero, { x: foe.x, y: foe.y + 5, fx: foe.x, fy: foe.y + 5 }); a.listen(); } },
   // What the music costs the page: every call into it is timed, and so is every frame.
