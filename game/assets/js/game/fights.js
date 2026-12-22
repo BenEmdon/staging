@@ -8,15 +8,15 @@
   noise and the numbers landing together.
 */
 
-import { Fight } from "./fight.js?v=d222302";
-import { Roof } from "./roof.js?v=d222302";
-import * as K from "./cards.js?v=d222302";
-import * as L from "./loot.js?v=d222302";
-import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=d222302";
-import { FOES } from "./foes.js?v=d222302";
-import { FightView, layout, enough, hue } from "./fightview.js?v=d222302";
-import { loadLook, want, picture, long, portrait } from "./figures.js?v=d222302";
-import { kit, count, kick, Lean, tips, frame, sign } from "./kit.js?v=d222302";
+import { Fight } from "./fight.js?v=d222324";
+import { Roof } from "./roof.js?v=d222324";
+import * as K from "./cards.js?v=d222324";
+import * as L from "./loot.js?v=d222324";
+import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=d222324";
+import { FOES } from "./foes.js?v=d222324";
+import { FightView, layout, enough, hue } from "./fightview.js?v=d222324";
+import { loadLook, want, picture, long, portrait } from "./figures.js?v=d222324";
+import { kit, count, kick, Lean, tips, frame, sign } from "./kit.js?v=d222324";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const el = (tag, cls = "", html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
@@ -44,7 +44,7 @@ function hang() {
   e.className = "lf-pics";
   e.textContent = fresh.splice(0).map((id) => {
     if (id.startsWith("frame:")) { const [, k, t, n] = id.split(":"); return `.${frameClass(k, t, n)}{border-image:${frame(k, t, Number(n))} 80 fill / calc(var(--d) * 10) stretch}`; }
-    const c = id.startsWith("foe:") ? portrait({ kind: "foe", id: id.slice(4) }, 120, 120) : id.startsWith("hero:") ? portrait({ kind: "hero", id: "hero", who: id.slice(5) }, 100, 124) : id.startsWith("kit:") ? sign(id.slice(4)) : picture(id);
+    const c = id.startsWith("wee:") ? portrait({ kind: "foe", id: id.slice(4) }, 84, 66) : id.startsWith("foe:") ? portrait({ kind: "foe", id: id.slice(4) }, 120, 120) : id.startsWith("hero:") ? portrait({ kind: "hero", id: "hero", who: id.slice(5) }, 100, 124) : id.startsWith("kit:") ? sign(id.slice(4)) : picture(id);
     return `.p-${id.replace(/[^a-z0-9]/gi, "-")}{--w:${c.width};--h:${c.height};background-image:url(${c.toDataURL("image/png")})}`;
   }).join("\n");
   document.head.append(e);
@@ -294,9 +294,9 @@ export function stock(run, kind = "cards", name = `shop${run.step}`) {
 const price = (c) => L.PRICE.card + (K.CARDS[c.id].rare === 3 ? 30 : K.CARDS[c.id].rare === 2 ? 10 : 0);
 
 // Five cards at 45, one posting at 40. What you've seen stays on the shelf.
-export async function shop(run, { name = `shop${run.step}`, who = "Take your time. It's all yesterday's." } = {}) {
-  const stock = L.cards(run, name, 5, 0.12);
-  const gone = new Set();
+export async function shop(run, { name = `shop${run.step}`, who = "Take your time. It's all yesterday's.", extra = false } = {}) {
+  const stock = L.cards(run, name, extra ? 6 : 5, 0.12);
+  const gone = new Set((run.sold && run.sold[name]) || []); // what you've bought stays bought
   for (;;) {
     const s = sheet("lf-shop", `<h2>${esc(who)}</h2><p>You have <b>${run.coins}</b> coins.</p><div class="lf-row lf-row--wrap">${stock.map((c, i) => (gone.has(i) ? '<div class="lf-card lf-card--gone k-night">sold</div>' : cardHtml(c, { attrs: `data-buy="${i}" ${run.coins < price(c) ? "disabled" : ""}`, foot: `<span class="lf-card__price k-tag k-sun">${price(c)}</span>` }))).join("")}</div>
       <div class="lf-foot"><button type="button" class="lf-btn" data-buy="post" ${run.coins < L.PRICE.post ? "disabled" : ""}>Post a card home (${L.PRICE.post})</button><button type="button" class="lf-btn lf-btn--quiet" data-buy="bag">Your deck</button><button type="button" class="lf-btn lf-btn--go" data-buy="no" data-out>That's all</button></div>`);
@@ -308,11 +308,56 @@ export async function shop(run, { name = `shop${run.step}`, who = "Take your tim
     const c = stock[Number(what)];
     run.coins -= price(c);
     gone.add(Number(what));
+    (run.sold ||= {})[name] = [...gone];
     L.put(run, c);
     b.classList.add("is-posted");
     noise("buy");
     await wait(420);
     s.remove();
+  }
+}
+
+export const { forgetAll } = K;
+
+/* ---------- after a run ---------- */
+
+// The bar you fill with every run, and whatever that brings. `won` is what levels.js worked out.
+export function levelBar(won) {
+  const first = won.steps[0];
+  return `<div class="lf-level"><div class="lf-level__top"><b class="lf-level__n k-tag k-sun">${first.level}</b><span class="lf-level__bar"><i style="transform:scaleX(${first.from.toFixed(3)})"></i></span><span class="lf-level__add">+${won.worth.all}</span></div>
+    <div class="lf-level__why">${won.worth.rows.map(([what, n]) => `<span>${esc(what)} <b>${n}</b></span>`).join("")}</div><div class="lf-level__new"></div></div>`;
+}
+const WHAT = { foe: "New creature", area: "New place", way: "New rooms", who: "New face", odd: "New weather" };
+export async function fillBar(root, won) {
+  const bar = root.querySelector(".lf-level__bar i");
+  const n = root.querySelector(".lf-level__n");
+  const box = root.querySelector(".lf-level__new");
+  if (!bar) return;
+  hang(root);
+  const met = won.news.flatMap((g) => g.road.filter((o) => o.sort === "foe").map((o) => o.id));
+  await Promise.all([wait(500), met.length ? want("her", met) : 0]);
+  for (const s of won.steps) {
+    if (!root.isConnected) return;
+    bar.style.transition = "none";
+    bar.style.transform = `scaleX(${s.from})`;
+    void bar.offsetWidth;
+    const ms = still() ? 0 : 260 + (s.to - s.from) * 900;
+    bar.style.transition = `transform ${ms}ms cubic-bezier(.3,.6,.4,1)`;
+    bar.style.transform = `scaleX(${s.to})`;
+    noise("take", 1);
+    await wait(ms + 60);
+    if (!s.up) continue;
+    n.textContent = s.level + 1;
+    kick(n, "is-up");
+    noise("take", 3);
+    const g = won.news.find((o) => o.level === s.level + 1);
+    if (g) {
+      const e = el("div", "lf-news", `<b>Level ${g.level}</b><p>${esc(g.line)}</p><div class="lf-row">${g.cards.map((id) => cardHtml({ id }, { tag: "div", q: null })).join("")}</div>
+        <div class="lf-news__more">${g.keeps.map((id) => `<div class="lf-news__keep">${pic(`keep:${K.KEEPS[id].icon}`)}<b>${esc(K.KEEPS[id].name)}</b><span>${esc(K.KEEPS[id].text)}</span></div>`).join("")}${g.road.map((o) => `<div class="lf-news__road">${o.sort === "foe" ? pic(`wee:${o.id}`) : ""}<b>${WHAT[o.sort] || "New"}: ${esc(o.name)}</b>${o.told ? `<span>${esc(o.told)}</span>` : ""}</div>`).join("")}</div>`);
+      box.append(e);
+      hang(e);
+      await wait(still() ? 0 : 420);
+    }
   }
 }
 
@@ -828,10 +873,10 @@ class Screen {
       }
       case "jump": { const [a, b] = [foe(e.from), foe(e.uid)]; m.beams.push({ x0: a.x, y0: a.mid, x1: b.x, y1: b.mid ?? 60, left: 9, for: 9, arc: 0, k: hue("lightning") }); noise("zap"); return 9; }
       case "smash": { const o = foe(e.uid); noise("crumble"); shake(12); this.spray(o.x - 16, o.mid, 30, ["steel4", "steel3", "bark3"], { speed: 2.8, up: 1 }); this.pop(o, "Shield broken!", "is-super"); return 14; }
-      case "rises": { const o = foe(e.uid); act(o, "trick"); noise("rustle"); noise("boards"); this.spray(o.x, o.y ?? o.mid, 26, ["bone4", "bone3", "purple3"], { speed: 1.4, up: 1.6 }); this.pop(o, "Gets up again!", "is-weak"); return 26; }
+      case "rises": { const o = foe(e.uid); act(o, "rise", o.id); noise("rustle"); noise("boards"); this.spray(o.x, o.y ?? o.mid, 26, ["bone4", "bone3", "purple3"], { speed: 1.4, up: 1.6 }); this.pop(o, "Gets up again!", "is-weak"); return 26; }
       case "grow": { const o = pal(e.uid); o.more = (o.more || 0) + 1; if (o.id === "bear" && [3, 6].includes(o.more)) { this.pop(o, "Bigger!", "is-good"); this.crowd = -1; } noise("rustle"); this.spray(o.x, o.mid, 14, ["leaf4", "leaf3", "gold4"], { speed: 0.7, up: 1 }); float(o, `+${e.n}`, "leaf3", { small: true }); return 7; }
       case "clang": { const o = foe(e.uid); pan(o); noise("clang"); act(o, "trick"); shake(7); this.pause = still() ? 0 : 5; this.spray(o.x - 24, o.mid, 22, ["gold4", "bone4", "steel4"], { speed: 2.6 }); this.pop(o, "Clang!", "is-weak"); return 18; }
-      case "split": { const o = foe(e.uid); noise("split"); shake(8); this.spray(o.x, o.mid, 40, ["ice4", "ice3", "bone4"], { speed: 2.4, up: 1 }); for (const x of m.foes) x.shown = o.x; this.pop(o, "Now there are two", ""); return 24; }
+      case "split": { const o = foe(e.uid); noise("split"); shake(8); this.spray(o.x, o.mid, 40, ["ice4", "ice3", "bone4"], { speed: 2.4, up: 1 }); act(o, "split", o.id); for (const x of m.foes) x.shown = o.x; this.pop(o, "Now there are two", ""); return 24; }
       case "fall": { const o = foe(e.uid); o.dying = true; o.gone = 0.01; act(o, "fall", o.id, { keep: true }); pan(o); noise(o.boss ? "bigfall" : "fall"); voice(o.id, "f"); shake(o.boss ? 26 : 10); if (o.boss) { flash(16); for (let i = 0; i < 5; i += 1) this.after(i * 9 + 1, () => boom({ x: o.x + ((i * 37) % 60) - 30, mid: o.mid + ((i * 23) % 50) - 25 }, ["light", "fire", "light", "storm", "light"][i], { big: true })); } this.spray(o.x, o.mid, o.boss ? 110 : 46, ["purple4", "purple3", "bone4", "ember3"], { speed: o.boss ? 3 : 1.8, up: 0.6, g: -0.01, life: 46 }); return o.boss ? 64 : 24; }
       case "prick": { const o = foe(e.uid); act(o, "hurt"); o.tint = "leaf4"; float(o, `${e.n}`, "leaf3"); boom(o, "growth", { small: true }); noise("weak", 1); return 9; }
       case "burned": { const o = foe(e.uid); act(o, "hurt"); o.tint = "ember4"; this.dealt(e.n); float(o, `${e.n}`, "ember3"); boom(o, "fire", { small: e.n < 8 }); noise("ember"); return 17; }
@@ -850,7 +895,7 @@ class Screen {
       case "set": noise("trapset"); this.pop({ x: me.x + 40, top: me.top + 30 }, "Trap set"); return 12;
       case "spring": { const o = foe(e.uid); noise("trap"); shake(8); this.spray(o.x - 20, o.y ?? o.mid, 24, ["bone4", "gold4", "bark3"], { speed: 2.2, up: 1.2 }); this.pop(o, K.CARDS[e.id].name + "!", ""); return 16; }
       case "charm": { const o = pal(e.uid); noise("yes"); this.spray(o.x, o.mid, 14, ["gold4", "bone4"], { speed: 1, up: 0.8 }); return 9; }
-      case "join": { const o = pal(e.uid); act(o, "join", o.id); o.anim.long = 420; noise("join"); this.pop({ x: o.x || 80, top: (o.top || me.top) }, K.ALLIES[e.id].name, ""); return 16; }
+      case "join": { const o = pal(e.uid); act(o, "join", o.id); o.anim.long = 420; noise("join"); this.pop({ x: o.x || 80, top: Math.min(o.top || me.top, me.top) - 16 }, K.ALLIES[e.id].name, ""); return 16; }
       case "lunge": {
         const o = pal(e.uid);
         const src = f.allies.find((a) => a.uid === e.uid);
@@ -905,6 +950,7 @@ class Screen {
       case "water": m.water = e.n; if (e.n > 0) noise("water", e.n); return 12;
       case "smoked": { const o = foe(e.uid); noise("smoke"); this.spray(o.x, o.mid, 40, ["steel3", "steel2", "bone3"], { speed: 1.4, up: 1, g: -0.02, life: 50 }); this.pop(o, "Smoked out!", "is-super"); return 26; }
       case "torch": noise("torch"); m.lit = true; this.lit = f.lit; flash(7, "gold4"); this.spray(me.x + 24, me.top + 20, 40, ["glow4", "ember4", "ember3"], { speed: 1.6, up: 1, g: -0.01, life: 40 }); this.pop(me, "Everything's lit this turn", "is-good"); return 26;
+      case "late": noise("moan"); shake(4); for (const o of m.foes) if (!o.gone) { act(o, "hurt"); float(o, `${e.n}`, "bone4"); } if (e.first) this.say("It's getting late", "Nobody can keep this up. Everyone tires a bit more each turn."); return 20;
       case "snores": noise("snore"); return 14;
       case "wakes": { const o = foe(e.uid); noise("wake"); act(o, "trick"); voice(o.id, "a"); shake(12); this.pop(o, "It's awake", "is-bad"); return 26; }
       case "grows": { const o = foe(e.uid); noise("grows"); this.spray(o.x, o.y ?? o.mid, 16, ["leaf4", "leaf3", "bark3"], { speed: 0.8, up: 1.4 }); this.pop(o, "Grows", ""); return 14; }
@@ -967,6 +1013,7 @@ class Screen {
     m.target = f.aim ? f.aim.uid : null;
     m.lit = f.lit === f.turn && f.lit > 0;
     for (const [uid, p] of this.plates) if (!m.foes.some((o) => o.uid === uid && !o.gone) && !m.pals.some((o) => o.uid === uid && !o.gone)) { p.remove(); this.plates.delete(uid); }
+    const signs = []; // what each is up to, kept from covering each other or running off the side
     m.foes.forEach((o, i) => {
       if (o.gone) return;
       let p = this.plates.get(o.uid);
@@ -989,6 +1036,17 @@ class Screen {
       const icon = plan && ({ burn: "fire", chill: "ice", shock: "lightning", sleep: "stun", up: "odd" }[plan.icon] || plan.icon);
       this.put(p.children[0], plan ? `${pic(icon === "attack" ? "kit:attack" : `small:${icon}`)}<b>${esc(plan.icon === "sleep" ? "zzz" : plan.short)}</b>` : "");
       p.children[0].className = `lf-plan k-tag ${plan && ["charge", "ult"].includes(plan.icon) ? "k-coral" : "k-cream"} lf-plan--${plan ? plan.icon : "none"}`;
+      if (plan) {
+        const half = (16 + String(plan.icon === "sleep" ? "zzz" : plan.short).length * 6.5) / 2 * this.k;
+        const mid = parseFloat(p.style.left);
+        const x = Math.min(this.view.w * this.v - half - 2 * this.k, mid);
+        const base = parseFloat(p.style.top) - (o.up ? 27 * this.v : 0);
+        let y = base;
+        for (const s of signs) if (Math.abs(s.x - x) < s.half + half + this.k && Math.abs(s.y - y) < 15 * this.k) y = s.y - 15 * this.k;
+        signs.push({ x, y, half });
+        p.children[0].style.setProperty("--lift", `${parseFloat(p.style.top) - y}px`);
+        p.children[0].style.marginLeft = `${x - mid}px`;
+      }
       const foot = p.children[2];
       foot.children[0].textContent = o.name;
       p.children[0].dataset.tip = plan ? plan.text : "";
