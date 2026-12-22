@@ -10,9 +10,9 @@
   while here. In the game it does when it matters.
 */
 
-import { setUpPage, themeWatchers } from "./game/page.js?v=d222324";
-import { Sound } from "./game/sound.js?v=d222324";
-import { TUNES, JINGLES, tuneSteps } from "./game/tunes.js?v=d222324";
+import { setUpPage, themeWatchers } from "./game/page.js?v=d222334";
+import { Sound } from "./game/sound.js?v=d222334";
+import { TUNES, JINGLES, tuneSteps } from "./game/tunes.js?v=d222334";
 
 const GROUPS = [
   ["home: which one?", ["kingdom", "homeA", "homeB", "homeC"]],
