@@ -7,11 +7,11 @@
   The fights and everything about cards draw themselves (fights.js).
 */
 
-import { Look } from "./look.js?v=d222104";
-import * as S from "./story.js?v=d222104";
-import * as F from "./fights.js?v=d222104";
-import { PLACES, HOUR_WORD, ODD } from "./road.js?v=d222104";
-import { T } from "./castle.js?v=d222104";
+import { Look } from "./look.js?v=d222123";
+import * as S from "./story.js?v=d222123";
+import * as F from "./fights.js?v=d222123";
+import { PLACES, HOUR_WORD, ODD } from "./road.js?v=d222123";
+import { T } from "./castle.js?v=d222123";
 
 const Fights = F.Fights || F.default || F;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -166,10 +166,10 @@ export class UI {
     const u = o.go > 0 ? o.go / (o.pace || 12) : 0;
     const x = ((o.x + ((o.fx ?? o.x) - o.x) * u) * T + 8 - g.cam.x) * this.scale;
     const y = ((o.y + ((o.fy ?? o.y) - o.y) * u) * T - (o.boss ? 44 : 20) - g.cam.y) * this.scale;
-    const W = this.el.stage.clientWidth;
+    const W = this.wide || this.el.stage.clientWidth;
     const [bw, bh] = [el.offsetWidth, el.offsetHeight];
     const left = Math.max(6, Math.min(W - bw - 6, x - bw / 2));
-    const top = Math.max(44, Math.min(this.el.stage.clientHeight - bh - 8, y - bh - 8));
+    const top = Math.max(44, Math.min((this.tall || this.el.stage.clientHeight) - bh - 8, y - bh - 8));
     el.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`;
     el.style.setProperty("--tail", `${Math.round(Math.max(12, Math.min(bw - 12, x - left)))}px`);
   }
@@ -201,7 +201,7 @@ export class UI {
       this.el.tags.innerHTML = show ? p.exits.map((e) => `<div class="dw-tag"><b>${esc(e.to.name)}</b>${e.to.prize === "chest" ? "<small>a chest, fewer cards</small>" : e.to.prize === "crowd" ? "<small>more of them, better cards</small>" : ""}</div>`).join("") : "";
     }
     if (!show) return;
-    const W = this.el.stage.clientWidth;
+    const W = this.wide || this.el.stage.clientWidth;
     [...this.el.tags.children].forEach((el, i) => {
       const e = p.exits[i];
       const x = (e.x * T + 8 - g.cam.x) * this.scale;

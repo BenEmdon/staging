@@ -8,9 +8,9 @@
   the numbers were set.
 */
 
-import { CARDS, KEEPS, ALLIES, CURSES, matchup, bestAgainst, costOf, num, allyStats } from "./cards.js?v=d222104";
-import { FOES, SHRINK, POWER } from "./foes.js?v=d222104";
-import { MODES, typesOf } from "./run.js?v=d222104";
+import { CARDS, KEEPS, ALLIES, CURSES, matchup, bestAgainst, costOf, num, allyStats } from "./cards.js?v=d222123";
+import { FOES, SHRINK, POWER } from "./foes.js?v=d222123";
+import { MODES, typesOf } from "./run.js?v=d222123";
 
 export const HAND = 9;
 export const FRONT = 3;
@@ -62,6 +62,7 @@ export class Fight {
     // Cornerstones are always there from the start.
     const firsts = this.pile.filter((c) => CARDS[c.id].rare === 4);
     this.pile = [...this.pile.filter((c) => CARDS[c.id].rare !== 4), ...firsts];
+    this.mix();
     this.gone = [];
     this.out = [];
     this.how = how;
@@ -99,6 +100,22 @@ export class Fight {
   }
 
   /* ---------- turns ---------- */
+
+  // The first hand is never all one thing: something to hit with, something
+  // to hide behind, and three kinds of card at least, if you own them.
+  mix() {
+    const at = Math.max(0, this.pile.length - 5);
+    const top = () => this.pile.slice(at);
+    const does = (what) => (c) => CARDS[c.id].ops.some((o) => what.includes(o.do));
+    const bring = (wanted) => {
+      const i = this.pile.findIndex((c, k) => k < at && wanted(c));
+      const same = this.pile.findIndex((c, k) => k >= at && CARDS[c.id].rare !== 4 && top().filter((o) => o.id === c.id).length > 1);
+      if (i >= 0 && same >= 0) [this.pile[i], this.pile[same]] = [this.pile[same], this.pile[i]];
+      return i >= 0 && same >= 0;
+    };
+    for (const w of [does(["hit", "ally"]), does(["block"])]) if (!top().some(w)) bring(w);
+    while (new Set(top().map((c) => c.id)).size < 3 && bring((c) => !top().some((o) => o.id === c.id)));
+  }
 
   begin() {
     this.turn += 1;

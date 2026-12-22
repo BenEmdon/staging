@@ -8,14 +8,14 @@
   noise and the numbers landing together.
 */
 
-import { Fight } from "./fight.js?v=d222104";
-import { Roof } from "./roof.js?v=d222104";
-import * as K from "./cards.js?v=d222104";
-import * as L from "./loot.js?v=d222104";
-import { MODES, canPost, needs, bagsFor } from "./run.js?v=d222104";
-import { FOES } from "./foes.js?v=d222104";
-import { FightView, room, layout, hue } from "./fightview.js?v=d222104";
-import { loadLook, want, picture, long, portrait } from "./figures.js?v=d222104";
+import { Fight } from "./fight.js?v=d222123";
+import { Roof } from "./roof.js?v=d222123";
+import * as K from "./cards.js?v=d222123";
+import * as L from "./loot.js?v=d222123";
+import { MODES, canPost, needs, bagsFor } from "./run.js?v=d222123";
+import { FOES } from "./foes.js?v=d222123";
+import { FightView, room, layout, hue } from "./fightview.js?v=d222123";
+import { loadLook, want, picture, long, portrait } from "./figures.js?v=d222123";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const el = (tag, cls = "", html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
@@ -88,7 +88,7 @@ export function cardHtml(c, { tag = "button", attrs = "", cost = null, badge = "
     <span class="lf-card__cost">${shown}</span><span class="lf-card__name">${esc(K.nameOf(c))}</span>
     <span class="lf-card__art">${pic(`card:${c.id}`)}</span>${q === undefined ? "" : `<span class="lf-card__chips">${chips(c, q)}</span>`}
     <span class="lf-card__line">${d.type && !bad ? pic(`small:${d.type}`) : ""}${line.filter((x) => !d.type || bad || x !== K.TYPES[d.type].name).map((x) => `<span>${esc(x)}</span>`).join("")}</span>
-    <span class="lf-card__text${K.textOf(c).length > 54 ? " is-long" : ""}">${esc(K.textOf(c))}</span>${badge}${foot}
+    <span class="lf-card__text${K.textOf(c).length > 54 ? " is-long" : ""}">${esc(K.textOf(c))}</span>${q === undefined ? "" : `<span class="lf-card__little" aria-hidden="true">${esc(K.littleOf(c))}</span>`}${badge}${foot}
   </${tag}>`;
 }
 
