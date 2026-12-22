@@ -7,11 +7,11 @@
   The fights and everything about cards draw themselves (fights.js).
 */
 
-import { Look } from "./look.js?v=mf88699e";
-import * as S from "./story.js?v=mf88699e";
-import * as F from "./fights.js?v=mf88699e";
-import { PLACES, HOUR_WORD, ODD } from "./road.js?v=mf88699e";
-import { T } from "./castle.js?v=mf88699e";
+import { Look } from "./look.js?v=m535d73d";
+import * as S from "./story.js?v=m535d73d";
+import * as F from "./fights.js?v=m535d73d";
+import { PLACES, HOUR_WORD, ODD } from "./road.js?v=m535d73d";
+import { T } from "./castle.js?v=m535d73d";
 
 const Fights = F.Fights || F.default || F;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
