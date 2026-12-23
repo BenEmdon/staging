@@ -10,9 +10,9 @@
   while here. In the game it does when it matters.
 */
 
-import { setUpPage, themeWatchers } from "./game/page.js?v=ma32d43a";
-import { Sound } from "./game/sound.js?v=ma32d43a";
-import { TUNES, JINGLES, tuneSteps } from "./game/tunes.js?v=ma32d43a";
+import { setUpPage, themeWatchers } from "./game/page.js?v=m9fb6801";
+import { Sound } from "./game/sound.js?v=m9fb6801";
+import { TUNES, JINGLES, tuneSteps } from "./game/tunes.js?v=m9fb6801";
 
 // A walk, for hearing how one tune gives way to the next: when, what's
 // happening, and what the game says.
@@ -64,7 +64,7 @@ setUpPage("tuning up", () => {
       <small data-time></small>
       <canvas class="tunes__roll" data-roll height="40" aria-hidden="true"></canvas>
       <p class="tunes__band" data-band></p>
-    </li>`).join("")}</ul>`).join("") + `<h3 class="tunes__group">short ones, over the top</h3>
+    </li>`).join("")}</ul>`).join("") + `<h3 class="tunes__group">short ones</h3>
     <ul class="tunes">${Object.keys(JINGLES).map((id) => `<li>
       <button type="button" class="gbtn tunes__play" data-bit="${id}" aria-label="Play ${JINGLES[id].name}">play</button>
       <div><b>${JINGLES[id].name}</b><span>${JINGLES[id].where}</span></div>
@@ -91,7 +91,7 @@ setUpPage("tuning up", () => {
   let had = null; // what there was back then
   if (ages) fetch(new URL("./game/was/sound.js", import.meta.url), { method: "HEAD" }).then((x) => { ages.hidden = !x.ok; }).catch(() => {});
   const swapTo = async (old) => {
-    if (old && !was) { const m = await import("./game/was/sound.js?v=ma32d43a"); had = new Set((await import("./game/was/tunes.js?v=ma32d43a")).TUNE_IDS); for (const li of root.querySelectorAll("li[data-id]")) li.toggleAttribute("data-new", !had.has(li.dataset.id)); was = new m.Sound(); was.hold = 0.2; was.bridge = false; }
+    if (old && !was) { const m = await import("./game/was/sound.js?v=m9fb6801"); had = new Set((await import("./game/was/tunes.js?v=m9fb6801")).TUNE_IDS); for (const li of root.querySelectorAll("li[data-id]")) li.toggleAttribute("data-new", !had.has(li.dataset.id)); was = new m.Sound(); was.hold = 0.2; was.bridge = false; }
     const next = old ? was : fresh;
     if (next === sound) return;
     const again = walking.length > 0;

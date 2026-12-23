@@ -24,8 +24,8 @@
   links:  what the letters above look like
 */
 
-import { LATER, QUIET2, LAIRS2 } from "./rooms2.js?v=ma32d43a";
-import { THIRD } from "./rooms3.js?v=ma32d43a";
+import { LATER, QUIET2, LAIRS2 } from "./rooms2.js?v=m9fb6801";
+import { THIRD } from "./rooms3.js?v=m9fb6801";
 
 const P = (name, x, y, w = 1, h = 1, more = {}) => ({ name, x, y, w, h, ...more });
 
@@ -502,8 +502,8 @@ export const QUIET = {
 
 /* ---------- the caravans ---------- */
 
-export { TOWNS } from "./camps.js?v=ma32d43a";
-export { WELLS } from "./wells.js?v=ma32d43a";
+export { TOWNS } from "./camps.js?v=m9fb6801";
+export { WELLS } from "./wells.js?v=m9fb6801";
 
 /* ---------- the blue cave, and whoever's at the end ---------- */
 

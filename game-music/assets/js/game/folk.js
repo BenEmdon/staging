@@ -3,8 +3,8 @@
   small ones that walk the floor, your friends, and the princess.
 */
 
-import { Surface, IDX, bayer, sprite } from "./pixels.js?v=ma32d43a";
-import { body, eye, shade } from "./art.js?v=ma32d43a";
+import { Surface, IDX, bayer, sprite } from "./pixels.js?v=m9fb6801";
+import { body, eye, shade } from "./art.js?v=m9fb6801";
 
 const SW = 88;
 const SH = 80;

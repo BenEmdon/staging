@@ -12,7 +12,7 @@
   the same things. r is that stream, run is yours.
 */
 
-import { likely } from "./effects.js?v=ma32d43a";
+import { likely } from "./effects.js?v=m9fb6801";
 
 const no = (say = "No, thank you") => ({ say, does: [] });
 const TYPES = ["crush", "pierce", "fire", "ice", "lightning", "dark", "growth"];
