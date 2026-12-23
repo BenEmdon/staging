@@ -1,8 +1,8 @@
 // The Long Road to Dawnspire: everything you can see goes through here.
 // Drawings live in assets/img/game (sheets + atlas.json). A name with no drawing yet gets a plain stand-in.
-import * as Places from "./places.js?v=mbec4b11";
-import { PAINT, back } from "./backs.js?v=mbec4b11";
-import { T, Px, painted, LOOKS } from "./ground.js?v=mbec4b11";
+import * as Places from "./places.js?v=mfb71944";
+import { PAINT, back } from "./backs.js?v=mfb71944";
+import { T, Px, painted, LOOKS } from "./ground.js?v=mfb71944";
 
 const BASE = new URL("../../img/game/", import.meta.url);
 const V = "k3";
@@ -33,7 +33,7 @@ const alone = () => { painter = false; const w = waiting.splice(0); w.forEach((j
 function hand() {
   if (painter === null) {
     try {
-      painter = new Worker(new URL("./painter.js?v=mbec4b11", import.meta.url), { type: "module" });
+      painter = new Worker(new URL("./painter.js?v=mfb71944", import.meta.url), { type: "module" });
       painter.onmessage = ({ data: { n, g } }) => {
         const j = waiting[0];
         if (!j || j.n !== n) return;
