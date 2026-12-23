@@ -1,11 +1,11 @@
 // The Long Road to Dawnspire: everything you can see goes through here.
 // Drawings live in assets/img/game (sheets + atlas.json). A name with no drawing yet gets a plain stand-in.
-import * as Places from "./places.js?v=d23004532";
-import { PAINT, back } from "./backs.js?v=d23004532";
-import { T, Px, painted, LOOKS } from "./ground.js?v=d23004532";
+import * as Places from "./places.js?v=d23010212";
+import { PAINT, back } from "./backs.js?v=d23010212";
+import { T, Px, painted, LOOKS } from "./ground.js?v=d23010212";
 
 const BASE = new URL("../../img/game/", import.meta.url);
-const V = "d23004532";
+const V = "d23010212";
 let atlas = {}, sheets = {}, ready = null;
 const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
@@ -33,7 +33,7 @@ const alone = () => { painter = false; const w = waiting.splice(0); w.forEach((j
 function hand() {
   if (painter === null) {
     try {
-      painter = new Worker(new URL("./painter.js?v=d23004532", import.meta.url), { type: "module" });
+      painter = new Worker(new URL("./painter.js?v=d23010212", import.meta.url), { type: "module" });
       painter.onmessage = ({ data: { n, g } }) => {
         const j = waiting[0];
         if (!j || j.n !== n) return;
@@ -234,7 +234,7 @@ function disc(x, cx, cy, r) { cx = Math.round(cx); cy = Math.round(cy); for (let
 // Where a thing stands: x, y is its top left tile, w x h its base. Its feet are the middle of the bottom edge.
 function place(q) { return { x: Math.round((q.x + (q.w || 1) / 2) * T), y: Math.round((q.y + (q.h || 1)) * T) - 3 }; }
 function thing(ctx, q, t) { let n = q.name, fr; if (!atlas[n]) { const alt = { "prop/house": "prop/house-" + (["red", "blue", "straw"][(q.x + q.y) % 3]) }[n]; if (alt && atlas[alt]) n = alt; } const A = ACTS[n]; if (A) fr = A[q.act] ?? 0; if (n === "prop/flower") n = "prop/flower-white"; Look.draw(ctx, n, q.x, q.y, { ...q, frame: fr, t: t + q.x * 37 }); }
-const ACTS = { "prop/lamp": { dead: 0, catching: 1, lit: 3 }, "prop/chest": { shut: 0, shaking: 1, open: 2 }, "prop/gate": { shut: 0, open: 1 }, "prop/lever": { off: 0, on: 1 }, "prop/hum-chest": { shut: 0, open: 1 }, "prop/torch-stand": { dead: 0, lit: 1 }, "prop/candle": { out: 0, lit: 1 } };
+const ACTS = { "prop/lamp": { dead: 0, catching: 1, lit: 3 }, "prop/chest": { shut: 0, shaking: 1, open: 2 }, "prop/gate": { shut: 0, open: 1 }, "prop/lever": { off: 0, on: 1 }, "prop/hum-chest": { shut: 0, open: 1 }, "prop/torch-stand": { dead: 0, lit: 1 }, "prop/candle": { out: 0, lit: 1 }, "prop/brazier": { out: 0, lit: 1 } };
 // Tall grass is one drawn clump, over and over, with its tips leaning on the wind.
 const CLUMP = ["......4......", "..4...4...4..", "..43.443.34..", "4.33.343.33.4", "33.334333.333", ".33.3433.332.", ".2333343332..", "..233333322..", "..22333322...", "...1222221...", "...0112110..."];
 function blades(ctx, row, g, t) {

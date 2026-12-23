@@ -7,11 +7,11 @@
   The fights and everything about cards draw themselves (fights.js).
 */
 
-import { Look } from "./look.js?v=d23004532";
-import * as S from "./story.js?v=d23004532";
-import * as F from "./fights.js?v=d23004532";
-import { PLACES, HOUR_WORD, ODD } from "./road.js?v=d23004532";
-import { T } from "./castle.js?v=d23004532";
+import { Look } from "./look.js?v=d23010212";
+import * as S from "./story.js?v=d23010212";
+import * as F from "./fights.js?v=d23010212";
+import { PLACES, HOUR_WORD, ODD } from "./road.js?v=d23010212";
+import { T } from "./castle.js?v=d23010212";
 
 const Fights = F.Fights || F.default || F;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -345,7 +345,7 @@ export class UI {
     const s = o.stats;
     const mins = Math.max(1, Math.round(s.ticks / 3600));
     const link = `${window.location.origin}${window.location.pathname}?seed=${encodeURIComponent(o.word)}`;
-    const rows = [["Got as far as", lost ? o.where : o.area], ["Fights", s.fights], ["Times seen", s.seen], ["Lamps lit", o.lamps], ["Sat down", s.sat], ["Minutes", mins]];
+    const rows = [["Got as far as", lost ? o.where : o.area], ["Fights", s.fights], ["Times seen", s.seen], ["Fires lit", o.lamps], ["People helped", s.met || 0], ["Minutes", mins]];
     this.sheet(`<h2>${lost ? esc(o.wake) : E.name}</h2>${lost ? "" : E.lines.map((l) => `<p>${esc(l)}</p>`).join("")}
       ${F.levelBar(o.won)}
       <dl class="dw-stats">${rows.map(([k, v]) => `<div class="k-box k-night"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>

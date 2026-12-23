@@ -7,13 +7,13 @@
   somebody's looking, the wind, the tide, and the way you're going.
 */
 
-import { Look } from "./look.js?v=d23004532";
-import { LOOKS } from "./ground.js?v=d23004532";
-import { Sheet, bayer, stone, roof, slot } from "./places.js?v=d23004532";
-import * as In from "./indoors.js?v=d23004532";
-import * as Stand from "./stand.js?v=d23004532";
-import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=d23004532";
-import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=d23004532";
+import { Look } from "./look.js?v=d23010212";
+import { LOOKS } from "./ground.js?v=d23010212";
+import { Sheet, bayer, stone, roof, slot } from "./places.js?v=d23010212";
+import * as In from "./indoors.js?v=d23010212";
+import * as Stand from "./stand.js?v=d23010212";
+import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=d23010212";
+import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=d23010212";
 
 // Ground painted past the edge of the map, for windows wider than a room.
 // Mist in the same dots as everything else, thinner towards its edges.
@@ -103,7 +103,7 @@ export class MapView {
     for (const [x, y] of lone) k[y][x] = "floor";
     if (CASTLE[p.look]) for (const row of k) row.forEach((c, x) => { if (c === "path" || c === "hide") row[x] = "floor"; });
     const grid = [];
-    for (let y = -PY; y < p.h + PY; y += 1) { const row = []; for (let x = -PX; x < p.w + PX; x += 1) row.push(p.look === "inside" ? "floor" : k[Math.max(0, Math.min(p.h - 1, y))][Math.max(0, Math.min(p.w - 1, x))].replace("house", p.type === "town" && p.look === "seaside" ? "pier" : "floor")); grid.push(p.look === "seaside" ? row.map((c) => (c === "path" ? "floor" : c)) : row); }
+    for (let y = -PY; y < p.h + PY; y += 1) { const row = []; for (let x = -PX; x < p.w + PX; x += 1) row.push(p.look === "inside" ? "floor" : k[Math.max(0, Math.min(p.h - 1, y))][Math.max(0, Math.min(p.w - 1, x))].replace("house", "floor")); grid.push(p.look === "seaside" ? row.map((c) => (c === "path" ? "floor" : c)) : row); }
     // The way on, and the way you came, carry on out of the picture with clear ground either side.
     if (!p.under && !["inside", "halls", "cellars", "dawnspire", "spire"].includes(p.look)) for (const [x, y, wide] of [...p.exits.map((e) => [e.x, e.y, e.w || 1]), ...(p.start && p.type !== "side" ? [[p.door ?? p.start[0], p.h - 1, p.door === undefined ? 1 : 2]] : [])]) {
       const [dx, dy] = y <= 1 ? [0, -1] : y >= p.h - 2 ? [0, 1] : x <= 1 ? [-1, 0] : x >= p.w - 2 ? [1, 0] : [0, 0];
@@ -139,6 +139,20 @@ export class MapView {
 
   // A room you've left: its paint can go.
   forget(p) { for (const key of ["seen", "seen2", "seenNext", "seen2Next"]) if (p[key]) { Look.forget(p[key]); keep(p, key, null); } }
+
+  // Somebody close up, or something, stood on a bit of the ground they're on.
+  portrait(name, look, act = "stand") {
+    const c = document.createElement("canvas");
+    [c.width, c.height] = [64, 52];
+    c.className = "dw-close";
+    const x = c.getContext("2d");
+    const [g0, g1, g2] = ((LOOKS[look] || {}).floor || LOOKS.wick.floor).map((q) => `rgb(${q})`);
+    x.fillStyle = g1; x.fillRect(0, 0, 64, 52);
+    for (let i = 0; i < 40; i += 1) { x.fillStyle = i % 2 ? g0 : g2; x.fillRect(Math.floor(grain(i, 1, 7) * 64), Math.floor(grain(i, 2, 7) * 52), 1 + (i % 3), 1); }
+    x.fillStyle = "rgba(20,16,42,.25)"; for (let j = -3; j <= 3; j += 1) { const w = Math.round(Math.sqrt(1 - (j / 3.6) ** 2) * (name.includes("bonfire") ? 20 : 10)); x.fillRect(32 - w, 43 + j, w * 2, 1); }
+    if (Look.has(name)) Look.draw(x, name, 32, 44, { act, dir: "down", t: 0 }); else Stand.draw(x, name, 32, 44, { t: 0, look });
+    return c;
+  }
 
   // What's on the screen, kept, for sliding away.
   snap() { const c = document.createElement("canvas"); c.width = this.w; c.height = this.h; c.getContext("2d").drawImage(this.canvas, 0, 0); return c; }
@@ -199,7 +213,9 @@ export class MapView {
           if (m > 1) { list.push({ y: Y(y), z: 0, paint: () => ctx.drawImage(In.table(m), X(x) - 9, Y(y) - 21) }); continue; }
         }
         if (n && !(indoors && n === "window")) thing(n, x, y, 1, 1, null, { gx: x, gy: y, shine: TOUCH[n] && TOUCH[n].breaks ? shine({}, x, y, true) : 0 });
-      } else if (k === "K") built(y, 0, Stand.wall, x);
+      } else if (indoors && k === "K") built(y, 0, In.ledge, x, CASTLE[p.look]);
+      else if (indoors && k === "I") built(y, -13, In.flight, x, CASTLE[p.look]);
+      else if (k === "K") built(y, 0, Stand.wall, x);
       else if (k === "I" && p.way === "treetops") built(y, p.t[y + 1][x] === "A" ? -2 : -13, Stand.climb, x);
       else if (k === "I") built(y, p.way === "arches" && p.t[y + 1][x] === "A" ? -2 : -13, Stand.steps, x, p.way === "arches" ? "stone" : "pink");
       else if (k === "A") built(y, 6, p.way === "treetops" ? Stand.deck : Stand.walk, x);
@@ -229,8 +245,8 @@ export class MapView {
     for (const o of p.things) {
       if (o.off) continue;
       if (indoors && o.name === "window") { const u = shine(o, o.x, o.y, true); if (u) list.push({ y: 0, z: 0, paint: () => In.glint(ctx, X(o.x), (PY + 2) * T - 41, u) }); continue; }
-      const act = { lamp: o.lit ? "lit" : o.catching ? "catching" : "dead", bonfire: o.lit ? "lit" : o.catching ? "catching" : "dead", "torch-stand": o.lit ? "lit" : "dead", chest: o.open ? "open" : o.shaking ? "shaking" : "shut", "hum-chest": o.open ? "open" : "shut", lever: p.lever ? "on" : "off", candle: o.lit ? "lit" : "out", brazier: "lit" }[o.name] || null;
-      thing(o.name === "paperbird" ? "bird" : o.name === "shell" ? o.what : o.name, o.x, o.y, o.w, o.h, act, { shine: shine(o, o.x, o.y, (o.name === "chest" || o.name === "hum-chest") ? !o.open : o.name === "lever" && !p.lever), tone: o.tone || 0, turn: o.turn, mine: o.mine, hers: o.hers }, o.flat ? -14 : 0);
+      const act = { lamp: o.lit ? "lit" : o.catching ? "catching" : "dead", bonfire: o.lit ? "lit" : o.catching ? "catching" : "dead", odd: "lit", hearth: "lit", fountain: "run", statue: "dark", "torch-stand": o.lit ? "lit" : "dead", chest: o.open ? "open" : o.shaking ? "shaking" : "shut", "hum-chest": o.open ? "open" : "shut", lever: p.lever ? "on" : "off", candle: o.lit ? "lit" : "out", brazier: "lit" }[o.name] || null;
+      thing(o.name === "odd" ? o.pic : o.name === "paperbird" ? "bird" : o.name === "shell" ? o.what : o.name, o.x, o.y, o.w, o.h, act, { shine: shine(o, o.x, o.y, (o.name === "chest" || o.name === "hum-chest") ? !o.open : o.name === "lever" && !p.lever), tone: o.tone || 0, turn: o.turn, mine: o.mine, hers: o.hers }, o.flat ? -14 : 0);
       if (o.name === "nest") { const up = o.up && g.tick - o.up < 200 ? g.tick - o.up : -1; put("map/gull", X(o.x) + (up >= 0 ? Math.round(Math.sin(up / 14) * 22) : 0), Y(o.y) - (up >= 0 ? 26 + Math.round(Math.cos(up / 10) * 6) : 5), { act: up >= 0 ? "walk" : "stand", dir: (tick >> 7) % 2 ? "left" : "right", t: t + o.x * 200 }, 2); }
       if (o.name === "plate" && o.roll) put("prop/roll", X(o.x), Y(o.y) - 2, {}, -13);
     }
@@ -353,6 +369,11 @@ export class MapView {
     const { ctx } = this;
     if (p.slabs === undefined) Object.defineProperty(p, "slabs", { value: p.t.some((r) => r.includes(";")) ? Stand.paving(p) : null, enumerable: false });
     if (p.slabs) ctx.drawImage(p.slabs, PX * T, PY * T);
+    // Somebody's stood here. Once, and with one foot.
+    if (p.print) for (const [a, b, r, q] of [[0, 14, 46, 34], [-34, -30, 13, 11], [-13, -38, 12, 11], [8, -39, 11, 10], [27, -34, 10, 9], [44, -26, 9, 8]]) {
+      const [mx, my] = [(PX + p.w / 2) * T + a, (PY + p.h / 2) * T + b];
+      for (let j = -q; j <= q; j += 1) for (let i = -r; i <= r; i += 1) { const d = (i / r) ** 2 + (j / q) ** 2; if (d > 1) continue; const X2 = Math.round(mx + i), Y2 = Math.round(my + j); if (d > 0.8 ? j > 0 : ((X2 + Y2) & 1) === 0) { ctx.fillStyle = d > 0.8 ? "rgba(255,240,200,.35)" : "rgba(24,14,40,.4)"; ctx.fillRect(X2, Y2, 1, 1); } }
+    }
     if (p.way === "treetops") { ctx.fillStyle = "rgba(14,30,34,.34)"; p.t.forEach((r, y) => r.forEach((k, x) => { if (k === "A") ctx.fillRect((x + PX) * T + 5, (y + PY) * T + 3, T, T); })); }
     for (const [x, y, d, at] of g.prints || []) {
       const [a, b] = [(x + PX) * T, (y + PY) * T];

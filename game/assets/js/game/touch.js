@@ -12,7 +12,7 @@
     far    how far off a monster hears that
 */
 
-import { tileAt } from "./castle.js?v=d23004532";
+import { tileAt } from "./castle.js?v=d23010212";
 
 const grain = (x, y, s = 1) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 export const pickOf = (list, x, y) => list[Math.floor(grain(x, y, 9) * list.length)];
