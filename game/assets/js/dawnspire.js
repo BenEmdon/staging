@@ -5,12 +5,12 @@
   taps, and runs its clock. The game itself is in assets/js/game/.
 */
 
-import { Game } from "./game/play.js?v=d23041604";
-import * as F from "./game/fights.js?v=d23041604";
-import { Look } from "./game/look.js?v=d23041604";
-import { Sound } from "./game/sound.js?v=d23041604";
-import { Sfx } from "./game/sfx.js?v=d23041604";
-import { kit } from "./game/kit.js?v=d23041604";
+import { Game } from "./game/play.js?v=d23163519";
+import * as F from "./game/fights.js?v=d23163519";
+import { Look } from "./game/look.js?v=d23163519";
+import { Sound } from "./game/sound.js?v=d23163519";
+import { Sfx } from "./game/sfx.js?v=d23163519";
+import { kit } from "./game/kit.js?v=d23163519";
 
 const Fights = F.Fights || F.default || F;
 const root = document.querySelector("[data-game]");
@@ -103,13 +103,12 @@ document.addEventListener("keydown", (e) => {
   const way = WAY[key];
   if (way) { ui.touch = false; if (!e.repeat) game.press(way); } else if (key === "z" || key === "Enter" || key === " ") {
     if (document.activeElement && document.activeElement !== root && document.activeElement.matches("button")) return;
-    if (!e.repeat) { if (game.throwing) game.pebbleAhead(); else game.act(); }
+    if (!e.repeat) game.act();
   } else if (key === "x" || key === "Shift") game.running = true;
-  else if (key === "v") game.pebbleAhead();
   else if (key === "t") game.flipTorch();
   else if (key === "c") ui.showBag();
   else if (key === "p") ui.showMap();
-  else if (key === "Escape") { if (game.throwing) game.aimPebble(); else ui.showMenu(flip, () => band.quiet); } else return;
+  else if (key === "Escape") ui.showMenu(flip, () => band.quiet); else return;
   e.preventDefault();
 });
 document.addEventListener("keyup", (e) => { const key = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (WAY[key]) game.lift(WAY[key]); if (key === "x" || key === "Shift") game.running = false; });

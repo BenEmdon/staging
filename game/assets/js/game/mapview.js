@@ -7,13 +7,14 @@
   somebody's looking, the wind, the tide, and the way you're going.
 */
 
-import { Look } from "./look.js?v=d23041604";
-import { LOOKS } from "./ground.js?v=d23041604";
-import { Sheet, bayer, stone, roof, slot } from "./places.js?v=d23041604";
-import * as In from "./indoors.js?v=d23041604";
-import * as Stand from "./stand.js?v=d23041604";
-import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=d23041604";
-import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=d23041604";
+import { closeup } from "./bust.js?v=d23163519";
+import { Look } from "./look.js?v=d23163519";
+import { LOOKS } from "./ground.js?v=d23163519";
+import { Sheet, bayer, stone, roof, slot } from "./places.js?v=d23163519";
+import * as In from "./indoors.js?v=d23163519";
+import * as Stand from "./stand.js?v=d23163519";
+import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=d23163519";
+import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=d23163519";
 
 // Ground painted past the edge of the map, for windows wider than a room.
 // Mist in the same dots as everything else, thinner towards its edges.
@@ -142,6 +143,7 @@ export class MapView {
 
   // Somebody close up, or something, stood on a bit of the ground they're on.
   portrait(name, look, act = "stand") {
+    const near = name.startsWith("map/") && closeup({ who: name.slice(4) }); if (near) { near.dataset.who = name.slice(4); return near; }
     const c = document.createElement("canvas");
     [c.width, c.height] = [64, 52];
     c.className = "dw-close";
@@ -201,6 +203,7 @@ export class MapView {
     if (!p.built || p.built.stamp !== room.stamp) keep(p, "built", { stamp: room.stamp, rows: new Map() });
     const indoors = !!CASTLE[p.look];
     const rows = new Map();
+    const FLAT = -99;
     const built = (y, z, how, x, ...more) => { const key = `${y},${z}`; if (!rows.has(key)) rows.set(key, [y, z, []]); rows.get(key)[2].push([how, x, more]); };
     for (let y = 0; y < p.h; y += 1) for (let x = 0; x < p.w; x += 1) {
       const k = p.t[y][x];
@@ -214,16 +217,17 @@ export class MapView {
         }
         if (n && !(indoors && n === "window")) thing(n, x, y, 1, 1, null, { gx: x, gy: y, shine: TOUCH[n] && TOUCH[n].breaks ? shine({}, x, y, true) : 0 });
       } else if (indoors && k === "K") built(y, 0, In.ledge, x, CASTLE[p.look]);
-      else if (indoors && k === "I") built(y, -13, In.flight, x, CASTLE[p.look]);
+      else if (indoors && k === "I") built(y, FLAT, In.flight, x, CASTLE[p.look]);
       else if (k === "K") built(y, 0, Stand.wall, x);
       else if (k === "I" && p.way === "treetops") built(y, p.t[y + 1][x] === "A" ? -2 : -13, Stand.climb, x);
-      else if (k === "I") built(y, p.way === "arches" && p.t[y + 1][x] === "A" ? -2 : -13, Stand.steps, x, p.way === "arches" ? "stone" : "pink");
-      else if (k === "A") built(y, 6, p.way === "treetops" ? Stand.deck : Stand.walk, x);
+      else if (k === "I") built(y, FLAT, Stand.steps, x, p.way === "arches" ? "stone" : "pink");
+      else if (k === "A") built(y, p.way === "treetops" ? 6 : -1, p.way === "treetops" ? Stand.deck : Stand.walk, x);
       else if (p.grown.includes(k)) thing("bramble", x, y, 1, 1, null, { gx: x, gy: y });
       else if ("pqyz".includes(k)) put("prop/thorns", X(x), Y(y), { gx: x, gy: y }, -14);
       else if (k === "G" || (!p.wet && (k === "1" || k === "2"))) thing("gate", x, y, 1, 1, tileAt(p, x, y) === "G" ? "shut" : "open");
     }
-    for (const [key, [y, z, tiles]] of rows) list.push({ y: Y(y), z, paint: () => {
+    // Steps lie on the ground, so they're under anybody's feet, whichever side of them they stand.
+    for (const [key, [y, z, tiles]] of rows) list.push({ y: Y(y) - (z === FLAT ? T + 1 : 0), z, paint: () => {
       let c = p.built.rows.get(key);
       if (!c) {
         c = document.createElement("canvas");
@@ -236,6 +240,8 @@ export class MapView {
     } });
     // Out past the edge, where nobody goes, something's still growing.
     for (const [name, x, y] of this.beyond(p)) thing(name, x, y, 1, 1, null, { gx: x + 40, gy: y + 40 });
+    // Over a gate that's waiting for light: a small lamp for every fire, and how many are lit.
+    if (p.lamps && !p.opened) { const ys = p.t.findIndex((r) => r.includes("G")), xs = ys < 0 ? [] : p.t[ys].map((k, x) => (k === "G" ? x : -1)).filter((x) => x >= 0); if (xs.length) { const on = p.things.filter((o) => o.name === "torch-stand" && o.lit).length, mx = Math.round(((xs[0] + xs[xs.length - 1] + 1) / 2 + PX) * T), my = Y(ys) - 24; list.push({ y: Y(ys) + 30, z: 0, paint: () => { for (let i = 0; i < p.lamps; i += 1) { const a = mx - p.lamps * 4 + i * 8 + 1; ctx.fillStyle = "#1a1430"; ctx.fillRect(a - 1, my - 1, 7, 8); ctx.fillStyle = i < on ? "#ff9c3c" : "#4c5474"; ctx.fillRect(a, my, 5, 6); if (i < on) { ctx.fillStyle = "#fff0a8"; ctx.fillRect(a + 1, my + 1, 3, 3); } } } }); } }
     if (p.chimes) for (const e of p.exits) put("prop/chime", X(e.x), Y(e.y) - 2, { up: 6, act: e.rings ? "swinging" : "still", t: e.rings ? t : 0, frame: e.rings ? undefined : 0, flip: e.rings && Math.floor(tick / 14) % 2 === 0 }, 8);
     for (const e of p.exits) if (e.shut) for (let i = 0; i < (e.w || 1); i += 1) thing("gate", e.x + i, e.y, 1, 1, "shut");
     for (const l of Object.values(p.links)) {
@@ -275,7 +281,7 @@ export class MapView {
       if (p.way === "barley" && ["round", "asleep", "back", "heard"].includes(f.state) && tileAt(p, f.x, f.y) === "," && Math.abs(f.x - hero.x) + Math.abs(f.y - hero.y) > 2) { f.hid = true; if (f.go > 0) list.push({ y: Y(fy), z: 2, paint: () => this.rustle(X(fx), Y(fy), tick) }); return; }
       f.hid = false;
       // One of them stands for the lot. The rest turn up in the fight.
-      put(mapName(f.lead), X(fx), Y(fy), { act, dir: DIR[f.face], up: f.watcher ? 8 + Math.round(Math.sin(tick / 20) * 2) : 0 });
+      put(f.lead === "skeleton" && f.i % 2 ? "map/skeleton-club" : mapName(f.lead), X(fx), Y(fy), { act, dir: DIR[f.face], up: f.watcher ? 8 + Math.round(Math.sin(tick / 20) * 2) : 0 });
       marks.push([f, X(fx), Y(fy)]);
     });
     if (!hero.off) {
@@ -309,7 +315,6 @@ export class MapView {
       else if (f.state === "asleep") this.mark("z", x + 6 + ((tick >> 5) % 3), y - tall - 2 - ((tick >> 4) % 6));
       else if (near && near[1] === f && f.reward && !f.boss && !f.wolf) this.prize(f.reward, x, y - tall - 5 - ((tick >> 5) % 2));
     }
-    if (g.pebble) { const b = g.pebble; const u = b.age / b.for; const [a, c] = [Math.round(b.x0 + (b.x1 - b.x0) * u + PX * T), Math.round(b.y0 + (b.y1 - b.y0) * u - Math.sin(u * Math.PI) * 26 + PY * T)]; ctx.fillStyle = "#1a1420"; ctx.fillRect(a - 1, c - 1, 4, 4); ctx.fillStyle = "#d9d2c2"; ctx.fillRect(a, c, 2, 2); }
     for (const s of g.sparks) { ctx.fillStyle = s.c || "#ffe9a8"; const n = s.big ? 2 : 1; ctx.fillRect(Math.round(s.x) + PX * T, Math.round(s.y) + PY * T, n, n); }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (g.slide) this.join(g, g.slide, Math.round(hero.off ? 0 : g.heroAt()[0]), Math.round(g.heroAt()[1]));
@@ -612,6 +617,7 @@ export class MapView {
     for (const o of p.things) {
       if (o.off) continue;
       if (o.name === "torch") spot(o.x, o.y, 48);
+      else if (o.name === "torch-stand") { if (o.lit) spot(o.x, o.y - 0.5, 50); else if (g.run && g.run.torch) spot(o.x, o.y - 0.3, 15, "rgba(255,214,150,A)"); }
       else if (o.name === "candle" && o.lit) spot(o.x, o.y, p.glim ? 42 : 24, "rgba(255,190,110,A)");
       else if (o.name === "brazier") spot(o.x, o.y, p.glim ? 52 : 40, "rgba(255,180,96,A)");
       else if ((["house", "bakery", "stall"].includes(o.name) || o.name.startsWith("wagon")) && night) spot(o.x + o.w / 2 - 0.5, o.y + 1, 34);

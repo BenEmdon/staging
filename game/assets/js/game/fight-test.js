@@ -1,14 +1,14 @@
 /*
   The fights on their own, in order, with no map between them. A whole
-  run: ?seed=word&mode=easy&bag=candle&who=him to choose, ?at=3 to start
+  run: ?seed=word&mode=story&bag=candle&who=him to choose, ?at=3 to start
   at a stop, ?fight=ogre,crow or ?roof=1 for one fight.
 */
-import * as Fights from "./fights.js?v=d23041604";
-import { beginRun, party, FIGHTS, TORCH_AT, MODES, LAST, needs } from "./run.js?v=d23041604";
-import * as L from "./loot.js?v=d23041604";
-import { AREAS } from "./foes.js?v=d23041604";
-import { Sound } from "./sound.js?v=d23041604";
-import { Sfx } from "./sfx.js?v=d23041604";
+import * as Fights from "./fights.js?v=d23163519";
+import { beginRun, party, FIGHTS, TORCH_AT, MODES, LAST, needs } from "./run.js?v=d23163519";
+import * as L from "./loot.js?v=d23163519";
+import { AREAS } from "./foes.js?v=d23163519";
+import { Sound } from "./sound.js?v=d23163519";
+import { Sfx } from "./sfx.js?v=d23163519";
 
 const q = new URLSearchParams(location.search);
 const root = document.getElementById("game");
@@ -36,7 +36,7 @@ async function main() {
   const run = beginRun({ seed, mode, bag, who: q.get("who") || "her" });
   window.run = run;
   const at = Number(q.get("at") || 1);
-  if (q.get("fight")) { run.step = at; run.torch = at > 1; await Fights.start({ run, foes: q.get("fight").split(","), how: q.get("how") || "seen", name: "one", area: q.get("area") }); location.reload(); return; }
+  if (q.get("fight")) { run.step = at; run.torch = at > 1; await Fights.start({ run, foes: q.get("fight").split(","), how: q.get("how") || "seen", name: "one", area: q.get("area"), sky: q.get("hour") || q.get("weather") ? { hour: q.get("hour") || "day", weather: q.get("weather") || "", under: false } : null }); location.reload(); return; }
   if (q.get("roof")) { run.step = 5; run.torch = true; run.lamps = ["desert", "field"]; const r = await Fights.roof({ run }); await note(r.ending === "home" ? "He's home" : r.result === "won" ? "He's gone" : "He carries you down", "", "Again"); location.reload(); return; }
   if (at === 1) await Fights.offer(run, { name: "home", title: "Something for the road" });
   for (let stop = at; stop <= LAST; stop += 1) {

@@ -1,8 +1,9 @@
 /*
   The Long Road to Dawnspire: what stands on a tile, and what it does.
 
-  Everything's one of two things. It does something when you touch it, and
-  then it always does it: a crate always has coins in. Or it's scenery, and
+  Everything's one of two things. It does something when you touch it: a
+  crate, a barrel or a pot always has something in it, and there are only a
+  few of them, put there one at a time by road.js. Or it's scenery, and
   touching it is only walking up to it. Nothing's in between.
 
     kind   "pass" stirs as you go by
@@ -12,14 +13,14 @@
     far    how far off a monster hears that
 */
 
-import { tileAt } from "./castle.js?v=d23041604";
+import { tileAt } from "./castle.js?v=d23163519";
 
 const grain = (x, y, s = 1) => { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
 export const pickOf = (list, x, y) => list[Math.floor(grain(x, y, 9) * list.length)];
 
 // What stands on a tile that's in the way, by place.
-const TALLS = { wick: ["tree", "fruit", "tree"], desert: ["bigrock", "palm", "bigrock"], seaside: ["rock-pink", "palm"], forest: ["tree-deep", "tree"], field: ["tree-autumn", "haystack"], cave: ["rock-grey", "rock"], ruins: ["pillar", "rock-grey"], inside: ["bookcase"], halls: ["pillar"], cellars: ["barrel"], spire: ["pillar"], dawnspire: ["pillar"] };
-const LOWS = { wick: ["crate", "barrel"], desert: ["pot"], seaside: ["barrel", "pot"], forest: ["stump", "bush"], field: ["crate", "bush2"], cave: ["rock"], ruins: ["pot"], inside: ["crate"], halls: ["table"], cellars: ["barrel", "crate"], dawnspire: ["table"] };
+const TALLS = { wick: ["tree", "fruit", "tree"], desert: ["bigrock", "palm", "bigrock"], seaside: ["rock-pink", "palm"], forest: ["tree-deep", "tree"], field: ["tree-autumn", "haystack"], cave: ["rock-grey", "rock"], ruins: ["pillar", "rock-grey"], inside: ["bookcase"], halls: ["pillar"], cellars: ["pillar", "rock-grey"], spire: ["pillar"], dawnspire: ["pillar"] };
+const LOWS = { wick: ["bush", "bush2"], desert: ["rock-pink"], seaside: ["rock", "lobster-pot"], forest: ["stump", "bush"], field: ["bush2", "stump"], cave: ["rock"], ruins: ["rock"], inside: ["table"], halls: ["table"], cellars: ["rock-grey"], dawnspire: ["table"] };
 const EERIE = { forest: [["tree-dead", "tree-deep"], ["headstone", "glowcap"]], field: [["tree-dead", "haystack"], ["headstone"]], cave: [["rock-grey"], ["glowcap"]] };
 const INDOORS = new Set(["halls", "dawnspire", "spire"]);
 

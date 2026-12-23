@@ -6,19 +6,19 @@
   nothing here changes when it does.
 */
 
-import { Surface, paint, tables, IDX, bayer } from "./pixels.js?v=d23041604";
-import { draw, drawPal, PALS } from "./beasts.js?v=d23041604";
-import { drawSmall, setHero } from "./people.js?v=d23041604";
-import { thing, panel } from "./pictures.js?v=d23041604";
-import { CARDS } from "./cards.js?v=d23041604";
-import { small, WORK } from "./icons.js?v=d23041604";
+import { Surface, paint, tables, IDX, bayer } from "./pixels.js?v=d23163519";
+import { draw, drawPal, PALS } from "./beasts.js?v=d23163519";
+import { drawSmall, setHero } from "./people.js?v=d23163519";
+import { thing, panel } from "./pictures.js?v=d23163519";
+import { CARDS } from "./cards.js?v=d23163519";
+import { small, WORK } from "./icons.js?v=d23163519";
 
 let Look = null;
 let backdrop = null; // the old painted places, until the new ones land
 export async function loadLook() {
   if (Look !== null) return;
-  try { ({ backdrop } = await import("./scenes.js?v=d23041604")); } catch { backdrop = null; }
-  try { const m = await import("./look.js?v=d23041604"); Look = m.Look || m; if (Look.load) await Look.load(); if (Look.want) await Look.want(["wee/cat"]); } catch { Look = false; }
+  try { ({ backdrop } = await import("./scenes.js?v=d23163519")); } catch { backdrop = null; }
+  try { const m = await import("./look.js?v=d23163519"); Look = m.Look || m; if (Look.load) await Look.load(); if (Look.want) await Look.want(["wee/cat"]); } catch { Look = false; }
 }
 const has = (name) => !!Look && (Look.has ? Look.has(name) : true);
 
@@ -172,8 +172,9 @@ export function one(ctx, o, x, y) {
 
 const PLACE = { wick: "kingdom", desert: "desert", seaside: "seaside", cave: "cellars", forest: "forest", field: "field", halls: "halls", cellars: "cellars", dawnspire: "tower", spire: "tower", roof: "tower" };
 // Art's places move, so they're drawn fresh every frame.
-export function place(ctx, area, w, h, floor, t) {
-  if (Look && Look.backs && Look.backs[area]) { Look.back(ctx, area, t, { w, h, floor }); return; }
+// sky: { weather, hour, under }, what it was like in the room you came from.
+export function place(ctx, area, w, h, floor, t, sky = null) {
+  if (Look && Look.backs && Look.backs[area]) { Look.back(ctx, area, t, { w, h, floor, sky }); return; }
   ctx.drawImage(ground(area, w, h, floor), 0, 0);
 }
 export function ground(area, w, h, floor) {
