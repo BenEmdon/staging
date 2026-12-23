@@ -7,9 +7,9 @@
   and can go once nothing calls it.
 */
 
-import { Surface, tables } from "./pixels.js?v=mfb71944";
-import * as G from "./grounds.js?v=mfb71944";
-import { draw as beast, drawPal, DRAW } from "./beasts.js?v=mfb71944";
+import { Surface, tables } from "./pixels.js?v=m28ef7c5";
+import * as G from "./grounds.js?v=m28ef7c5";
+import { draw as beast, drawPal, DRAW } from "./beasts.js?v=m28ef7c5";
 
 const OLD = { wick: "kingdom", cave: "cellars", ruins: "cellars", inside: "halls", dawnspire: "tower", spire: "tower" };
 const lookOf = (id) => OLD[id] || id;

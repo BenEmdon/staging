@@ -8,8 +8,8 @@
   Pure sums, no page.
 */
 
-import { CARDS, KEEPS } from "./cards.js?v=mfb71944";
-import { TOP, JOINS } from "./later.js?v=mfb71944";
+import { CARDS, KEEPS } from "./cards.js?v=m28ef7c5";
+import { TOP, JOINS } from "./later.js?v=m28ef7c5";
 
 // Which cards and keepsakes turn up from which level. Anything not here is there from the first morning.
 // Each level is one idea, so the new cards belong together, and the hardest ideas come last.
@@ -40,6 +40,10 @@ NEW.forEach((l, n) => { if (l) for (const sort of ["cards", "keeps"]) for (const
 // No level means everything, the same as in later.js.
 export const hasCard = (id, level) => !level || (at.cards.get(id) || 1) <= level;
 export const hasKeep = (id, level) => !level || (at.keeps.get(id) || 1) <= level;
+
+// How much of the game can turn up by now, out of all there is.
+const ALL = { cards: Object.keys(CARDS).filter((id) => CARDS[id].rare > 0), keeps: Object.keys(KEEPS) };
+export const found = (level) => ({ cards: ALL.cards.filter((id) => hasCard(id, level)).length, keeps: ALL.keeps.filter((id) => hasKeep(id, level)).length });
 
 // What it takes to get from this level to the next one. About a run each to begin with.
 export const costs = (level) => (level >= TOP ? Infinity : level <= 5 ? 70 + level * 10 : 130 + (level - 5) * 20);

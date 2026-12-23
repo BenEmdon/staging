@@ -15,8 +15,8 @@
   holds the roof. Each lamp also makes him bigger.
 */
 
-import { Fight } from "./fight.js?v=mfb71944";
-import { FOES, POWER } from "./foes.js?v=mfb71944";
+import { Fight } from "./fight.js?v=m28ef7c5";
+import { FOES, POWER } from "./foes.js?v=m28ef7c5";
 
 export const TURNS = 5;
 export const LAMP = { hp: 25, hit: 0.09, throw: 45, block: 20 };

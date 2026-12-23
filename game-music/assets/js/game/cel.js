@@ -12,7 +12,7 @@
   one-cell line every time.
 */
 
-import { Surface, IDX, ramp } from "./pixels.js?v=mfb71944";
+import { Surface, IDX, ramp } from "./pixels.js?v=m28ef7c5";
 
 // What each paint is made of, so a flat patch of it isn't flat.
 const WEAVE = {
