@@ -8,15 +8,15 @@
   changing one never shifts the others.
 */
 
-import { mulberry32, hash } from "./pixels.js?v=ma5ec51d";
-import * as R from "./rooms.js?v=ma5ec51d";
-import { tidy, bare, OX, OY } from "./castle.js?v=ma5ec51d";
-import { shape } from "./shape.js?v=ma5ec51d";
-import { party, FIGHTS, TORCH_AT } from "./run.js?v=ma5ec51d";
-import { FOES } from "./foes.js?v=ma5ec51d";
-import { CAMPS, PASSING, ODDITIES, EVENTS } from "./events.js?v=ma5ec51d";
-import { only } from "./later.js?v=ma5ec51d";
-import { footing, settle } from "./footing.js?v=ma5ec51d";
+import { mulberry32, hash } from "./pixels.js?v=ma32d43a";
+import * as R from "./rooms.js?v=ma32d43a";
+import { tidy, bare, OX, OY } from "./castle.js?v=ma32d43a";
+import { shape } from "./shape.js?v=ma32d43a";
+import { party, FIGHTS, TORCH_AT } from "./run.js?v=ma32d43a";
+import { FOES } from "./foes.js?v=ma32d43a";
+import { CAMPS, PASSING, ODDITIES, EVENTS } from "./events.js?v=ma32d43a";
+import { only } from "./later.js?v=ma32d43a";
+import { footing, settle } from "./footing.js?v=ma32d43a";
 
 export const stream = (seed, name) => mulberry32(hash(`${seed}/${name}`));
 

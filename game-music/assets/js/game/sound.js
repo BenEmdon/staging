@@ -38,7 +38,7 @@
   when the clock stops, because you've looked away, so does everything.
 */
 
-import { TUNES, JINGLES } from "./about.js?v=ma5ec51d";
+import { TUNES, JINGLES } from "./about.js?v=ma32d43a";
 
 const AUDIO = new URL("../../audio/", import.meta.url).href;
 const FILES = {
@@ -72,20 +72,21 @@ const PLACES = {
   home: "kingdom", wick: "kingdom", nearly: "town", lowdamp: "town", underbough: "town", lastorders: "town",
   dunes: "desert", ruins: "desert", tide: "seaside", water: "seaside", beach: "seaside", field: "meadow", bigfield: "meadow", raft: "field", river: "field",
   quiet: "camp", rest: "camp", shrine: "camp", side: "cave", gardens: "grounds", castle: "halls", spire: "tower", dawnspire: "tower",
-  captain: "boss", tangle: "boss", pond: "pondman", asleep: "rest", driven: "gone", ending: "won",
+  seasidetemple: "templesea", tidetemple: "templesea", foresttemple: "templewood", deserttemple: "templesand", ruinstemple: "templesand", meadowtemple: "templefield", fieldtemple: "templefield", temple: "templewood",
+  pond: "pondman", robot: "warden", firstwarden: "warden", darkwizard: "wizard", asleep: "rest", driven: "gone", ending: "won",
 };
 
 // Whoever has a tune to themselves. When one of the last ones goes down there's
 // still somebody standing there, so it's quiet until the game says what's next.
-const BOSSES = new Set(["boss", "landlord", "undertow", "umber", "becalyn", "pondman"]);
-const LAST = new Set(["umber", "becalyn"]);
+const BOSSES = new Set(["boss", "landlord", "undertow", "tangle", "pondman", "asker", "twokings", "strawking", "mill", "captain", "bookwyrm", "cellarmother", "umber", "warden", "wizard", "becalyn"]);
+const LAST = new Set(["warden", "wizard", "becalyn"]);
 
 // Rooms you pass through on the way across somewhere. They're part of it, so
 // what's on stays on, unless there isn't anything.
 const PASSING = new Set(["quiet", "rest", "ruins", "inside"]);
 
 // These are uneasy as they are. It takes a monster to make them worse.
-const UNEASY = new Set(["halls", "cellars", "tower", "cave"]);
+const UNEASY = new Set(["halls", "cellars", "tower", "cave", "templesea", "templewood", "templesand", "templefield"]);
 
 // Somewhere to put a tune once it's played. Needs no clock, so it can be
 // ready before anybody's pressed anything.
@@ -153,7 +154,7 @@ async function recordings() {
   const raw = {};
   await Promise.all(Object.entries(FILES).map(async ([name, files]) => {
     raw[name] = await Promise.all(files.map(async ([root, file]) => {
-      const r = await fetch(`${AUDIO}${file}?v=ma5ec51d`);
+      const r = await fetch(`${AUDIO}${file}?v=ma32d43a`);
       if (!r.ok) throw new Error(`${file}: ${r.status}`);
       const buf = await new Off(1, 1, RATE).decodeAudioData(await r.arrayBuffer());
       return [root, buf.getChannelData(0).slice()];
@@ -169,7 +170,7 @@ async function hire() {
   const raw = await recordings();
   let worker = null;
   try {
-    worker = new Worker(new URL("./band-worker.js?v=ma5ec51d", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("./band-worker.js?v=ma32d43a", import.meta.url), { type: "module" });
     const says = (what, send) => new Promise((yes, no) => {
       const late = setTimeout(() => no(new Error("no answer")), 20000);
       worker.onerror = (e) => { clearTimeout(late); no(e); };
@@ -188,7 +189,7 @@ async function hire() {
     return play;
   } catch {
     if (worker) worker.terminate();
-    const [{ stage, tuneUp }, notes] = await Promise.all([import("./band.js?v=ma5ec51d"), import("./tunes.js?v=ma5ec51d")]);
+    const [{ stage, tuneUp }, notes] = await Promise.all([import("./band.js?v=ma32d43a"), import("./tunes.js?v=ma32d43a")]);
     const kept = Object.values(raw).flat().every(([, d]) => d.length) ? raw : await recordings();
     const band = stage(tuneUp(kept), NOTES);
     let busy = Promise.resolve();
@@ -412,7 +413,7 @@ export class Sound {
     this.name = name;
     this.done = false;
     this.safe = false;
-    if (name && TUNES[name].low) this.base = name;
+    if (name && (TUNES[name].low || TUNES[name].fight)) this.base = name;
     this.hot = 0;
     this.fresh();
     if (this.on) this.follow();
@@ -751,7 +752,7 @@ export class Sound {
       clearTimeout(this.after);
       // No boss, no boss music. Once he's gone it's only a place again. But
       // at the very top there's somebody waiting, so nothing yet.
-      if (this.name && this.bossy()) { this.name = LAST.has(this.name) ? null : this.base; this.safe = true; this.fresh(); }
+      if (this.name && this.bossy()) { this.name = LAST.has(this.name) || this.base === "tower" ? null : this.base; this.safe = true; this.fresh(); }
     }
     let bit;
     try { bit = await this.reel(id, 0, 0, this.up(id)); } catch { this.follow(); return; }
@@ -789,7 +790,7 @@ export class Sound {
   // gone. Two starts with no stop between them would be two tunes at once.
   note(what, id, at) {
     return setTimeout(() => {
-      if (!this.heard) this.heard = import("./log.js?v=ma5ec51d").then((l) => l.tune || (() => {})).catch(() => () => {});
+      if (!this.heard) this.heard = import("./log.js?v=ma32d43a").then((l) => l.tune || (() => {})).catch(() => () => {});
       Promise.resolve(this.heard).then((say) => say(what, id));
     }, Math.max(0, at - this.ctx.currentTime) * 1000);
   }

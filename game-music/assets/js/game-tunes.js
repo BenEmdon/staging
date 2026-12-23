@@ -10,9 +10,9 @@
   while here. In the game it does when it matters.
 */
 
-import { setUpPage, themeWatchers } from "./game/page.js?v=ma5ec51d";
-import { Sound } from "./game/sound.js?v=ma5ec51d";
-import { TUNES, JINGLES, tuneSteps } from "./game/tunes.js?v=ma5ec51d";
+import { setUpPage, themeWatchers } from "./game/page.js?v=ma32d43a";
+import { Sound } from "./game/sound.js?v=ma32d43a";
+import { TUNES, JINGLES, tuneSteps } from "./game/tunes.js?v=ma32d43a";
 
 // A walk, for hearing how one tune gives way to the next: when, what's
 // happening, and what the game says.
@@ -31,14 +31,16 @@ const WALK = [
 ];
 
 const GROUPS = [
+  ["the exciting ones, all new", ["becalyn", "lit", "warden", "wizard", "templewood", "templesea", "templesand", "templefield"]],
+  ["a boss each", ["landlord", "undertow", "tangle", "pondman", "asker", "twokings", "strawking", "mill", "captain", "bookwyrm", "cellarmother", "umber"]],
   ["home: which one?", ["kingdom", "homeA", "homeB", "homeC"]],
   ["the road out: which one?", ["field", "roadA", "roadB", "roadC"]],
   ["everywhere else on the road", ["town", "seaside", "desert", "forest", "meadow", "cave"]],
   ["the castle", ["grounds", "halls", "cellars", "tower"]],
-  ["bosses", ["landlord", "undertow", "pondman", "umber", "becalyn", "cured", "boss"]],
+  ["any other boss", ["boss"]],
   ["fights", ["fight", "duel"]],
   ["the story", ["title", "story", "camp", "roof"]],
-  ["the endings", ["rest", "gone", "won"]],
+  ["the endings", ["cured", "rest", "gone", "won"]],
 ];
 
 setUpPage("tuning up", () => {
@@ -89,7 +91,7 @@ setUpPage("tuning up", () => {
   let had = null; // what there was back then
   if (ages) fetch(new URL("./game/was/sound.js", import.meta.url), { method: "HEAD" }).then((x) => { ages.hidden = !x.ok; }).catch(() => {});
   const swapTo = async (old) => {
-    if (old && !was) { const m = await import("./game/was/sound.js?v=ma5ec51d"); had = new Set((await import("./game/was/tunes.js?v=ma5ec51d")).TUNE_IDS); for (const li of root.querySelectorAll("li[data-id]")) li.toggleAttribute("data-new", !had.has(li.dataset.id)); was = new m.Sound(); was.hold = 0.2; was.bridge = false; }
+    if (old && !was) { const m = await import("./game/was/sound.js?v=ma32d43a"); had = new Set((await import("./game/was/tunes.js?v=ma32d43a")).TUNE_IDS); for (const li of root.querySelectorAll("li[data-id]")) li.toggleAttribute("data-new", !had.has(li.dataset.id)); was = new m.Sound(); was.hold = 0.2; was.bridge = false; }
     const next = old ? was : fresh;
     if (next === sound) return;
     const again = walking.length > 0;
@@ -105,7 +107,7 @@ setUpPage("tuning up", () => {
     root.classList.toggle("is-was", next === was);
   };
   if (ages) ages.addEventListener("click", (e) => { const b = e.target.closest("[data-age]"); if (b) swapTo(b.dataset.age === "was"); });
-  const takeOf = (id) => { const t = TUNES[id]; return t.grows ? grown : mood === "monster" && t.takes.length > 1 ? near : 0; };
+  const takeOf = (id) => { const t = TUNES[id]; return t.grows ? Math.min(grown, t.takes.length - 1) : mood === "monster" && t.takes.length > 1 ? near : 0; };
   const tell = () => {
     sound.energy(1 + grown);
     sound.danger(mood === "monster" ? near : 0);
@@ -145,7 +147,7 @@ setUpPage("tuning up", () => {
   const drawAll = () => { for (const [id, row] of rows) draw(row, id === on ? row.at : -1); };
 
   // Everybody in this section, whoever has the tune first.
-  const NAMES = { pan: "pan pipe", squeeze: "squeezebox", glass: "glass bells", tower: "tower bell", oldpiano: "a piano out of tune", felt: "soft piano", guitar: "soft guitar", kettle: "kettledrum", pizz: "plucked viola", ghosts: "ghosts", drum: "drums", gurdy: "hurdy-gurdy", chip: "square wave" };
+  const NAMES = { pan: "pan pipe", squeeze: "squeezebox", glass: "glass bells", tower: "tower bell", oldpiano: "a piano out of tune", felt: "soft piano", guitar: "soft guitar", kettle: "kettledrum", pizz: "plucked viola", ghosts: "ghosts", drum: "drums", gurdy: "hurdy-gurdy", chip: "square wave", keys: "piano", low: "piano, left hand" };
   const name = (on) => NAMES[on] || on;
   const playing = (row, step) => {
     const s = row.t.sections.find((x) => step < x.from + x.bars * row.t.bar) || row.t.sections[0];
@@ -213,7 +215,10 @@ setUpPage("tuning up", () => {
     on = id;
     grown = 0;
     clearTimeout(growing);
-    if (TUNES[id].grows) growing = setTimeout(() => { grown = 1; turn(); }, 12000);
+    if (TUNES[id].grows) {
+      const more = () => { grown += 1; turn(); if (grown < TUNES[id].takes.length - 1) growing = setTimeout(more, 16000); };
+      growing = setTimeout(more, 12000);
+    }
     fill();
     sound.wake();
     sound.jump(id, at);

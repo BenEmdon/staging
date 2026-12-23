@@ -2,7 +2,7 @@
   Paints the ground of a room somewhere else, so the walking never waits
   for it. It gets a room's plan and sends back the finished dots.
 */
-import { painted } from "./ground.js?v=ma5ec51d";
+import { painted } from "./ground.js?v=ma32d43a";
 
 self.onmessage = ({ data: { n, room } }) => {
   try {

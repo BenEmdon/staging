@@ -8,18 +8,18 @@
   noise and the numbers landing together.
 */
 
-import { Fight } from "./fight.js?v=ma5ec51d";
-import { Roof } from "./roof.js?v=ma5ec51d";
-import * as K from "./cards.js?v=ma5ec51d";
-import * as L from "./loot.js?v=ma5ec51d";
-import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=ma5ec51d";
-import { FOES } from "./foes.js?v=ma5ec51d";
-import * as FX from "./effects.js?v=ma5ec51d";
-import { found } from "./levels.js?v=ma5ec51d";
-import * as Log from "./log.js?v=ma5ec51d";
-import { FightView, layout, enough, hue } from "./fightview.js?v=ma5ec51d";
-import { loadLook, want, picture, long, portrait, somebody, load } from "./figures.js?v=ma5ec51d";
-import { kit, count, kick, Lean, tips, frame, sign, PAINT } from "./kit.js?v=ma5ec51d";
+import { Fight } from "./fight.js?v=ma32d43a";
+import { Roof } from "./roof.js?v=ma32d43a";
+import * as K from "./cards.js?v=ma32d43a";
+import * as L from "./loot.js?v=ma32d43a";
+import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=ma32d43a";
+import { FOES } from "./foes.js?v=ma32d43a";
+import * as FX from "./effects.js?v=ma32d43a";
+import { found } from "./levels.js?v=ma32d43a";
+import * as Log from "./log.js?v=ma32d43a";
+import { FightView, layout, enough, hue } from "./fightview.js?v=ma32d43a";
+import { loadLook, want, picture, long, portrait, somebody, load } from "./figures.js?v=ma32d43a";
+import { kit, count, kick, Lean, tips, frame, sign, PAINT } from "./kit.js?v=ma32d43a";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const el = (tag, cls = "", html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };

@@ -11,7 +11,7 @@
   says plenty.
 */
 
-import { Cel } from "./cel.js?v=ma5ec51d";
+import { Cel } from "./cel.js?v=ma32d43a";
 
 const TAU = Math.PI * 2;
 const flat = { curve: false };
