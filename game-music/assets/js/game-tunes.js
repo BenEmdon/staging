@@ -10,9 +10,9 @@
   while here. In the game it does when it matters.
 */
 
-import { setUpPage, themeWatchers } from "./game/page.js?v=m8397515";
-import { Sound } from "./game/sound.js?v=m8397515";
-import { TUNES, JINGLES, tuneSteps } from "./game/tunes.js?v=m8397515";
+import { setUpPage, themeWatchers } from "./game/page.js?v=mf44db8a";
+import { Sound } from "./game/sound.js?v=mf44db8a";
+import { TUNES, JINGLES, tuneSteps } from "./game/tunes.js?v=mf44db8a";
 
 // A walk, for hearing how one tune gives way to the next: when, what's
 // happening, and what the game says.

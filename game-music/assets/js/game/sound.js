@@ -38,7 +38,7 @@
   when the clock stops, because you've looked away, so does everything.
 */
 
-import { TUNES, JINGLES } from "./about.js?v=m8397515";
+import { TUNES, JINGLES } from "./about.js?v=mf44db8a";
 
 const AUDIO = new URL("../../audio/", import.meta.url).href;
 const FILES = {
@@ -78,6 +78,9 @@ const PLACES = {
 // Rooms you pass through on the way across somewhere. They're part of it, so
 // what's on stays on, unless there isn't anything.
 const PASSING = new Set(["quiet", "rest", "ruins", "inside"]);
+
+// These are uneasy as they are. It takes a monster to make them worse.
+const UNEASY = new Set(["halls", "cellars", "tower", "cave"]);
 
 // Somewhere to put a tune once it's played. Needs no clock, so it can be
 // ready before anybody's pressed anything.
@@ -161,7 +164,7 @@ async function hire() {
   const raw = await recordings();
   let worker = null;
   try {
-    worker = new Worker(new URL("./band-worker.js?v=m8397515", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("./band-worker.js?v=mf44db8a", import.meta.url), { type: "module" });
     const says = (what, send) => new Promise((yes, no) => {
       const late = setTimeout(() => no(new Error("no answer")), 20000);
       worker.onerror = (e) => { clearTimeout(late); no(e); };
@@ -180,7 +183,7 @@ async function hire() {
     return play;
   } catch {
     if (worker) worker.terminate();
-    const [{ stage, tuneUp }, notes] = await Promise.all([import("./band.js?v=m8397515"), import("./tunes.js?v=m8397515")]);
+    const [{ stage, tuneUp }, notes] = await Promise.all([import("./band.js?v=mf44db8a"), import("./tunes.js?v=mf44db8a")]);
     const kept = Object.values(raw).flat().every(([, d]) => d.length) ? raw : await recordings();
     const band = stage(tuneUp(kept), NOTES);
     let busy = Promise.resolve();
@@ -292,6 +295,7 @@ export class Sound {
     this.ctx = null;
     this.name = null; // the scene the game says it is
     this.base = null; // the last place that was a place, and not a boss
+    this.safe = false; // you've beaten the boss, so nothing here's uneasy
     this.clear = 0; // when whatever's finishing will have finished
     this.hot = 0; // whether there's a fight on
     this.asked = 1; // how much the game says a fight matters
@@ -396,6 +400,7 @@ export class Sound {
   go(name) {
     if (this.name === name || (!name && this.hot)) return;
     this.name = name;
+    this.safe = false;
     if (name && TUNES[name].low) this.base = name;
     this.hot = 0;
     this.fresh();
@@ -487,7 +492,7 @@ export class Sound {
     const t = TUNES[id];
     if (!t || id !== this.want()) return 0;
     if (t.grows) return this.level - 1;
-    return Math.min(t.gains.length - 1, Math.max(this.fear, this.eerie || 0));
+    return Math.min(t.gains.length - 1, Math.max(this.fear, this.safe || UNEASY.has(id) ? 0 : this.eerie || 0));
   }
 
   // The tune there ought to be.
@@ -721,7 +726,7 @@ export class Sound {
       clearTimeout(this.after);
       // No boss, no boss music. Once he's gone it's only a place again. But
       // at the very top there's somebody waiting, so nothing yet.
-      if (this.name && this.bossy()) { this.name = this.name === "umber" ? null : this.base; this.fresh(); }
+      if (this.name && this.bossy()) { this.name = this.name === "umber" ? null : this.base; this.safe = true; this.fresh(); }
     }
     let bit;
     try { bit = await this.reel(id, 0, 0, this.up(id)); } catch { if (won) this.follow(); return; }

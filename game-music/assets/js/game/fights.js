@@ -8,15 +8,15 @@
   noise and the numbers landing together.
 */
 
-import { Fight } from "./fight.js?v=m8397515";
-import { Roof } from "./roof.js?v=m8397515";
-import * as K from "./cards.js?v=m8397515";
-import * as L from "./loot.js?v=m8397515";
-import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=m8397515";
-import { FOES } from "./foes.js?v=m8397515";
-import { FightView, layout, enough, hue } from "./fightview.js?v=m8397515";
-import { loadLook, want, picture, long, portrait } from "./figures.js?v=m8397515";
-import { kit, count, kick, Lean, tips, frame, sign } from "./kit.js?v=m8397515";
+import { Fight } from "./fight.js?v=mf44db8a";
+import { Roof } from "./roof.js?v=mf44db8a";
+import * as K from "./cards.js?v=mf44db8a";
+import * as L from "./loot.js?v=mf44db8a";
+import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=mf44db8a";
+import { FOES } from "./foes.js?v=mf44db8a";
+import { FightView, layout, enough, hue } from "./fightview.js?v=mf44db8a";
+import { loadLook, want, picture, long, portrait } from "./figures.js?v=mf44db8a";
+import { kit, count, kick, Lean, tips, frame, sign } from "./kit.js?v=mf44db8a";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const el = (tag, cls = "", html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };

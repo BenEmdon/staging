@@ -16,10 +16,10 @@
   is on the main road, never down a side way. (See needs().)
 */
 
-import { mulberry32, hash } from "./pixels.js?v=m8397515";
-import { KINDS_OF_HURT, CARDS, BAGS, answers } from "./cards.js?v=m8397515";
-import { FOES, WALKERS, ENDS } from "./foes.js?v=m8397515";
-import { only } from "./later.js?v=m8397515";
+import { mulberry32, hash } from "./pixels.js?v=mf44db8a";
+import { KINDS_OF_HURT, CARDS, BAGS, answers } from "./cards.js?v=mf44db8a";
+import { FOES, WALKERS, ENDS } from "./foes.js?v=mf44db8a";
+import { only } from "./later.js?v=mf44db8a";
 
 export const ROAD = ["desert", "seaside", "forest", "field"];
 export const WAYS_IN = ["halls", "cellars"];
