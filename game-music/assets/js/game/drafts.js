@@ -6,7 +6,7 @@
   None of them has anything written for monsters yet.
 */
 
-import { calm, song, play, bass, held, pitch } from "./score.js?v=m2b27281";
+import { calm, song, play, bass, held, pitch } from "./score.js?v=m8397515";
 
 const a = () => {
   // One idea runs through both tunes: a step down and then a fourth down

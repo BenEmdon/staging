@@ -5,9 +5,10 @@
   these, so what the test players win is what you win.
 */
 
-import { mulberry32, hash } from "./pixels.js?v=m2b27281";
-import { CARDS, KEEPS, CORNERS, KINDS_OF_HURT, offerCards, offerKeeps, canBetter } from "./cards.js?v=m2b27281";
-import { MODES, needs, seasonOf, typesIn } from "./run.js?v=m2b27281";
+import { mulberry32, hash } from "./pixels.js?v=m8397515";
+import { CARDS, KEEPS, CORNERS, KINDS_OF_HURT, offerCards, offerKeeps, canBetter } from "./cards.js?v=m8397515";
+import { hasCard, hasKeep } from "./levels.js?v=m8397515";
+import { MODES, needs, seasonOf, typesIn } from "./run.js?v=m8397515";
 
 export const stream = (run, name) => mulberry32(hash(`${run.seed}/loot/${name}`));
 
@@ -31,14 +32,14 @@ export function put(run, c) { count = Math.max(count, run.deck.length) + 1; cons
 // What's in the bag you started with counts as in season.
 export const season = (run) => seasonOf(run, run.types || []);
 export function cards(run, name, n = 3, bonus = 0) {
-  return offerCards(stream(run, name), n + (run.keeps.includes("mirror") ? 2 : 0), run.step * 0.55, null, bonus, { season: season(run), need: needs(run, run.step) });
+  return offerCards(stream(run, name), n + (run.keeps.includes("mirror") ? 2 : 0), run.step * 0.55, null, bonus, { season: season(run), need: needs(run, run.step), known: run.step < 3 ? [] : null, has: (id) => hasCard(id, run.level) });
 }
 
 // Which cornerstone your deck is leaning towards: the ones most like it first.
 export const THEMES = {
-  longburn: ["match", "torch", "coals", "flare", "kindling", "stoke", "brazier", "bonfire", "imp", "firewater", "cracker", "creep"],
+  longburn: ["match", "torch", "coals", "flare", "kindling", "stoke", "brazier", "bonfire", "imp", "flame", "firewater", "cracker", "creep"],
   keep: ["buckler", "parry", "bash", "plate", "armour", "window", "forge", "cairn", "rampart", "cobble", "rink", "bramble"],
-  everybody: ["cat", "hedgehog", "imp", "snowman", "cloud", "squire", "bear", "gnome", "gargoyle", "firefly", "bat", "whistle", "banner", "boots", "tinhat", "wings", "helping", "collar"],
+  everybody: ["cat", "hedgehog", "imp", "flame", "snowman", "cloud", "squire", "bear", "gnome", "gargoyle", "firefly", "bat", "whistle", "banner", "boots", "tinhat", "wings", "helping", "collar"],
   oldstorm: ["spark", "static", "quick", "clap", "vane", "kindling", "acorn", "snowball", "whisper", "breath", "bargain", "fizz", "jar", "glint", "tiptoe"],
   oldsword: ["whetstone", "flurry", "gravel", "spark", "blizzard", "heavy", "sword", "firewater", "acorn", "parry"],
   rosequeen: ["whip", "bramble", "hedge", "vines", "collar", "overgrow", "hedgehog"],
@@ -50,12 +51,12 @@ export function corners(run, name) {
   const rng = stream(run, name);
   const curses = run.deck.filter((c) => CARDS[c.id].kind === "curse").length;
   const score = (id) => run.deck.filter((c) => THEMES[id].includes(c.id)).length + (id === "badcompany" ? curses * 2 : 0) + rng() * 0.8;
-  const list = CORNERS.map((id) => [score(id), id]).sort((a, b) => b[0] - a[0]).map((o) => o[1]);
+  const list = CORNERS.filter((id) => hasCard(id, run.level)).map((id) => [score(id), id]).sort((a, b) => b[0] - a[0]).map((o) => o[1]);
   // The best two for what you've got, and one you weren't expecting.
   return [list[0], list[1], rng.pick(list.slice(2))].map((id) => ({ id, up: 0 }));
 }
 
-export const keeps = (run, name, tier, n = 3) => offerKeeps(stream(run, name), n, run.keeps, tier);
+export const keeps = (run, name, tier, n = 3) => offerKeeps(stream(run, name), n, run.keeps, tier, (id) => hasKeep(id, run.level));
 const GEAR = { crown: "crown", hat: "hat", veil: "veil", cloak: "cloak", bramblecape: "bramble-cape", mothcape: "moth-cape", toolbox: "gloves", oddgloves: "odd-gloves", slippers: "slippers" };
 export const worn = (run) => [...run.keeps.filter((k) => GEAR[k]).map((k) => GEAR[k]), ...(run.torch ? ["torch"] : [])];
 export const swaps = (run, id) => { const { slot } = KEEPS[id]; const old = slot && run.keeps.find((k) => KEEPS[k].slot === slot); return old ? KEEPS[old].name : ""; };

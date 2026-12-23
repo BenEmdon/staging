@@ -11,22 +11,24 @@
   it, kept in this browser and nowhere else.
 */
 
-import { Look } from "./look.js?v=m2b27281";
-import { TOUCH, nameAt, chance } from "./touch.js?v=m2b27281";
-import * as C from "./castle.js?v=m2b27281";
-import * as Road from "./road.js?v=m2b27281";
-import * as Run from "./run.js?v=m2b27281";
-import * as F from "./fights.js?v=m2b27281";
-import { MapView } from "./mapview.js?v=m2b27281";
-import { CUTS, TITLE } from "./cuts.js?v=m2b27281";
-import { UI } from "./ui.js?v=m2b27281";
-import * as S from "./story.js?v=m2b27281";
+import { Look } from "./look.js?v=m8397515";
+import { TOUCH, nameAt, chance } from "./touch.js?v=m8397515";
+import * as C from "./castle.js?v=m8397515";
+import { TOP, codeOf, readCode } from "./later.js?v=m8397515";
+import * as Levels from "./levels.js?v=m8397515";
+import * as Road from "./road.js?v=m8397515";
+import * as Run from "./run.js?v=m8397515";
+import * as F from "./fights.js?v=m8397515";
+import { MapView } from "./mapview.js?v=m8397515";
+import { CUTS, TITLE } from "./cuts.js?v=m8397515";
+import { UI } from "./ui.js?v=m8397515";
+import * as S from "./story.js?v=m8397515";
 
 const Fights = F.Fights || F.default || F;
 const { T, FACE } = C;
 const SAVE = "dawnspire-run";
 const PAST = "dawnspire-past";
-const VERSION = 3;
+const VERSION = 4;
 const WALK = 11; // frames to a tile
 const RUN = 7;
 const OIL = 35;
@@ -44,6 +46,7 @@ export class Game {
     this.root = root;
     this.sound = sound;
     this.past = { tries: 0, wins: 0, last: null, tips: {}, towns: {}, ends: {}, heard: {}, bosses: {}, who: "her", neck: "#d9594c", mode: null, ...read(PAST, {}) };
+    Levels.settle(this.past);
     this.view = new MapView(root.querySelector("[data-canvas]"));
     this.ui = new UI(this, root);
     this.tick = 0;
@@ -63,6 +66,8 @@ export class Game {
   }
 
   keepPast() { write(PAST, this.past); }
+  // Back to the first morning: your level, and what you've found out about everybody.
+  startOver() { Levels.startOver(this.past); F.forgetAll(); this.keepPast(); }
   // The band, if it knows the word.
   band(name, ...args) { const b = this.sound.band; return typeof b[name] === "function" ? b[name](...args) : undefined; }
   noise(name, n) { try { this.sound.sfx.play(name, n); } catch { /* a quiet game is still a game */ } }
@@ -103,13 +108,13 @@ export class Game {
 
   // A word nobody typed. Of a few dozen, the one whose road goes most of
   // the ways you haven't been yet. The word still decides everything.
-  fresh() {
+  fresh(level) {
     const been = this.past.ways || {};
     let best = null;
     for (let n = 0; n < 24; n += 1) {
       const word = Math.random().toString(36).slice(2, 8);
       const s = this.seedOf(word);
-      const { legs } = Road.plan({ seed: s, road: Run.dealRun(s, "normal") });
+      const { legs } = Road.plan({ seed: s, level, road: Run.dealRun(s, "normal", level) });
       const score = legs.reduce((a, l) => (l.ways || [l.way]).reduce((q, w) => q - (been[w] || 0) + (!been[w] && LOVELY[w] ? LOVELY[w] - l.step * 0.4 : 0), a), 0);
       if (!best || score > best[0]) best = [score, word];
     }
@@ -117,13 +122,18 @@ export class Game {
   }
 
   begin({ who, neck, mode, seed }) {
+    // A friend's word says how hard and how far along it was, not just where it goes.
+    const code = readCode(seed);
+    const level = code.level || this.past.level || TOP;
+    mode = code.mode || mode;
     Object.assign(this.past, { who, neck, mode });
     this.past.tries += 1;
     this.keepPast();
-    const word = (seed || this.fresh()).trim().toLowerCase();
+    const word = code.word || this.fresh(level);
     const s = this.seedOf(word);
-    this.run = Run.beginRun({ seed: s, mode, who, bag: "none", neck });
-    this.run.w = { word, flags: {}, birds: 0, stats: { seen: 0, fights: 0, ticks: 0, sat: 0, lamps: 0 }, map: 0 };
+    this.run = Run.beginRun({ seed: s, mode, who, bag: "none", neck, level });
+    this.run.level = level;
+    this.run.w = { word: codeOf({ word, mode, level }), flags: {}, birds: 0, stats: { seen: 0, fights: 0, ticks: 0, sat: 0, lamps: 0 }, map: 0 };
     this.road = Road.plan(this.run);
     for (const w of this.road.legs.flatMap((l) => l.ways || [l.way])) { this.past.ways = this.past.ways || {}; this.past.ways[w] = (this.past.ways[w] || 0) + 1; }
     this.keepPast();
@@ -178,6 +188,7 @@ export class Game {
     this.room = (this.ahead && this.ahead.get(stop.id)) || Road.room(run, this.road, stop);
     if (this.view.forget) for (const r of [old, ...(this.ahead ? this.ahead.values() : [])]) if (r && r !== this.room) for (const p of Object.values(r.floors)) this.view.forget(p);
     this.ahead = new Map();
+    this.making = null;
     this.looked = this.tick;
     for (const [name, p] of Object.entries(this.room.floors)) { const d = saved && saved.floors && saved.floors[name]; if (d) this.putBack(p, d); }
     this.room.at = (saved && saved.floor) || (stop.type === "home" && !this.past.wokeOnce ? "house" : "main");
@@ -237,12 +248,9 @@ export class Game {
 
   tuneName() {
     const { stop, place: p } = this;
-    if (p.look === "inside" && stop.type !== "home") return "rest";
     if (stop.type === "home") return "home";
     if (stop.type === "town") return "town";
-    if (stop.type === "quiet") return "quiet";
     if (p.look === "cave") return "cave";
-    if (p.look === "ruins") return "ruins";
     return stop.area;
   }
 
@@ -371,7 +379,19 @@ export class Game {
     const left = Object.values(this.room.floors).find((p) => !p.seen);
     if (left) { this.view.ready(left); return; }
     const next = Road.following(this.road, this.stop).find((s) => !s.end && !(this.ahead && this.ahead.has(s.id)));
-    if (next) this.view.ready(this.peek(next).floors.main);
+    // A piece of it a frame, or it'd hold your foot in the air.
+    if (next && !(this.making && this.making.id === next.id)) this.making = { id: next.id, it: Road.roomSlowly(this.run, this.road, next) };
+  }
+
+  make() {
+    const m = this.making;
+    if (this.ahead && this.ahead.has(m.id)) { this.making = null; return; }
+    const o = m.it.next();
+    if (!o.done) return;
+    this.making = null;
+    this.ahead = this.ahead || new Map();
+    this.ahead.set(m.id, o.value);
+    this.view.ready(o.value.floors.main);
   }
 
   // Loud Shoes wear out once you've crept past three of them.
@@ -488,6 +508,8 @@ export class Game {
     // Tall things are taller than their tile, so their heads count too.
     if (C.cartAt(p, x, y) || C.cartAt(p, x, y + 1)) { this.toCart(); return; }
     const what = (a, b) => C.foeAt(p, a, b) || C.personAt(p, a, b) || C.beastAt(p, a, b) || C.thingAt(p, a, b);
+    // Up past the top is still the way out.
+    if (y < 1 && C.exitAt(p, x, 1)) y = 1;
     if (!what(x, y) && what(x, y + 1) && !(what(x, y + 1).flat)) y += 1;
     this.goTo(x, y);
   }
@@ -514,15 +536,18 @@ export class Game {
     const near = !!foe || !!who || (!!thing && !thing.flat);
     let to = [x, y];
     if (boat && !C.boatAt(p, h.x, h.y)) { this.goal = { boat, to }; this.mark = to; this.noise("tap"); return; }
-    const poke = !near && C.solid(p, x, y) && TOUCH[nameAt(p, x, y)] ? [x, y] : null;
+    let poke = !near && C.solid(p, x, y) && TOUCH[nameAt(p, x, y)] ? [x, y] : null;
     if (poke) this.nudge(x, y); else if (near && thing) this.nudge(thing.x, thing.y, thing);
     if (!near && C.solid(p, x, y)) {
-      // Not a place to stand: the nearest place that is.
+      // Not a place to stand: the nearest place that is, with a small sign to say so.
       const can = C.reachable(p, [h.x, h.y], h.up);
       let best = null;
-      for (const k of can.keys()) { const [a, b] = [k % p.w, Math.floor(k / p.w)]; const d = Math.hypot(a - x, b - y); if (d < (poke ? 1.1 : 2.6) && (!best || d < best[0])) best = [d, a, b]; }
-      if (!best) { if (!poke) this.noise("no"); return; }
+      for (const [k, far] of can) { const [a, b] = [k % p.w, Math.floor(k / p.w)]; const d = Math.hypot(a - x, b - y) + far / 1000; if (!best || d < best[0]) best = [d, a, b]; }
+      if (!best) { this.noise("no"); return; }
+      if (poke && best[0] >= 1.2) poke = null;
+      if (!poke) this.not = { x, y, at: this.tick };
       to = [best[1], best[2]];
+      if (!poke && to[0] === h.x && to[1] === h.y) { h.dir = C.dirTo(h, [x, y]); this.halt(); this.noise("no"); return; }
     }
     if (poke && to[0] === h.x && to[1] === h.y) { h.dir = C.dirTo(h, poke); this.poke(x, y); return; }
     this.goal = { to, near, poke, foe: foe || null, who: who || null, thing: (near && thing) || null, slow: !!C.boatAt(p, h.x, h.y) };
@@ -861,7 +886,7 @@ export class Game {
     for (const o of [f, ...more]) Object.assign(o, { state: "alert", go: 0, fx: o.x, fy: o.y });
     h.act = "startled";
     h.since = (this.tick * 1000) / 60;
-    this.band("scene", null);
+    this.band("caught");
     this.noise("spotted");
     await this.frames(more.length ? 44 : 32);
     const way = C.route(this.place, [f.x, f.y], [h.x, h.y], { near: true, foes: false }) || [];
@@ -956,7 +981,7 @@ export class Game {
     this.ui.hushAll();
     if (!this.past.tips[`how-${how}`] && S.SEEN[how]) { this.past.tips[`how-${how}`] = true; this.keepPast(); }
     this.ui.flash(f.boss ? "" : S.SEEN[how]);
-    this.band("scene", null);
+    if (f.boss) this.band("scene", null); else this.band("caught");
     await this.frames(18);
     await this.fadeTo(16);
     this.band("scene", f.boss ? "boss" : this.tuneName());
@@ -1117,8 +1142,12 @@ export class Game {
 
   summary(end) {
     const { run, road, stop } = this;
-    const pick = Road.stream(`${run.seed}${this.past.tries}`, "lines/wake").pick(S.WAKE);
-    return { end, word: this.w.word, mode: run.mode, where: stop.name, area: Road.PLACES[stop.area].name, wake: pick, stats: this.w.stats, lamps: run.lamps.length, cards: run.deck.length, odd: Road.ODD[road.odd].name };
+    const pick = Road.stream(`${run.seed}${stop.id}`, "lines/wake").pick(S.WAKE);
+    // What it was worth goes on your own bar, whoever's road it was.
+    const worth = Levels.worth(run, end);
+    const won = { ...Levels.gain(this.past, worth.all), worth };
+    this.keepPast();
+    return { end, won, word: this.w.word, mode: run.mode, where: stop.name, area: Road.PLACES[stop.area].name, wake: pick, stats: this.w.stats, lamps: run.lamps.length, cards: run.deck.length, odd: Road.ODD[road.odd].name };
   }
 
   /* ---------- the clock ---------- */
@@ -1143,6 +1172,7 @@ export class Game {
     const p = this.place;
     this.idle = this.hero.go > 0 ? 0 : (this.idle || 0) + 1;
     if (this.tick - (this.looked || 0) >= 24) { this.looked = this.tick; this.lookAhead(); }
+    if (this.making) this.make();
     if (p.glim) p.torchAt = this.run.torchUp ? [this.hero.x, this.hero.y] : null;
     if (this.plank) this.holding();
     if (p.chimes && this.tick % 96 === 0) this.ring(p);
@@ -1350,7 +1380,7 @@ export class Game {
           this.ui.talk([[b, S.CAT.run]], { short: true });
         }
       } else if (b.who === "goose") {
-        if (away(b, h) <= 2 && !(b.cool > this.tick)) { b.cool = this.tick + 280; b.dir = C.dirTo(b, [h.x, h.y]); this.noise("honk"); this.ui.talk([[b, S.GOOSE[(this.tick >> 3) % 3]]], { short: true }); if (!this.quiet) C.noise(p, b.x, b.y, 9); } else if (b.wait <= 0) { b.wait = 80; const d = "udlr"[(this.tick >> 4) % 4]; const [x, y] = [b.x + FACE[d][0], b.y + FACE[d][1]]; if (!C.solid(p, x, y) && !C.boatAt(p, x, y) && ![",", "D", "L"].includes(C.tileAt(p, x, y)) && !C.foeAt(p, x, y) && (x !== h.x || y !== h.y)) b.path = [[x, y]]; }
+        if (away(b, h) <= 2 && !(b.cool > this.tick)) { b.cool = this.tick + 280; b.dir = C.dirTo(b, [h.x, h.y]); this.noise("honk"); this.ui.talk([[b, S.GOOSE[(b.honks = (b.honks || 0) + 1) % 3]]], { short: true }); if (!this.quiet) C.noise(p, b.x, b.y, 9); } else if (b.wait <= 0) { b.wait = 80; const d = "udlr"[(this.tick >> 4) % 4]; const [x, y] = [b.x + FACE[d][0], b.y + FACE[d][1]]; if (!C.solid(p, x, y) && !C.boatAt(p, x, y) && ![",", "D", "L"].includes(C.tileAt(p, x, y)) && !C.foeAt(p, x, y) && (x !== h.x || y !== h.y)) b.path = [[x, y]]; }
       }
     }
   }
@@ -1424,21 +1454,18 @@ export class Game {
 
   /* ---------- people ---------- */
 
-  // Who says what this time. The run deals it, but nobody repeats a line
-  // to you until you've had all of theirs.
+  // Who says what this time. The road's word deals it, and nothing else does,
+  // so a friend on the same road hears the same people say the same things.
   lines() {
     const { stop } = this;
     const flags = this.w.flags;
-    const again = this.past.tries > 1;
+    const again = (this.run.level || 1) > 1;
     for (const p of Object.values(this.room.floors)) for (const o of p.people) {
       const D = S.PEOPLE[o.who] || S.TRAVELLERS[o.who];
       if (stop.type === "home" || !D) continue;
       const r = this.stream(`lines/${o.who}`);
-      const had = this.past.heard[o.who] || [];
-      const met = had.length > 0 && again && D.again && r() < 0.4;
-      const order = r.shuffle(D.open.map((_, i) => i));
-      const pick = order.find((i) => !had.includes(i)) ?? order[0];
-      o.line = pick;
+      const met = r() < 0.3 && again && D.again;
+      const pick = r.int(D.open.length);
       o.say = met ? D.again[r.int(D.again.length)] : D.open[pick];
       o.more = D.more;
       if (o.job && !flags[`lit${stop.area}`]) this.job(o);
@@ -1475,7 +1502,6 @@ export class Game {
 
   speak(o, list) {
     if (away(o, this.hero) < 2) { o.dir = C.dirTo(o, [this.hero.x, this.hero.y]); o.turned = this.tick + 50; }
-    if (o.line !== undefined && list === o.say) { const had = (this.past.heard[o.who] = this.past.heard[o.who] || []); if (!had.includes(o.line)) had.push(o.line); this.keepPast(); }
     this.ui.talk(list.map((t) => [o, t]));
   }
 
@@ -1648,7 +1674,7 @@ export class Game {
     if (!f.smithed && by("smith", 2)) { f.smithed = true; this.speak(this.who("smith"), again ? old("smith") : S.HOME.smith.first); return; }
     if (again && !f.bakered && by("baker", 2)) { f.bakered = true; this.speak(this.who("baker"), old("baker")); return; }
     if (f.bird && !f.map && by("pip", 2)) { this.pipGives(); return; }
-    if (!f.osked && by("osk", 2)) { f.osked = true; this.speak(this.who("osk"), S.HOME.osk[(this.past.tries - 1) % S.HOME.osk.length]); }
+    if (!f.osked && by("osk", 2)) { f.osked = true; this.speak(this.who("osk"), this.stream("lines/osk").pick(S.HOME.osk)); }
   }
 
   hold(what, n) { this.hero.held = what; const h = this.hero; this.frames(n).then(() => { if (h.held === what) h.held = null; }); }
@@ -1683,9 +1709,15 @@ export class Game {
     h.held = "bird";
     this.noise("rustle");
     await this.frames(20);
-    this.busy = false;
     f.bird = true;
-    this.ui.letter(S.LETTER, () => { h.held = null; this.save(); this.listen(); });
+    await this.fadeTo(16);
+    await this.show("letter", 420, { words: S.LETTER });
+    this.fade = 16;
+    h.held = null;
+    this.busy = false;
+    await this.fadeTo(0);
+    this.save();
+    this.listen();
   }
 
   flap() {
