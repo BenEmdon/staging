@@ -10,7 +10,7 @@
     d       a pair of dancers, going round in a square
 */
 
-import { GREAT } from "./great.js?v=m9fb6801";
+import { GREAT } from "./great.js?v=m0f7f56b";
 
 const P = (name, x, y, w = 1, h = 1, more = {}) => ({ name, x, y, w, h, ...more });
 
@@ -66,11 +66,11 @@ const BRAMBLES = [
   ] },
   { mood: "Mushrooms the size of tables, and a path either side that somebody's been sweeping.", map: [
     ".....,.....",
-    "3...o.o...3",
-    "yyy##.##zzz",
-    "...##,##...",
-    ".,.##C##.,.",
-    "...##.##...",
+    "3.........3",
+    "yyy#...#zzz",
+    "...#.C.#...",
+    ".,.#####.,.",
+    "...#####...",
     "4...o.o...4",
     "...........",
     ".,.......,.",

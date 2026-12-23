@@ -8,8 +8,8 @@
   picture, square by square.
 */
 
-import { push, pull } from "./castle.js?v=m9fb6801";
-import { nameAt } from "./touch.js?v=m9fb6801";
+import { push, pull } from "./castle.js?v=m0f7f56b";
+import { nameAt } from "./touch.js?v=m0f7f56b";
 
 const SHUT = new Set(["#", "o", "b", "~", "S", "X", "H", "K"]);
 const SIDES = [[0, 1], [1, 0], [-1, 0], [0, -1]];

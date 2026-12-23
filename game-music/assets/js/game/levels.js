@@ -8,8 +8,8 @@
   Pure sums, no page.
 */
 
-import { CARDS, KEEPS } from "./cards.js?v=m9fb6801";
-import { TOP, JOINS } from "./later.js?v=m9fb6801";
+import { CARDS, KEEPS } from "./cards.js?v=m0f7f56b";
+import { TOP, JOINS } from "./later.js?v=m0f7f56b";
 
 // Which cards and keepsakes turn up from which level. Anything not here is there from the first morning.
 // Each level is one idea, so the new cards belong together, and the hardest ideas come last.

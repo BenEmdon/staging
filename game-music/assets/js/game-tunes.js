@@ -10,9 +10,9 @@
   while here. In the game it does when it matters.
 */
 
-import { setUpPage, themeWatchers } from "./game/page.js?v=m9fb6801";
-import { Sound } from "./game/sound.js?v=m9fb6801";
-import { TUNES, JINGLES, tuneSteps } from "./game/tunes.js?v=m9fb6801";
+import { setUpPage, themeWatchers } from "./game/page.js?v=m0f7f56b";
+import { Sound } from "./game/sound.js?v=m0f7f56b";
+import { TUNES, JINGLES, tuneSteps } from "./game/tunes.js?v=m0f7f56b";
 
 // A walk, for hearing how one tune gives way to the next: when, what's
 // happening, and what the game says.
@@ -31,15 +31,16 @@ const WALK = [
 ];
 
 const GROUPS = [
+  ["home: which one? three new, then the one in the game", ["homeD", "homeE", "homeF", "kingdom"]],
+  ["the road: which one? three new, then the one in the game", ["roadD", "roadE", "roadF", "field"]],
   ["the exciting ones, all new", ["becalyn", "lit", "warden", "wizard", "templewood", "templesea", "templesand", "templefield"]],
   ["a boss each", ["landlord", "undertow", "tangle", "pondman", "asker", "twokings", "strawking", "mill", "captain", "bookwyrm", "cellarmother", "umber"]],
-  ["home: which one?", ["kingdom", "homeA", "homeB", "homeC"]],
-  ["the road out: which one?", ["field", "roadA", "roadB", "roadC"]],
   ["everywhere else on the road", ["town", "seaside", "desert", "forest", "meadow", "cave"]],
   ["the castle", ["grounds", "halls", "cellars", "tower"]],
   ["any other boss", ["boss"]],
   ["fights", ["fight", "duel"]],
   ["the story", ["title", "story", "camp", "roof"]],
+  ["home and the road, earlier tries", ["homeA", "homeB", "homeC", "roadA", "roadB", "roadC"]],
   ["the endings", ["cured", "rest", "gone", "won"]],
 ];
 
@@ -91,7 +92,7 @@ setUpPage("tuning up", () => {
   let had = null; // what there was back then
   if (ages) fetch(new URL("./game/was/sound.js", import.meta.url), { method: "HEAD" }).then((x) => { ages.hidden = !x.ok; }).catch(() => {});
   const swapTo = async (old) => {
-    if (old && !was) { const m = await import("./game/was/sound.js?v=m9fb6801"); had = new Set((await import("./game/was/tunes.js?v=m9fb6801")).TUNE_IDS); for (const li of root.querySelectorAll("li[data-id]")) li.toggleAttribute("data-new", !had.has(li.dataset.id)); was = new m.Sound(); was.hold = 0.2; was.bridge = false; }
+    if (old && !was) { const m = await import("./game/was/sound.js?v=m0f7f56b"); had = new Set((await import("./game/was/tunes.js?v=m0f7f56b")).TUNE_IDS); for (const li of root.querySelectorAll("li[data-id]")) li.toggleAttribute("data-new", !had.has(li.dataset.id)); was = new m.Sound(); was.hold = 0.2; was.bridge = false; }
     const next = old ? was : fresh;
     if (next === sound) return;
     const again = walking.length > 0;
