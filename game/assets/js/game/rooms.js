@@ -24,8 +24,8 @@
   links:  what the letters above look like
 */
 
-import { LATER, QUIET2, TOWNS2, LAIRS2 } from "./rooms2.js?v=d222334";
-import { THIRD } from "./rooms3.js?v=d222334";
+import { LATER, QUIET2, TOWNS2, LAIRS2 } from "./rooms2.js?v=d230039";
+import { THIRD } from "./rooms3.js?v=d230039";
 
 const P = (name, x, y, w = 1, h = 1, more = {}) => ({ name, x, y, w, h, ...more });
 
@@ -82,7 +82,7 @@ export const WICK = {
   put: [
     P("house", 3, 27, 3, 2, { mine: true }),
     P("bakery", 1, 21, 3, 2), P("house", 11, 18, 3, 2, { hers: true, tone: 1 }), P("plate", 12, 20, 1, 1, { flat: true }),
-    P("shed", 12, 12, 2, 2), P("gatehouse", 10, 5, 3, 2, { palace: true }), P("lamp", 9, 23, 1, 1, { town: "wick", nest: true }), P("sign", 9, 1, 1, 1),
+    P("shed", 12, 12, 2, 2), P("gatehouse", 10, 5, 3, 2, { palace: true }), P("lamp", 9, 23, 1, 1, { town: "wick", nest: true }),
   ],
   people: [["baker", 4, 23], ["queen", 10, 8], ["pip", 10, 1]],
   shape: { shift: false, start: [4, 30], hand: true },
@@ -550,7 +550,7 @@ export const LAIRS = {
     ".,....:....,.",
     "......:......",
     "......:......",
-  ], put: [P("wreck", 0, 1, 5, 4), P("sign", 8, 8, 1, 1)] },
+  ], put: [P("wreck", 0, 1, 5, 4)] },
   any: { mood: "A wide clear place with four tall stones and one very large somebody in the middle of it.", map: [
     "......:......",
     "......:......",

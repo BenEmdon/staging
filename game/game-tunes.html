@@ -26,17 +26,17 @@
          both nav rows, the scene controls, the footer, and the keys
          panel are rendered from it below. A plain script, not a
          module: it has to be loaded before the body parses. -->
-    <script src="assets/js/chrome.js?v=d222334-dawn"></script>
+    <script src="assets/js/chrome.js?v=d230039-dawn"></script>
 
     <link rel="stylesheet" href="assets/css/fonts.css" />
 
-    <link rel="stylesheet" href="assets/css/tokens.css?v=d222334-pixel2" />
-    <link rel="stylesheet" href="assets/css/base.css?v=d222334" />
-    <link rel="stylesheet" href="assets/css/layout.css?v=d222334-pixel2" />
-    <link rel="stylesheet" href="assets/css/components.css?v=d222334-pixel2" />
-    <link rel="stylesheet" href="assets/css/cobalt.css?v=d222334" />
-    <link rel="stylesheet" href="assets/css/game.css?v=d222334" />
-    <link rel="stylesheet" href="assets/css/game-tunes.css?v=d222334" />
+    <link rel="stylesheet" href="assets/css/tokens.css?v=d230039-pixel2" />
+    <link rel="stylesheet" href="assets/css/base.css?v=d230039" />
+    <link rel="stylesheet" href="assets/css/layout.css?v=d230039-pixel2" />
+    <link rel="stylesheet" href="assets/css/components.css?v=d230039-pixel2" />
+    <link rel="stylesheet" href="assets/css/cobalt.css?v=d230039" />
+    <link rel="stylesheet" href="assets/css/game.css?v=d230039" />
+    <link rel="stylesheet" href="assets/css/game-tunes.css?v=d230039" />
     <!-- Visit counting: GoatCounter; the config lives in chrome.js. -->
     <script
       data-goatcounter="https://benemdon.goatcounter.com/count"
@@ -49,7 +49,7 @@
     <!-- The boot screen, rendered by the shared chrome. -->
     <script>window.SiteChrome && SiteChrome.boot()</script>
     <script type="module">
-      import { openBootEarly } from "./assets/js/boot.js?v=d222334";
+      import { openBootEarly } from "./assets/js/boot.js?v=d230039";
       openBootEarly();
     </script>
 
@@ -75,7 +75,7 @@
         <p>
           The music in <a href="game.html">The Long Road to Dawnspire</a>. Press a
           drawing to hear the tune from there, then put a monster in it. It's the
-          same tune in the same place, and it turns on the beat.
+          same tune in the same place, and it turns on the bar.
         </p>
         <div class="tunes__moods" role="group" aria-label="What's going on">
           <button type="button" class="gbtn" data-mood="quiet" aria-pressed="true">no monsters</button>
@@ -105,7 +105,7 @@
 
     <script>window.SiteChrome && SiteChrome.keys([["1","tunes"],["2","how"]])</script>
 
-    <script type="module" src="assets/js/game-tunes.js?v=d222334"></script>
-    <script type="module" src="assets/js/keycaps.js?v=d222334"></script>
+    <script type="module" src="assets/js/game-tunes.js?v=d230039"></script>
+    <script type="module" src="assets/js/keycaps.js?v=d230039"></script>
   </body>
 </html>
