@@ -5,8 +5,8 @@
   that move drawn over it.
 */
 
-import { Look } from "./look.js?v=m28ef7c5";
-import { Sheet, bayer, flowers, grain, heap, heapcloud, hill, house, lawn, meadow, more, roof, sky, slot, stone, swell, tree } from "./places.js?v=m28ef7c5";
+import { Look } from "./look.js?v=ma5ec51d";
+import { Sheet, bayer, flowers, grain, heap, heapcloud, hill, house, lawn, meadow, more, roof, sky, slot, stone, swell, tree } from "./places.js?v=ma5ec51d";
 
 const kept = new Map();
 function still(id, w, h, fn) {

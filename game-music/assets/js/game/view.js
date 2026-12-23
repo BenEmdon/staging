@@ -9,18 +9,18 @@
   portrait on the home page.
 */
 
-import { Surface, IDX, LOOKS, BAYER, bayer, tables, grain } from "./pixels.js?v=m28ef7c5";
-import * as art from "./art.js?v=m28ef7c5";
-import { picture, small } from "./icons.js?v=m28ef7c5";
-import { thing } from "./pictures.js?v=m28ef7c5";
-import { CARDS } from "./cards.js?v=m28ef7c5";
-import { DRAW, PALS, draw, drawPal } from "./beasts.js?v=m28ef7c5";
-import { drawSmall, YOU, FOLK } from "./people.js?v=m28ef7c5";
-import * as G from "./grounds.js?v=m28ef7c5";
-import { backdrop, drawScene } from "./scenes.js?v=m28ef7c5";
-import { FOES } from "./foes.js?v=m28ef7c5";
-import { T, seenBy, tileAt, lampsLit, SPOILS, STEP, WAYS } from "./castle.js?v=m28ef7c5";
-import { boom, ULTS, HUES } from "./fx.js?v=m28ef7c5";
+import { Surface, IDX, LOOKS, BAYER, bayer, tables, grain } from "./pixels.js?v=ma5ec51d";
+import * as art from "./art.js?v=ma5ec51d";
+import { picture, small } from "./icons.js?v=ma5ec51d";
+import { thing } from "./pictures.js?v=ma5ec51d";
+import { CARDS } from "./cards.js?v=ma5ec51d";
+import { DRAW, PALS, draw, drawPal } from "./beasts.js?v=ma5ec51d";
+import { drawSmall, YOU, FOLK } from "./people.js?v=ma5ec51d";
+import * as G from "./grounds.js?v=ma5ec51d";
+import { backdrop, drawScene } from "./scenes.js?v=ma5ec51d";
+import { FOES } from "./foes.js?v=ma5ec51d";
+import { T, seenBy, tileAt, lampsLit, SPOILS, STEP, WAYS } from "./castle.js?v=ma5ec51d";
+import { boom, ULTS, HUES } from "./fx.js?v=ma5ec51d";
 
 const SIGN = { patrol: "sword", captain: "crown", treasure: "gift", camp: "brazier", shop: "coin", event: "odd", boss: "eye", roof: "moon" };
 export const anyIcon = (id) => picture(id) || small(id) || thing(id, 0.2) || art.icon(id);

@@ -7,13 +7,13 @@
   somebody's looking, the wind, the tide, and the way you're going.
 */
 
-import { Look } from "./look.js?v=m28ef7c5";
-import { LOOKS } from "./ground.js?v=m28ef7c5";
-import { Sheet, bayer, stone, roof, slot } from "./places.js?v=m28ef7c5";
-import * as In from "./indoors.js?v=m28ef7c5";
-import * as Stand from "./stand.js?v=m28ef7c5";
-import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=m28ef7c5";
-import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=m28ef7c5";
+import { Look } from "./look.js?v=ma5ec51d";
+import { LOOKS } from "./ground.js?v=ma5ec51d";
+import { Sheet, bayer, stone, roof, slot } from "./places.js?v=ma5ec51d";
+import * as In from "./indoors.js?v=ma5ec51d";
+import * as Stand from "./stand.js?v=ma5ec51d";
+import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=ma5ec51d";
+import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=ma5ec51d";
 
 // Ground painted past the edge of the map, for windows wider than a room.
 // Mist in the same dots as everything else, thinner towards its edges.
@@ -201,6 +201,7 @@ export class MapView {
     if (!p.built || p.built.stamp !== room.stamp) keep(p, "built", { stamp: room.stamp, rows: new Map() });
     const indoors = !!CASTLE[p.look];
     const rows = new Map();
+    const FLAT = -99;
     const built = (y, z, how, x, ...more) => { const key = `${y},${z}`; if (!rows.has(key)) rows.set(key, [y, z, []]); rows.get(key)[2].push([how, x, more]); };
     for (let y = 0; y < p.h; y += 1) for (let x = 0; x < p.w; x += 1) {
       const k = p.t[y][x];
@@ -214,16 +215,17 @@ export class MapView {
         }
         if (n && !(indoors && n === "window")) thing(n, x, y, 1, 1, null, { gx: x, gy: y, shine: TOUCH[n] && TOUCH[n].breaks ? shine({}, x, y, true) : 0 });
       } else if (indoors && k === "K") built(y, 0, In.ledge, x, CASTLE[p.look]);
-      else if (indoors && k === "I") built(y, -13, In.flight, x, CASTLE[p.look]);
+      else if (indoors && k === "I") built(y, FLAT, In.flight, x, CASTLE[p.look]);
       else if (k === "K") built(y, 0, Stand.wall, x);
       else if (k === "I" && p.way === "treetops") built(y, p.t[y + 1][x] === "A" ? -2 : -13, Stand.climb, x);
-      else if (k === "I") built(y, p.way === "arches" && p.t[y + 1][x] === "A" ? -2 : -13, Stand.steps, x, p.way === "arches" ? "stone" : "pink");
-      else if (k === "A") built(y, 6, p.way === "treetops" ? Stand.deck : Stand.walk, x);
+      else if (k === "I") built(y, FLAT, Stand.steps, x, p.way === "arches" ? "stone" : "pink");
+      else if (k === "A") built(y, p.way === "treetops" ? 6 : -1, p.way === "treetops" ? Stand.deck : Stand.walk, x);
       else if (p.grown.includes(k)) thing("bramble", x, y, 1, 1, null, { gx: x, gy: y });
       else if ("pqyz".includes(k)) put("prop/thorns", X(x), Y(y), { gx: x, gy: y }, -14);
       else if (k === "G" || (!p.wet && (k === "1" || k === "2"))) thing("gate", x, y, 1, 1, tileAt(p, x, y) === "G" ? "shut" : "open");
     }
-    for (const [key, [y, z, tiles]] of rows) list.push({ y: Y(y), z, paint: () => {
+    // Steps lie on the ground, so they're under anybody's feet, whichever side of them they stand.
+    for (const [key, [y, z, tiles]] of rows) list.push({ y: Y(y) - (z === FLAT ? T + 1 : 0), z, paint: () => {
       let c = p.built.rows.get(key);
       if (!c) {
         c = document.createElement("canvas");

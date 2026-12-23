@@ -4,9 +4,9 @@
   doorways off to the side, long tables and potted ferns you can stand behind.
   Everything here has a job or it isn't here.
 */
-import { bayer } from "./places.js?v=m28ef7c5";
-import { T } from "./castle.js?v=m28ef7c5";
-import { chance as grain } from "./touch.js?v=m28ef7c5";
+import { bayer } from "./places.js?v=ma5ec51d";
+import { T } from "./castle.js?v=ma5ec51d";
+import { chance as grain } from "./touch.js?v=ma5ec51d";
 
 const make = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 const kept = new Map();

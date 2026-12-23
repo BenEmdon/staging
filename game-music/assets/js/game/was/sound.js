@@ -38,7 +38,7 @@
   when the clock stops, because you've looked away, so does everything.
 */
 
-import { TUNES, JINGLES } from "./about.js?v=m28ef7c5";
+import { TUNES, JINGLES } from "./about.js?v=ma5ec51d";
 
 const AUDIO = new URL("../../../audio/", import.meta.url).href;
 const FILES = {
@@ -164,7 +164,7 @@ async function hire() {
   const raw = await recordings();
   let worker = null;
   try {
-    worker = new Worker(new URL("./band-worker.js?v=m28ef7c5", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("./band-worker.js?v=ma5ec51d", import.meta.url), { type: "module" });
     const says = (what, send) => new Promise((yes, no) => {
       const late = setTimeout(() => no(new Error("no answer")), 20000);
       worker.onerror = (e) => { clearTimeout(late); no(e); };
@@ -183,7 +183,7 @@ async function hire() {
     return play;
   } catch {
     if (worker) worker.terminate();
-    const [{ stage, tuneUp }, notes] = await Promise.all([import("./band.js?v=m28ef7c5"), import("./tunes.js?v=m28ef7c5")]);
+    const [{ stage, tuneUp }, notes] = await Promise.all([import("./band.js?v=ma5ec51d"), import("./tunes.js?v=ma5ec51d")]);
     const kept = Object.values(raw).flat().every(([, d]) => d.length) ? raw : await recordings();
     const band = stage(tuneUp(kept), NOTES);
     let busy = Promise.resolve();

@@ -27,8 +27,8 @@
   score.js explains the shorthand.
 */
 
-import { song, shelf, play, pad, bass, under, same, thread, answer, beat, bend, jingle, tuneSteps, calm, ease, softly } from "./score.js?v=m28ef7c5";
-import { DRAFTS } from "./drafts.js?v=m28ef7c5";
+import { song, shelf, play, pad, bass, under, same, thread, answer, beat, bend, jingle, tuneSteps, calm, ease, softly } from "./score.js?v=ma5ec51d";
+import { DRAFTS } from "./drafts.js?v=ma5ec51d";
 
 export { tuneSteps };
 

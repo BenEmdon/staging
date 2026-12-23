@@ -9,9 +9,9 @@
   the shapes: a tuft, a chipped slab, a ripple.
 */
 
-import { Surface, IDX, PAINTS, bayer, grain, mulberry32, hash } from "./pixels.js?v=m28ef7c5";
-import { Cel } from "./cel.js?v=m28ef7c5";
-import { T, OX, OY } from "./castle.js?v=m28ef7c5";
+import { Surface, IDX, PAINTS, bayer, grain, mulberry32, hash } from "./pixels.js?v=ma5ec51d";
+import { Cel } from "./cel.js?v=ma5ec51d";
+import { T, OX, OY } from "./castle.js?v=ma5ec51d";
 
 /* ---------- noise ---------- */
 

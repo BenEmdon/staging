@@ -12,8 +12,8 @@
     mad  the second half of a boss
 */
 
-import { Cel } from "./cel.js?v=m28ef7c5";
-import { Surface } from "./pixels.js?v=m28ef7c5";
+import { Cel } from "./cel.js?v=ma5ec51d";
+import { Surface } from "./pixels.js?v=ma5ec51d";
 
 const TAU = Math.PI * 2;
 const wave = (p, at = 0, n = 1) => Math.sin((p.t * n + at) * TAU);
