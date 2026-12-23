@@ -1,11 +1,11 @@
 // The Long Road to Dawnspire: everything you can see goes through here.
 // Drawings live in assets/img/game (sheets + atlas.json). A name with no drawing yet gets a plain stand-in.
-import * as Places from "./places.js?v=d23010212";
-import { PAINT, back } from "./backs.js?v=d23010212";
-import { T, Px, painted, LOOKS } from "./ground.js?v=d23010212";
+import * as Places from "./places.js?v=d23041604";
+import { PAINT, back } from "./backs.js?v=d23041604";
+import { T, Px, painted, LOOKS } from "./ground.js?v=d23041604";
 
 const BASE = new URL("../../img/game/", import.meta.url);
-const V = "d23010212";
+const V = "d23041604";
 let atlas = {}, sheets = {}, ready = null;
 const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
@@ -33,7 +33,7 @@ const alone = () => { painter = false; const w = waiting.splice(0); w.forEach((j
 function hand() {
   if (painter === null) {
     try {
-      painter = new Worker(new URL("./painter.js?v=d23010212", import.meta.url), { type: "module" });
+      painter = new Worker(new URL("./painter.js?v=d23041604", import.meta.url), { type: "module" });
       painter.onmessage = ({ data: { n, g } }) => {
         const j = waiting[0];
         if (!j || j.n !== n) return;

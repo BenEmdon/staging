@@ -5,7 +5,7 @@
   it is, and one enormous one for each boss. t runs from 0 to 1.
 */
 
-import { IDX, bayer, grain } from "./pixels.js?v=d23010212";
+import { IDX, bayer, grain } from "./pixels.js?v=d23041604";
 
 // Brightest first.
 export const HUES = {
