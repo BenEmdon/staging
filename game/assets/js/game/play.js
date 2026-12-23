@@ -11,18 +11,18 @@
   it, kept in this browser and nowhere else.
 */
 
-import { Look } from "./look.js?v=d230039";
-import { TOUCH, nameAt, chance } from "./touch.js?v=d230039";
-import * as C from "./castle.js?v=d230039";
-import { TOP, codeOf, readCode } from "./later.js?v=d230039";
-import * as Levels from "./levels.js?v=d230039";
-import * as Road from "./road.js?v=d230039";
-import * as Run from "./run.js?v=d230039";
-import * as F from "./fights.js?v=d230039";
-import { MapView } from "./mapview.js?v=d230039";
-import { CUTS, TITLE } from "./cuts.js?v=d230039";
-import { UI } from "./ui.js?v=d230039";
-import * as S from "./story.js?v=d230039";
+import { Look } from "./look.js?v=d23004532";
+import { TOUCH, nameAt, chance } from "./touch.js?v=d23004532";
+import * as C from "./castle.js?v=d23004532";
+import { TOP, codeOf, readCode } from "./later.js?v=d23004532";
+import * as Levels from "./levels.js?v=d23004532";
+import * as Road from "./road.js?v=d23004532";
+import * as Run from "./run.js?v=d23004532";
+import * as F from "./fights.js?v=d23004532";
+import { MapView } from "./mapview.js?v=d23004532";
+import { CUTS, TITLE } from "./cuts.js?v=d23004532";
+import { UI } from "./ui.js?v=d23004532";
+import * as S from "./story.js?v=d23004532";
 
 const Fights = F.Fights || F.default || F;
 const { T, FACE } = C;

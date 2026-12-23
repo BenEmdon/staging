@@ -7,13 +7,13 @@
   somebody's looking, the wind, the tide, and the way you're going.
 */
 
-import { Look } from "./look.js?v=d230039";
-import { LOOKS } from "./ground.js?v=d230039";
-import { Sheet, bayer, stone, roof, slot } from "./places.js?v=d230039";
-import * as In from "./indoors.js?v=d230039";
-import * as Stand from "./stand.js?v=d230039";
-import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=d230039";
-import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=d230039";
+import { Look } from "./look.js?v=d23004532";
+import { LOOKS } from "./ground.js?v=d23004532";
+import { Sheet, bayer, stone, roof, slot } from "./places.js?v=d23004532";
+import * as In from "./indoors.js?v=d23004532";
+import * as Stand from "./stand.js?v=d23004532";
+import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=d23004532";
+import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=d23004532";
 
 // Ground painted past the edge of the map, for windows wider than a room.
 // Mist in the same dots as everything else, thinner towards its edges.
@@ -665,7 +665,7 @@ export class MapView {
       const wide = 13 + (((tick >> 5) + x) & 1);
       ctx.fillStyle = "rgba(150,255,210,.5)";
       for (let j = -wide; j <= wide; j += 1) for (let i = -wide; i <= wide; i += 1) if (((i + a) & 1) === 0 && ((j + b) & 1) === 0 && i * i + j * j < wide * wide) ctx.fillRect(a + i, b - 6 + j, 1, 1);
-      Stand.draw(ctx, "prop/glowcap", a, b, { look: p.look });
+      if (Look.has("prop/glowcap")) Look.draw(ctx, "prop/glowcap", a, b); else Stand.draw(ctx, "prop/glowcap", a, b, { look: p.look });
     }
     for (const [x, y] of p.peeps) {
       const near = Math.abs(g.hero.x - x) + Math.abs(g.hero.y - y) < 4;

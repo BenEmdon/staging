@@ -8,14 +8,14 @@
   changing one never shifts the others.
 */
 
-import { mulberry32, hash } from "./pixels.js?v=d230039";
-import * as R from "./rooms.js?v=d230039";
-import { tidy, bare, OX, OY } from "./castle.js?v=d230039";
-import { shape } from "./shape.js?v=d230039";
-import { party, FIGHTS, TORCH_AT } from "./run.js?v=d230039";
-import { FOES } from "./foes.js?v=d230039";
-import { only } from "./later.js?v=d230039";
-import { footing, settle } from "./footing.js?v=d230039";
+import { mulberry32, hash } from "./pixels.js?v=d23004532";
+import * as R from "./rooms.js?v=d23004532";
+import { tidy, bare, OX, OY } from "./castle.js?v=d23004532";
+import { shape } from "./shape.js?v=d23004532";
+import { party, FIGHTS, TORCH_AT } from "./run.js?v=d23004532";
+import { FOES } from "./foes.js?v=d23004532";
+import { only } from "./later.js?v=d23004532";
+import { footing, settle } from "./footing.js?v=d23004532";
 
 export const stream = (seed, name) => mulberry32(hash(`${seed}/${name}`));
 

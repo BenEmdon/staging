@@ -38,7 +38,7 @@
   when the clock stops, because you've looked away, so does everything.
 */
 
-import { TUNES, JINGLES } from "./about.js?v=d230039";
+import { TUNES, JINGLES } from "./about.js?v=d23004532";
 
 const AUDIO = new URL("../../audio/", import.meta.url).href;
 const FILES = {
@@ -148,7 +148,7 @@ async function recordings() {
   const raw = {};
   await Promise.all(Object.entries(FILES).map(async ([name, files]) => {
     raw[name] = await Promise.all(files.map(async ([root, file]) => {
-      const r = await fetch(AUDIO + file);
+      const r = await fetch(`${AUDIO}${file}?v=d23004532`);
       if (!r.ok) throw new Error(`${file}: ${r.status}`);
       const buf = await new Off(1, 1, RATE).decodeAudioData(await r.arrayBuffer());
       return [root, buf.getChannelData(0).slice()];
@@ -164,7 +164,7 @@ async function hire() {
   const raw = await recordings();
   let worker = null;
   try {
-    worker = new Worker(new URL("./band-worker.js?v=d230039", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("./band-worker.js?v=d23004532", import.meta.url), { type: "module" });
     const says = (what, send) => new Promise((yes, no) => {
       const late = setTimeout(() => no(new Error("no answer")), 20000);
       worker.onerror = (e) => { clearTimeout(late); no(e); };
@@ -183,11 +183,11 @@ async function hire() {
     return play;
   } catch {
     if (worker) worker.terminate();
-    const [{ stage, tuneUp }, notes] = await Promise.all([import("./band.js?v=d230039"), import("./tunes.js?v=d230039")]);
+    const [{ stage, tuneUp }, notes] = await Promise.all([import("./band.js?v=d23004532"), import("./tunes.js?v=d23004532")]);
     const kept = Object.values(raw).flat().every(([, d]) => d.length) ? raw : await recordings();
     const band = stage(tuneUp(kept), NOTES);
     let busy = Promise.resolve();
-    const play = (what) => { const { id, take } = what; busy = busy.catch(() => {}).then(() => new Promise((yes) => { setTimeout(yes, 0); })).then(() => band.piece({ tune: (notes.TUNES[id] || notes.JINGLES[id]).takes[take], key: `${id} ${take} ${what.up || 0}`, gain: (TUNES[id] || JINGLES[id]).gains[take], ...what })); return busy; };
+    const play = (what) => { const { id, take } = what; busy = busy.catch(() => {}).then(() => new Promise((yes) => { setTimeout(yes, 0); })).then(() => band.piece({ trims: (TUNES[id] || {}).trims?.[take], tune: (notes.TUNES[id] || notes.JINGLES[id]).takes[take], key: `${id} ${take} ${what.up || 0}`, gain: (TUNES[id] || JINGLES[id]).gains[take], ...what })); return busy; };
     play.done = (line) => band.done(line);
     play.small = 16000;
     return play;

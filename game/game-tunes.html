@@ -26,17 +26,17 @@
          both nav rows, the scene controls, the footer, and the keys
          panel are rendered from it below. A plain script, not a
          module: it has to be loaded before the body parses. -->
-    <script src="assets/js/chrome.js?v=d230039-dawn"></script>
+    <script src="assets/js/chrome.js?v=d23004532-dawn"></script>
 
     <link rel="stylesheet" href="assets/css/fonts.css" />
 
-    <link rel="stylesheet" href="assets/css/tokens.css?v=d230039-pixel2" />
-    <link rel="stylesheet" href="assets/css/base.css?v=d230039" />
-    <link rel="stylesheet" href="assets/css/layout.css?v=d230039-pixel2" />
-    <link rel="stylesheet" href="assets/css/components.css?v=d230039-pixel2" />
-    <link rel="stylesheet" href="assets/css/cobalt.css?v=d230039" />
-    <link rel="stylesheet" href="assets/css/game.css?v=d230039" />
-    <link rel="stylesheet" href="assets/css/game-tunes.css?v=d230039" />
+    <link rel="stylesheet" href="assets/css/tokens.css?v=d23004532-pixel2" />
+    <link rel="stylesheet" href="assets/css/base.css?v=d23004532" />
+    <link rel="stylesheet" href="assets/css/layout.css?v=d23004532-pixel2" />
+    <link rel="stylesheet" href="assets/css/components.css?v=d23004532-pixel2" />
+    <link rel="stylesheet" href="assets/css/cobalt.css?v=d23004532" />
+    <link rel="stylesheet" href="assets/css/game.css?v=d23004532" />
+    <link rel="stylesheet" href="assets/css/game-tunes.css?v=d23004532" />
     <!-- Visit counting: GoatCounter; the config lives in chrome.js. -->
     <script
       data-goatcounter="https://benemdon.goatcounter.com/count"
@@ -49,7 +49,7 @@
     <!-- The boot screen, rendered by the shared chrome. -->
     <script>window.SiteChrome && SiteChrome.boot()</script>
     <script type="module">
-      import { openBootEarly } from "./assets/js/boot.js?v=d230039";
+      import { openBootEarly } from "./assets/js/boot.js?v=d23004532";
       openBootEarly();
     </script>
 
@@ -81,6 +81,10 @@
           <button type="button" class="gbtn" data-mood="quiet" aria-pressed="true">no monsters</button>
           <button type="button" class="gbtn" data-mood="monster" aria-pressed="false">monster near</button>
           <span data-mood-says role="status"></span>
+          <span class="tunes__ages" data-ages hidden role="group" aria-label="Which version">
+            <button type="button" class="gbtn" data-age="now" aria-pressed="true">as it is now</button>
+            <button type="button" class="gbtn" data-age="was" aria-pressed="false">as it was</button>
+          </span>
         </div>
         <div data-tunes></div>
       </section>
@@ -105,7 +109,7 @@
 
     <script>window.SiteChrome && SiteChrome.keys([["1","tunes"],["2","how"]])</script>
 
-    <script type="module" src="assets/js/game-tunes.js?v=d230039"></script>
-    <script type="module" src="assets/js/keycaps.js?v=d230039"></script>
+    <script type="module" src="assets/js/game-tunes.js?v=d23004532"></script>
+    <script type="module" src="assets/js/keycaps.js?v=d23004532"></script>
   </body>
 </html>
