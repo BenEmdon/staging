@@ -8,7 +8,7 @@
   left. All of it is drawn once, when the page loads.
 */
 
-import { Surface, sprite, bayer, grain, mulberry32 } from "./pixels.js?v=mf44db8a";
+import { Surface, sprite, bayer, grain, mulberry32 } from "./pixels.js?v=mbec4b11";
 
 /* ---------- the traveller ---------- */
 

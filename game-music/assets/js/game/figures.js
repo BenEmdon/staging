@@ -6,19 +6,19 @@
   nothing here changes when it does.
 */
 
-import { Surface, paint, tables, IDX, bayer } from "./pixels.js?v=mf44db8a";
-import { draw, drawPal, PALS } from "./beasts.js?v=mf44db8a";
-import { drawSmall, setHero } from "./people.js?v=mf44db8a";
-import { thing, panel } from "./pictures.js?v=mf44db8a";
-import { CARDS } from "./cards.js?v=mf44db8a";
-import { small, WORK } from "./icons.js?v=mf44db8a";
+import { Surface, paint, tables, IDX, bayer } from "./pixels.js?v=mbec4b11";
+import { draw, drawPal, PALS } from "./beasts.js?v=mbec4b11";
+import { drawSmall, setHero } from "./people.js?v=mbec4b11";
+import { thing, panel } from "./pictures.js?v=mbec4b11";
+import { CARDS } from "./cards.js?v=mbec4b11";
+import { small, WORK } from "./icons.js?v=mbec4b11";
 
 let Look = null;
 let backdrop = null; // the old painted places, until the new ones land
 export async function loadLook() {
   if (Look !== null) return;
-  try { ({ backdrop } = await import("./scenes.js?v=mf44db8a")); } catch { backdrop = null; }
-  try { const m = await import("./look.js?v=mf44db8a"); Look = m.Look || m; if (Look.load) await Look.load(); if (Look.want) await Look.want(["wee/cat"]); } catch { Look = false; }
+  try { ({ backdrop } = await import("./scenes.js?v=mbec4b11")); } catch { backdrop = null; }
+  try { const m = await import("./look.js?v=mbec4b11"); Look = m.Look || m; if (Look.load) await Look.load(); if (Look.want) await Look.want(["wee/cat"]); } catch { Look = false; }
 }
 const has = (name) => !!Look && (Look.has ? Look.has(name) : true);
 
