@@ -9,6 +9,7 @@ main{padding:12px;overflow:auto}
 button{font:inherit;margin:0 4px 6px 0}
 pre{white-space:pre-wrap;margin:8px 0}
 </style>
+<script>if (location.search.includes("phone")) document.write("<style>body{grid-template-columns:390px 1fr}iframe{width:390px;height:844px}</style>");</script>
 <iframe title="the game"></iframe>
 <script>document.querySelector("iframe").src = `${location.search.includes("old") ? "../game/" : ""}dawnspire.html${location.search}`;</script>
 <main>
