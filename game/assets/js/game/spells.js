@@ -5,7 +5,7 @@
   the dots stay the same size as everybody else's. e: { x, y, seed, big, twice },
   t runs 0 to 1, k is how big, K is its four colours with the brightest first.
 */
-import { bayer, grain } from "./pixels.js?v=d24110253";
+import { bayer, grain } from "./pixels.js?v=d24111714";
 
 const TAU = Math.PI * 2, { sin, cos, abs, min, max, hypot, floor, round, atan2 } = Math;
 const r = (n, k) => grain(n, k, 171);

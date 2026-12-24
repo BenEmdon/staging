@@ -5,7 +5,7 @@
   kept plain, because that's where you're stood.
 */
 
-import { INK, Sheet, bayer, grain, sky as air, cloud, hill, stone, roof, slot, tree, house, heap, lawn, meadow, flowers, more, swell } from "./places.js?v=d24110253";
+import { INK, Sheet, bayer, grain, sky as air, cloud, hill, stone, roof, slot, tree, house, heap, lawn, meadow, flowers, more, swell } from "./places.js?v=d24111714";
 
 more({
   s1: "#fdeac0", s2: "#f8dca4", s3: "#f0cc8c", s4: "#e6bb78", s5: "#d29c5c", s6: "#b8794a", // sand
