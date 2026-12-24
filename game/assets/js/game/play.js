@@ -11,23 +11,23 @@
   it, kept in this browser and nowhere else.
 */
 
-import { ready as fetchMoment } from "./comic.js?v=d24111714";
-import { Look } from "./look.js?v=d24111714";
-import * as E from "./events.js?v=d24111714";
-import { TOUCH, nameAt, chance } from "./touch.js?v=d24111714";
-import * as C from "./castle.js?v=d24111714";
-import { TOP, codeOf, readCode } from "./later.js?v=d24111714";
-import * as Levels from "./levels.js?v=d24111714";
-import * as Road from "./road.js?v=d24111714";
-import { FOES } from "./foes.js?v=d24111714";
-import * as Run from "./run.js?v=d24111714";
-import * as F from "./fights.js?v=d24111714";
-import * as Log from "./log.js?v=d24111714";
-import { MapView } from "./mapview.js?v=d24111714";
-import { CUTS, TITLE } from "./cuts.js?v=d24111714";
-import { STAGE } from "./backs.js?v=d24111714";
-import { UI } from "./ui.js?v=d24111714";
-import * as S from "./story.js?v=d24111714";
+import { ready as fetchMoment } from "./comic.js?v=d24121948";
+import { Look } from "./look.js?v=d24121948";
+import * as E from "./events.js?v=d24121948";
+import { TOUCH, nameAt, chance } from "./touch.js?v=d24121948";
+import * as C from "./castle.js?v=d24121948";
+import { TOP, codeOf, readCode } from "./later.js?v=d24121948";
+import * as Levels from "./levels.js?v=d24121948";
+import * as Road from "./road.js?v=d24121948";
+import { FOES } from "./foes.js?v=d24121948";
+import * as Run from "./run.js?v=d24121948";
+import * as F from "./fights.js?v=d24121948";
+import * as Log from "./log.js?v=d24121948";
+import { MapView } from "./mapview.js?v=d24121948";
+import { CUTS, TITLE } from "./cuts.js?v=d24121948";
+import { STAGE } from "./backs.js?v=d24121948";
+import { UI } from "./ui.js?v=d24121948";
+import * as S from "./story.js?v=d24121948";
 
 const Fights = F.Fights || F.default || F;
 const { T, FACE } = C;
@@ -152,7 +152,7 @@ export class Game {
     this.run.w = { word: codeOf({ word, mode, level }), flags: { bag, map: true }, birds: 0, stats: { seen: 0, fights: 0, ticks: 0, sat: 0, lamps: 0 }, map: 0 };
     this.road = Road.plan(this.run);
     Log.begin(this.run);
-    Log.say(`road: ${this.road.legs.map((l) => `${l.area} (${FOES[l.boss] ? FOES[l.boss].name : "?"}${l.weather ? `, ${l.weather}` : ""})`).join(", ")}${this.road.odd ? `, ${this.road.odd}` : ""}`);
+    Log.say(`road: ${this.road.legs.map((l) => `${l.area} (${FOES[l.boss] ? FOES[l.boss].both || FOES[l.boss].name : "?"}${l.weather ? `, ${l.weather}` : ""})`).join(", ")}${this.road.odd ? `, ${this.road.odd}` : ""}`);
     this.busy = true;
     await this.away(() => (this.offerWith || Fights.offer)(this.run, { name: "home" }));
     // Counted once you've set off, not for looking at the bags.

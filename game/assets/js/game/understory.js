@@ -5,10 +5,10 @@
   on squares you couldn't walk on anyway, so nothing here is ever in your way.
   Toadstools and crystals give off a little light of their own.
 */
-import { bayer } from "./places.js?v=d24111714";
-import { T } from "./castle.js?v=d24111714";
-import { chance as grain } from "./touch.js?v=d24111714";
-import { spare } from "./slack.js?v=d24111714";
+import { bayer } from "./places.js?v=d24121948";
+import { T } from "./castle.js?v=d24121948";
+import { chance as grain } from "./touch.js?v=d24121948";
+import { spare } from "./slack.js?v=d24121948";
 
 const I = { k: "#10282c", d: "#1a3f3c", g: "#2f6048", h: "#4f8a50", l: "#7cb45c", y: "#b4d878", b: "#4c3230", w: "#7a5440", o: "#a87c54", c: "#d8b07c", r: "#a83c44", p: "#e0605c", q: "#ff9c88", e: "#f8f0dc", f: "#c8b8a4", s: "#4c5c68", t: "#74889a", u: "#a4b8bc", 1: "#3cb0a4", 2: "#8cf0d4", 3: "#f0fff4" };
 const PICS = {

@@ -8,20 +8,20 @@
   noise and the numbers landing together.
 */
 
-import { over, FIRST, LAND } from "./over.js?v=d24111714";
-import { Fight, WEATHER } from "./fight.js?v=d24111714";
-import { Roof } from "./roof.js?v=d24111714";
-import * as K from "./cards.js?v=d24111714";
-import * as L from "./loot.js?v=d24111714";
-import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=d24111714";
-import { FOES } from "./foes.js?v=d24111714";
-import { STAGE } from "./backs.js?v=d24111714";
-import * as FX from "./effects.js?v=d24111714";
-import { found } from "./levels.js?v=d24111714";
-import * as Log from "./log.js?v=d24111714";
-import { FightView, layout, enough, roomy, tops, hue } from "./fightview.js?v=d24111714";
-import { loadLook, want, picture, long, portrait, somebody, load } from "./figures.js?v=d24111714";
-import { kit, count, kick, Lean, tips, frame, sign, PAINT } from "./kit.js?v=d24111714";
+import { over, FIRST, LAND } from "./over.js?v=d24121948";
+import { Fight, WEATHER } from "./fight.js?v=d24121948";
+import { Roof } from "./roof.js?v=d24121948";
+import * as K from "./cards.js?v=d24121948";
+import * as L from "./loot.js?v=d24121948";
+import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=d24121948";
+import { FOES } from "./foes.js?v=d24121948";
+import { STAGE } from "./backs.js?v=d24121948";
+import * as FX from "./effects.js?v=d24121948";
+import { found } from "./levels.js?v=d24121948";
+import * as Log from "./log.js?v=d24121948";
+import { FightView, layout, enough, roomy, tops, hue } from "./fightview.js?v=d24121948";
+import { loadLook, want, picture, long, portrait, somebody, load } from "./figures.js?v=d24121948";
+import { kit, count, kick, Lean, tips, frame, sign, PAINT } from "./kit.js?v=d24121948";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const el = (tag, cls = "", html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
@@ -585,7 +585,7 @@ export async function prizes(run, { rid = [], stuck = [], gift = "cards", foes, 
     const h = L.heal(run, run.max * MODES[run.mode].heal);
     if (h) list.push(`${pic("small:heal")}${h} HP back`);
     noise("coins", 6);
-    await purse(run, { title: `${FOES[FOES[foes[0]].then || foes[0]].name} is done`, list, go: stop >= 5 ? "Go on" : "What did it leave?" });
+    await purse(run, { title: ((d) => (d.both ? `${d.both} are done` : `${d.name} is done`))(FOES[FOES[foes[0]].then || foes[0]]), list, go: stop >= 5 ? "Go on" : "What did it leave?" });
     if (stop >= 5) return;
     // Something good, then what your whole deck's about, then something good and something for the shelf.
     if (stop === 1) { await offer(run, { name: `spoils${name}`, least: 2, title: "Take one card" }); return; }
@@ -645,7 +645,7 @@ class Screen {
     if (how === "behind") this.say("You got the jump on them.", "1 more energy and 2 more cards.");
     else if (how === "seen" && !boss) this.say("They saw you first.", "1 less energy and 1 less card.");
     else if (how === "ambush") this.say("It was hiding.", "1 less energy and 1 less card.");
-    else if (boss) { this.say(FOES[boss].name); voice(boss, "g"); }
+    else if (boss) { this.say(FOES[boss].both || FOES[boss].name); voice(boss, "g"); }
     // The weather's rule, in words, the first time you're out in it.
     const w = fight.weather && WEATHER[fight.weather];
     if (w && !(run.told || []).includes(`sky/${fight.weather}`)) { run.told = [...(run.told || []), `sky/${fight.weather}`]; this.after(150, () => this.say(w.name, w.say)); }
@@ -1508,8 +1508,8 @@ const bulk = (o) => (o.boss ? 1.3 : Math.max(0.65, Math.min(1.1, (o.tall || 90) 
 const WAYS = { cat: ["leap"], hedgehog: ["roll"], imp: ["throw", "fire"], flame: ["throw", "fire"], snowman: ["throw", "ice"], cloud: ["throw", "lightning"], squire: ["leap"], bear: ["slam"], gnome: ["throw", "crush"], gargoyle: ["slam"], firefly: ["throw", "lightning"], bat: ["swoop"] };
 
 // Every big one has its own tune, by its own name. The robot and whoever's in it share theirs.
-const BESIDE = { firstwarden: 38, umber: 36, becalyn: 20 }; // how far out from the middle, past the side of the head
-const GIANT = (foes) => foes.some((o) => ["firstwarden", "becalyn"].includes(o.id));
+const BESIDE = { firstwarden: 38, umber: 36, becalyn: 20, mill: 56, strawking: 34, bookwyrm: 88, asker: 72, cellarmother: 82 }; // how far out from the middle, past the side of the head
+const GIANT = (foes) => foes.some((o) => ["firstwarden", "becalyn", "mill", "strawking", "bookwyrm"].includes(o.id));
 const tuneOf = (id) => ({ firstwarden: "warden", gloam: "wizard" }[id] || id);
 const TOWNS = { desert: "Nearly turns up, and it isn't late", seaside: "Low Damp is here, in boats", forest: "Underbough drops in from above", field: "Last Orders! Everybody up the stairs" };
 

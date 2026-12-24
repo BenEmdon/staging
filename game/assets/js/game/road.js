@@ -8,16 +8,16 @@
   changing one never shifts the others.
 */
 
-import { mulberry32, hash } from "./pixels.js?v=d24111714";
-import * as R from "./rooms.js?v=d24111714";
-import { tidy, bare, dress, reachable, OX, OY } from "./castle.js?v=d24111714";
-import { shape } from "./shape.js?v=d24111714";
-import { turnsOf, SIGHT } from "./wardens.js?v=d24111714";
-import { party, FIGHTS, TORCH_AT, LAST } from "./run.js?v=d24111714";
-import { FOES, lastOne } from "./foes.js?v=d24111714";
-import { CAMPS, PASSING, ODDITIES, EVENTS } from "./events.js?v=d24111714";
-import { only } from "./later.js?v=d24111714";
-import { footing, settle } from "./footing.js?v=d24111714";
+import { mulberry32, hash } from "./pixels.js?v=d24121948";
+import * as R from "./rooms.js?v=d24121948";
+import { tidy, bare, dress, reachable, OX, OY } from "./castle.js?v=d24121948";
+import { shape } from "./shape.js?v=d24121948";
+import { turnsOf, SIGHT } from "./wardens.js?v=d24121948";
+import { party, FIGHTS, TORCH_AT, LAST } from "./run.js?v=d24121948";
+import { FOES, lastOne } from "./foes.js?v=d24121948";
+import { CAMPS, PASSING, ODDITIES, EVENTS } from "./events.js?v=d24121948";
+import { only } from "./later.js?v=d24121948";
+import { footing, settle } from "./footing.js?v=d24121948";
 
 export const stream = (seed, name) => mulberry32(hash(`${seed}/${name}`));
 
@@ -125,7 +125,7 @@ export function plan(run) {
       if (leg.step === TORCH_AT) rows.push([at({ type: "cave", name: "The Blue Cave", from: WAY_IN[leg.area] })]);
       const look = OUT.has(leg.area) ? `temple-${leg.area}` : leg.area === "dawnspire" ? "temple-wardens" : "halls";
       if (temple) { const map = r.int(temple.length); rows.push([at({ type: "danger", temple: true, ...(n ? {} : { first: true }), way: "temple", map, flip: r() < 0.5, look, name: R.TEMPLE_NAMES[leg.area][map], weather: "", ...(FIRES[leg.step] ? { fires: FIRES[leg.step] } : {}) })]); }
-      rows.push([at({ type: "lair", boss: leg.boss, look, name: FOES[leg.boss].name, weather: leg.boss === "landlord" ? leg.weather : "", ...(leg.step === LAST ? { ending: ENDING[0] } : {}) })]);
+      rows.push([at({ type: "lair", boss: leg.boss, look, name: FOES[leg.boss].both || FOES[leg.boss].name, weather: leg.boss === "landlord" ? leg.weather : "", ...(leg.step === LAST ? { ending: ENDING[0] } : {}) })]);
       if (leg.step < LAST && R.TOWNS[leg.area]) rows.push([at({ type: "town", name: R.TOWNS[leg.area].name })]);
       leg.ways = sorts.slice(0, n).map((o) => o.way);
     });
@@ -152,7 +152,7 @@ export function plan(run) {
     if (FIGHTS[leg.step] >= 3 && !long) rows.push([room(3)]);
     if (R.QUIET[leg.area]) rows.push([at({ type: "quiet", name: QUIET_NAME[leg.area] })]);
     if (leg.step === TORCH_AT) rows.push([at({ type: "cave", name: "The Blue Cave", from: WAY_IN[leg.area] })]);
-    rows.push([at({ type: "lair", boss: leg.boss, name: FOES[leg.boss].name })]);
+    rows.push([at({ type: "lair", boss: leg.boss, name: FOES[leg.boss].both || FOES[leg.boss].name })]);
   });
   rows.forEach((row, y) => row.forEach((s, i) => { s.row = y; s.id = `${y}.${i}`; }));
   // Sunny or spooky, and nothing in between. Spooky places have mist, crooked

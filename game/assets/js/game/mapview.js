@@ -7,24 +7,24 @@
   somebody's looking, the wind, the tide, and the way you're going.
 */
 
-import { spare, rehearse, bits } from "./slack.js?v=d24111714";
-import { closeup } from "./bust.js?v=d24111714";
-import { Look } from "./look.js?v=d24111714";
-import { LOOKS, seaAt, offshore } from "./ground.js?v=d24111714";
-import { Sheet, bayer, swell, stone, roof, slot } from "./places.js?v=d24111714";
-import * as In from "./indoors.js?v=d24111714";
-import { inHand } from "./loot.js?v=d24111714";
-import { shade } from "./shadow.js?v=d24111714";
-import { guard } from "./guard.js?v=d24111714";
-import { lines, strung, lamps } from "./strings.js?v=d24111714";
-import * as San from "./sanctum.js?v=d24111714";
-import * as Hedge from "./hedge.js?v=d24111714";
-import { edged, understory, glowing, lone, prickly, lamps as nooks } from "./understory.js?v=d24111714";
-import { isGarden, lawn } from "./garden.js?v=d24111714";
-import * as Stand from "./stand.js?v=d24111714";
-import * as Glow from "./glow.js?v=d24111714";
-import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=d24111714";
-import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=d24111714";
+import { spare, rehearse, bits } from "./slack.js?v=d24121948";
+import { closeup } from "./bust.js?v=d24121948";
+import { Look } from "./look.js?v=d24121948";
+import { LOOKS, seaAt, offshore } from "./ground.js?v=d24121948";
+import { Sheet, bayer, swell, stone, roof, slot } from "./places.js?v=d24121948";
+import * as In from "./indoors.js?v=d24121948";
+import { inHand } from "./loot.js?v=d24121948";
+import { shade } from "./shadow.js?v=d24121948";
+import { guard } from "./guard.js?v=d24121948";
+import { lines, strung, lamps } from "./strings.js?v=d24121948";
+import * as San from "./sanctum.js?v=d24121948";
+import * as Hedge from "./hedge.js?v=d24121948";
+import { edged, understory, glowing, lone, prickly, lamps as nooks } from "./understory.js?v=d24121948";
+import { isGarden, lawn } from "./garden.js?v=d24121948";
+import * as Stand from "./stand.js?v=d24121948";
+import * as Glow from "./glow.js?v=d24121948";
+import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=d24121948";
+import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=d24121948";
 
 // Ground painted past the edge of the map, for windows wider than a room.
 // Mist in the same dots as everything else, thinner towards its edges.
