@@ -10,7 +10,7 @@
     d       a pair of dancers, going round in a square
 */
 
-import { GREAT } from "./great.js?v=d24010117";
+import { GREAT } from "./great.js?v=d24011624";
 
 const P = (name, x, y, w = 1, h = 1, more = {}) => ({ name, x, y, w, h, ...more });
 
