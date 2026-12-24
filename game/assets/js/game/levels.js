@@ -8,28 +8,28 @@
   Pure sums, no page.
 */
 
-import { CARDS, KEEPS } from "./cards.js?v=d23163519";
-import { TOP, JOINS } from "./later.js?v=d23163519";
+import { CARDS, KEEPS } from "./cards.js?v=d24001758";
+import { TOP, JOINS } from "./later.js?v=d24001758";
 
 // Which cards and keepsakes turn up from which level. Anything not here is there from the first morning.
 // Each level is one idea, so the new cards belong together, and the hardest ideas come last.
 export const NEW = [
   null, null,
   { cards: ["flame", "nightlight", "tinhat"], keeps: ["tray"], line: "Your first new friend is a small fire." },
-  { cards: ["jaws", "vines", "rug", "perfectplan"], keeps: ["mapkit"], line: "Traps. Set them, and look innocent." },
-  { cards: ["cloud", "dazzle", "beacon"], keeps: ["rod"], line: "A very small dragon. Mostly cloud." },
-  { cards: ["hedge", "collar", "rosequeen"], keeps: ["rosethorn"], line: "Thorns, for people who'd rather be hit." },
-  { cards: ["brazier", "forge"], keeps: ["cork"], line: "Things that stay on the table and work." },
-  { cards: ["freeze", "window", "deadwinter"], keeps: ["settings"], line: "It's got properly cold out there." },
-  { cards: ["vane", "clap", "jar", "oldstorm"], keeps: ["bells"], line: "Play a lot of cards. Then more." },
-  { cards: ["bargain", "ink", "nightfall", "urn"], keeps: ["halo"], line: "Good deals. Read the back." },
+  { cards: ["boo", "mischief", "jaws", "vines", "rug", "perfectplan"], keeps: ["mapkit"], line: "Traps. Set them, and look innocent." },
+  { cards: ["raindance", "cloud", "dazzle", "beacon"], keeps: ["rod"], line: "A very small dragon. Mostly cloud." },
+  { cards: ["comeon", "hedge", "collar", "rosequeen"], keeps: ["rosethorn"], line: "Thorns, for people who'd rather be hit." },
+  { cards: ["bellows", "heatwave", "brazier", "forge"], keeps: ["cork"], line: "Things that stay on the table and work." },
+  { cards: ["rimecoat", "firstsnow", "freeze", "window", "deadwinter"], keeps: ["settings"], line: "It's got properly cold out there." },
+  { cards: ["metronome", "downpour", "vane", "clap", "jar", "oldstorm"], keeps: ["bells"], line: "Play a lot of cards. Then more." },
+  { cards: ["spite", "eatwords", "bargain", "ink", "nightfall", "urn"], keeps: ["halo"], line: "Good deals. Read the back." },
   { cards: ["holy", "badcompany"], keeps: ["veil"], line: "Curses can be company, if you let them." },
-  { cards: ["gargoyle", "cairn", "plate"], keeps: ["cloak"], line: "He's been on that tower for ages." },
+  { cards: ["oldscore", "gargoyle", "cairn", "plate"], keeps: ["cloak"], line: "He's been on that tower for ages." },
   { cards: ["blizzard", "dawn"], keeps: ["hat"], line: "Weather, all at once." },
-  { cards: ["wings", "helping"], keeps: ["toolbox"], line: "Presents for your friends." },
+  { cards: ["opendoor", "wings", "helping"], keeps: ["toolbox"], line: "Presents for your friends." },
   { cards: ["prism", "encore"], keeps: ["hourglass"], line: "The same again, please." },
-  { cards: ["flurry", "decoy"], keeps: ["oddgloves"], line: "The kitchen would like its knives back." },
-  { cards: ["fizz", "sunbeam"], keeps: ["mothcape"], line: "A drink and a nice sunny day." },
+  { cards: ["lastword", "flurry", "decoy"], keeps: ["oddgloves"], line: "The kitchen would like its knives back." },
+  { cards: ["lostfound", "fizz", "sunbeam"], keeps: ["mothcape"], line: "A drink and a nice sunny day." },
   { cards: ["boulder"], keeps: ["bramblecape"], line: "It's just a big rock. It's really good." },
   { cards: ["breakfast", "moonstick"], keeps: ["mirror"], line: "Somebody's left silly things about. They're rare." },
   { cards: ["royalecho", "goldgoose"], keeps: ["glass"], line: "Sillier." },

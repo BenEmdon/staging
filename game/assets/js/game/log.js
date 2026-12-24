@@ -10,9 +10,9 @@
   except button() and open().
 */
 
-import { CARDS, KEEPS, ALLIES, nameOf } from "./cards.js?v=d23163519";
-import { FOES } from "./foes.js?v=d23163519";
-import { VERSION } from "./version.js?v=d23163519";
+import { CARDS, KEEPS, ALLIES, nameOf } from "./cards.js?v=d24001758";
+import { FOES } from "./foes.js?v=d24001758";
+import { VERSION } from "./version.js?v=d24001758";
 
 const KEY = "dawnspire.log";
 const OLD = 4;
@@ -68,7 +68,7 @@ export const begin = safe((r, { version = VERSION } = {}) => {
   born = Date.now();
   b.now = { head: `v${version} ${r.seed} ${r.mode === "story" ? "STORY MODE" : "normal"}, ${r.who === "him" ? "him" : "her"}, ${r.bag}, level ${r.level || "all"}`, at: Date.now(), lines: [] };
   put(`START ${b.now.head}`);
-  put(`HP ${r.hp}/${r.max}, ${r.coins} coins, ${deckOf(r)}${keepsOf(r)}`);
+  put(`HP ${r.hp}/${r.max}, ${r.coins} coins, ${deckOf(r)}${keepsOf(r)}${r.fams ? `. Cards on this road: ${r.fams.join(", ")}` : ""}`);
 });
 export const resume = safe((r) => {
   const b = book();
@@ -167,6 +167,15 @@ export const events = safe((list, f) => {
       case "foeblock": last(` block ${e.n}`); break;
       case "curse": last(` ${e.what} ${e.n} on you`); break;
       case "hex": F.bits.push(`you get ${card(e.id)}`); break;
+      case "rid": if (e.id !== "toad") F.bits.push(`${card(e.id)} gone for good`); break;
+      case "asks": F.bits.push(`asks "${e.text}"`); break;
+      case "answered": F.bits.push(e.ok ? "right" : "wrong"); break;
+      case "stage": F.bits.push(`STAGE ${e.n}`); break;
+      case "partoff": F.bits.push(`"${e.name}" comes off`); break;
+      case "jam": F.bits.push("jammed"); break;
+      case "toad": F.bits.push(`${card(e.id)} is a toad`); break;
+      case "weather": F.bits.push(`it turns to ${e.what}`); break;
+      case "climbsout": F.bits.push(`${foe(e.id)} climbs out`); break;
       case "status": F.bits.push(`${card(e.id)}${e.n > 1 ? ` x${e.n}` : ""} into your deck`); break;
       case "junk": F.bits.push(`${e.n} bruises`); break;
       case "fetch": last(` finds ${card(e.card || e.id)}`); break;

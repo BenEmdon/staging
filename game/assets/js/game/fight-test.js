@@ -3,12 +3,12 @@
   run: ?seed=word&mode=story&bag=candle&who=him to choose, ?at=3 to start
   at a stop, ?fight=ogre,crow or ?roof=1 for one fight.
 */
-import * as Fights from "./fights.js?v=d23163519";
-import { beginRun, party, FIGHTS, TORCH_AT, MODES, LAST, needs } from "./run.js?v=d23163519";
-import * as L from "./loot.js?v=d23163519";
-import { AREAS } from "./foes.js?v=d23163519";
-import { Sound } from "./sound.js?v=d23163519";
-import { Sfx } from "./sfx.js?v=d23163519";
+import * as Fights from "./fights.js?v=d24001758";
+import { beginRun, party, FIGHTS, TORCH_AT, MODES, LAST, needs } from "./run.js?v=d24001758";
+import * as L from "./loot.js?v=d24001758";
+import { AREAS } from "./foes.js?v=d24001758";
+import { Sound } from "./sound.js?v=d24001758";
+import { Sfx } from "./sfx.js?v=d24001758";
 
 const q = new URLSearchParams(location.search);
 const root = document.getElementById("game");

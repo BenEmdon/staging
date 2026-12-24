@@ -7,15 +7,16 @@
   and can go once nothing calls it.
 */
 
-import { Surface, tables } from "./pixels.js?v=d23163519";
-import * as G from "./grounds.js?v=d23163519";
-import { draw as beast, drawPal, DRAW } from "./beasts.js?v=d23163519";
+import { spare } from "./slack.js?v=d24001758";
+import { Surface, tables } from "./pixels.js?v=d24001758";
+import * as G from "./grounds.js?v=d24001758";
+import { draw as beast, drawPal, DRAW } from "./beasts.js?v=d24001758";
 
 const OLD = { wick: "kingdom", cave: "cellars", ruins: "cellars", inside: "halls", dawnspire: "tower", spire: "tower" };
 const lookOf = (id) => OLD[id] || id;
 
 const shelf = new Map();
-const kept = (key, fn) => { let s = shelf.get(key); if (!s) { s = fn(); shelf.set(key, s); if (shelf.size > 700) shelf.delete(shelf.keys().next().value); } return s; };
+const kept = (key, fn) => { let s = shelf.get(key); if (!s) { spare(); s = fn(); shelf.set(key, s); if (shelf.size > 700) shelf.delete(shelf.keys().next().value); } return s; };
 
 // A surface of palette numbers into a canvas.
 function inked(s, look) {
@@ -266,7 +267,7 @@ export function paving(p) {
     ctx.fillStyle = "#4a6450"; ctx.fillRect(a, b, w, h + 1);
     ctx.fillStyle = tone; ctx.fillRect(a, b, w - 1, h);
     ctx.fillStyle = "#c0c8ac"; ctx.fillRect(a + 1, b, w - 3, 1);
-    ctx.fillStyle = "#5e9454"; const k = Math.floor(grain(x, y, 4) * 4); if (k < 2) ctx.fillRect(a, b + 4, 2 + k, 3); if (n > 0.85) { ctx.fillStyle = "#64745f"; ctx.fillRect(a + 4, b + 2, 1, 3); ctx.fillRect(a + 5, b + 4, 2, 1); }
+    ctx.fillStyle = "#5e9454"; const k = Math.floor(grain(x, y, 4) * 4); if (k < 2) ctx.fillRect(a, b + 4, 2 + k, 3); if (n > 0.85) { ctx.fillStyle = "#64745f"; ctx.fillRect(a + 3, b + 1, 1, 2); ctx.fillRect(a + 4, b + 3, 2, 1); ctx.fillRect(a + 6, b + 4, 1, 2); }
   }
   return c;
 }
