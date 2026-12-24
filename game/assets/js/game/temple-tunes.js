@@ -7,7 +7,7 @@
   door, and the music knows what's behind it.
 */
 
-import { song, play, pad, bass, under, same, thread, beat } from "./score.js?v=d24001758";
+import { song, play, pad, bass, under, same, thread, beat } from "./score.js?v=d24002613";
 
 const LOW = { lo: 36, hi: 50 };
 const A = "d5/6 a4/2 d5/4 e/4 | f/6 e/2 d/8 | c/6 g4/2 c5/4 d/4 | e/12 -/4 | f/6 e/2 f/4 a/4 | g/6 f/2 e/8 | d/4 f/4 e/4 c#/4 | d/12 -/4";

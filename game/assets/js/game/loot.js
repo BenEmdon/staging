@@ -5,10 +5,10 @@
   these, so what the test players win is what you win.
 */
 
-import { mulberry32, hash } from "./pixels.js?v=d24001758";
-import { CARDS, KEEPS, CORNERS, FAMILIES, KINDS_OF_HURT, famsOf, bad, offerCards, offerKeeps, canBetter } from "./cards.js?v=d24001758";
-import { hasCard, hasKeep } from "./levels.js?v=d24001758";
-import { MODES, needs, typesIn, familyOf, famsFor } from "./run.js?v=d24001758";
+import { mulberry32, hash } from "./pixels.js?v=d24002613";
+import { CARDS, KEEPS, CORNERS, FAMILIES, KINDS_OF_HURT, famsOf, bad, offerCards, offerKeeps, canBetter } from "./cards.js?v=d24002613";
+import { hasCard, hasKeep } from "./levels.js?v=d24002613";
+import { MODES, needs, typesIn, familyOf, famsFor } from "./run.js?v=d24002613";
 
 export const stream = (run, name) => mulberry32(hash(`${run.seed}/loot/${name}`));
 
@@ -71,7 +71,9 @@ export function keeps(run, name, tier, n = 3) {
   return out;
 }
 const GEAR = { crown: "crown", hat: "hat", veil: "veil", cloak: "cloak", bramblecape: "bramble-cape", mothcape: "moth-cape", toolbox: "gloves", oddgloves: "odd-gloves", slippers: "slippers" };
-export const worn = (run) => [...run.keeps.filter((k) => GEAR[k]).map((k) => GEAR[k]), ...(run.torch ? ["torch"] : [])];
+// What's on you. The torch isn't: it's in your hand or it's put away (inHand).
+export const worn = (run) => run.keeps.filter((k) => GEAR[k]).map((k) => GEAR[k]);
+export const inHand = (run) => (run ? [...(run.wear || []).filter((g) => g !== "torch"), ...(run.torch && run.torchUp ? ["torch"] : [])] : []);
 export const swaps = (run, id) => { const { slot } = KEEPS[id]; const old = slot && run.keeps.find((k) => KEEPS[k].slot === slot); return old ? KEEPS[old].name : ""; };
 export function takeKeep(run, id) {
   // One thing on your head, one on your back, one on your hands and one on your feet.

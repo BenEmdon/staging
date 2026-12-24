@@ -7,15 +7,15 @@
   The fights and everything about cards draw themselves (fights.js).
 */
 
-import { COMIC } from "./comic.js?v=d24001758";
-import { closeup, paint } from "./bust.js?v=d24001758";
-import { VERSION } from "./version.js?v=d24001758";
-import { Look } from "./look.js?v=d24001758";
-import * as S from "./story.js?v=d24001758";
-import * as F from "./fights.js?v=d24001758";
-import { PLACES, HOUR_WORD, ODD } from "./road.js?v=d24001758";
-import { T } from "./castle.js?v=d24001758";
-import * as Log from "./log.js?v=d24001758";
+import { COMIC } from "./comic.js?v=d24002613";
+import { closeup, paint } from "./bust.js?v=d24002613";
+import { VERSION } from "./version.js?v=d24002613";
+import { Look } from "./look.js?v=d24002613";
+import * as S from "./story.js?v=d24002613";
+import * as F from "./fights.js?v=d24002613";
+import { PLACES, HOUR_WORD, ODD } from "./road.js?v=d24002613";
+import { T } from "./castle.js?v=d24002613";
+import * as Log from "./log.js?v=d24002613";
 
 const Fights = F.Fights || F.default || F;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));

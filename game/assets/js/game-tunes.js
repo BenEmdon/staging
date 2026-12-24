@@ -10,9 +10,9 @@
   while here. In the game it does when it matters.
 */
 
-import { setUpPage, themeWatchers } from "./game/page.js?v=d24001758";
-import { Sound } from "./game/sound.js?v=d24001758";
-import { TUNES, JINGLES, tuneSteps } from "./game/tunes.js?v=d24001758";
+import { setUpPage, themeWatchers } from "./game/page.js?v=d24002613";
+import { Sound } from "./game/sound.js?v=d24002613";
+import { TUNES, JINGLES, tuneSteps } from "./game/tunes.js?v=d24002613";
 
 // A walk, for hearing how one tune gives way to the next: when, what's
 // happening, and what the game says.
@@ -92,7 +92,7 @@ setUpPage("tuning up", () => {
   let had = null; // what there was back then
   if (ages) fetch(new URL("./game/was/sound.js", import.meta.url), { method: "HEAD" }).then((x) => { ages.hidden = !x.ok; }).catch(() => {});
   const swapTo = async (old) => {
-    if (old && !was) { const m = await import("./game/was/sound.js?v=d24001758"); had = new Set((await import("./game/was/tunes.js?v=d24001758")).TUNE_IDS); for (const li of root.querySelectorAll("li[data-id]")) li.toggleAttribute("data-new", !had.has(li.dataset.id)); was = new m.Sound(); was.hold = 0.2; was.bridge = false; }
+    if (old && !was) { const m = await import("./game/was/sound.js?v=d24002613"); had = new Set((await import("./game/was/tunes.js?v=d24002613")).TUNE_IDS); for (const li of root.querySelectorAll("li[data-id]")) li.toggleAttribute("data-new", !had.has(li.dataset.id)); was = new m.Sound(); was.hold = 0.2; was.bridge = false; }
     const next = old ? was : fresh;
     if (next === sound) return;
     const again = walking.length > 0;

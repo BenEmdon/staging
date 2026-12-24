@@ -11,21 +11,21 @@
   it, kept in this browser and nowhere else.
 */
 
-import { Look } from "./look.js?v=d24001758";
-import * as E from "./events.js?v=d24001758";
-import { TOUCH, nameAt, chance } from "./touch.js?v=d24001758";
-import * as C from "./castle.js?v=d24001758";
-import { TOP, codeOf, readCode } from "./later.js?v=d24001758";
-import * as Levels from "./levels.js?v=d24001758";
-import * as Road from "./road.js?v=d24001758";
-import { FOES } from "./foes.js?v=d24001758";
-import * as Run from "./run.js?v=d24001758";
-import * as F from "./fights.js?v=d24001758";
-import * as Log from "./log.js?v=d24001758";
-import { MapView } from "./mapview.js?v=d24001758";
-import { CUTS, TITLE } from "./cuts.js?v=d24001758";
-import { UI } from "./ui.js?v=d24001758";
-import * as S from "./story.js?v=d24001758";
+import { Look } from "./look.js?v=d24002613";
+import * as E from "./events.js?v=d24002613";
+import { TOUCH, nameAt, chance } from "./touch.js?v=d24002613";
+import * as C from "./castle.js?v=d24002613";
+import { TOP, codeOf, readCode } from "./later.js?v=d24002613";
+import * as Levels from "./levels.js?v=d24002613";
+import * as Road from "./road.js?v=d24002613";
+import { FOES } from "./foes.js?v=d24002613";
+import * as Run from "./run.js?v=d24002613";
+import * as F from "./fights.js?v=d24002613";
+import * as Log from "./log.js?v=d24002613";
+import { MapView } from "./mapview.js?v=d24002613";
+import { CUTS, TITLE } from "./cuts.js?v=d24002613";
+import { UI } from "./ui.js?v=d24002613";
+import * as S from "./story.js?v=d24002613";
 
 const Fights = F.Fights || F.default || F;
 const { T, FACE } = C;
@@ -199,7 +199,7 @@ export class Game {
     const floors = {};
     for (const [name, p] of Object.entries(this.room.floors)) {
       floors[name] = {
-        foes: p.foes.map((f) => [f.gone ? 1 : 0, f.state === "asleep" ? 1 : 0, f.state === "lurk" ? 1 : 0]), things: p.things.map((o) => ({ open: o.open, lit: o.lit, off: o.off, roll: o.roll, turn: o.turn, used: o.used })),
+        foes: p.foes.map((f) => [f.gone ? 1 : 0, f.state === "asleep" ? 1 : 0, f.state === "lurk" ? 1 : 0]), things: p.things.map((o) => ({ open: o.open, lit: o.lit, off: o.off, roll: o.roll, turn: o.turn, used: o.used, locked: o.locked })),
         beasts: (p.animals || []).map((o) => [o.x, o.y, o.off ? 1 : 0]), links: Object.fromEntries(Object.entries(p.links).map(([k, l]) => [k, l.shut])), cart: p.cart ? [p.cart.x, p.cart.y, p.cart.at, p.cart.had] : undefined, grown: p.grown, lever: p.lever, opened: p.opened, gone: p.gone, smashed: p.smashed, done: p.done,
       };
     }
@@ -384,6 +384,7 @@ export class Game {
     if (p.beam) this.soon("beam");
     if (p.chimes) this.soon("chimes");
     if (p.t.some((r) => r.includes("p"))) this.soon("briar");
+    if (p.look === "temple-wardens" && next.type === "danger") this.soon("wardens");
     if (p.glim) this.soon(next.area === "dawnspire" ? "glim" : "candles");
     if (p.things.some((o) => o.name === "tray")) this.soon("tray");
     if (p.wet) this.soon("levers");
@@ -599,6 +600,8 @@ export class Game {
   unseenBy() {
     const r = this.run;
     if (!r) return 0;
+    // The Wardens were built to look for a light.
+    if (this.place.look === "temple-wardens") return ((r.wear || []).includes("slippers") ? 1 : 0) - (r.torch && r.torchUp ? 2 : 0);
     const odd = this.road && this.road.odd;
     const dark = this.place.under || this.place.hour === "night" || this.place.hour === "deep";
     const on = (id) => (r.wear || []).includes(id) || (r.keeps || []).includes(id);
@@ -606,7 +609,7 @@ export class Game {
   }
 
   // Dark enough to want a torch. Out in the light it puts itself away.
-  dim(p = this.place) { return !!(p.under || p.glim || p.look === "cellars" || ["night", "deep"].includes(p.hour) || p.things.some((o) => o.name === "torch-stand" && !o.lit)); }
+  dim(p = this.place) { return !!(p.under || p.glim || p.look === "cellars" || ["night", "deep", "gloom"].includes(p.hour) || p.things.some((o) => o.name === "torch-stand" && !o.lit)); }
 
   handTorch() { const r = this.run; if (r && r.torch) r.torchUp = this.dim() && !r.torchAway; }
 
@@ -1018,6 +1021,14 @@ export class Game {
     return out;
   }
 
+  // Seen by a Warden: the chest locks itself, and the next one along looks round.
+  tripped(f) {
+    const p = this.place, h = this.hero;
+    for (const o of p.things) if (o.vault && !o.open && !o.locked) { o.locked = true; this.noise("knock"); }
+    const next = p.foes.filter((o) => o !== f && !o.gone && o.still).sort((a, b) => away(a, h) - away(b, h))[0];
+    if (next) { next.face = next.dir = Math.abs(h.x - next.x) > Math.abs(h.y - next.y) ? (h.x > next.x ? "r" : "l") : h.y > next.y ? "d" : "u"; next.wait = 240; }
+  }
+
   // It walks over, the way they do.
   async caught(f) {
     this.busy = true;
@@ -1025,7 +1036,8 @@ export class Game {
     const h = this.hero;
     this.w.stats.seen += 1;
     if (this.tray) { this.tray = false; this.hero.held = null; this.noise("rattle"); this.ui.talk([[f, S.FINDS.drink]], { short: true }); await this.frames(50); }
-    const more = this.joiners(f);
+    const more = f.still ? [] : this.joiners(f);
+    if (f.still) this.tripped(f);
     for (const o of [f, ...more]) Object.assign(o, { state: "alert", go: 0, fx: o.x, fy: o.y });
     h.act = "startled";
     h.since = (this.tick * 1000) / 60;
@@ -1750,7 +1762,7 @@ export class Game {
   use(o) {
     if (!this.uses(o)) return;
     switch (o.name) {
-      case "chest": if (!o.open) this.openChest(o); break;
+      case "chest": if (o.locked) { this.noise("no"); this.ui.toast(S.FINDS.locked); } else if (!o.open) this.openChest(o); break;
       case "hum-chest": if (!o.open) this.humChest(o); break;
       case "torch": this.takeTorch(o); break;
       case "torch-stand": this.lightStand(o); break;
@@ -1840,6 +1852,7 @@ export class Game {
     if (!this.run.torch) { this.ui.toast("Cold. You'd need a flame."); return; }
     o.lit = true;
     this.run.torchUp = true;
+    this.ui.refresh();
     this.noise("wick");
     this.puff(o.x, o.y - 1, "#ffb04a", 14);
     // Down in the cellars, somebody was asleep behind that.
