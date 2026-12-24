@@ -17,10 +17,10 @@
   bag are always the same run.
 */
 
-import { mulberry32, hash } from "./pixels.js?v=d24065700";
-import { CARDS, BAGS, FAMILIES, answers } from "./cards.js?v=d24065700";
-import { FOES, WALKERS, TOWER, isDrawn, endsAt } from "./foes.js?v=d24065700";
-import { only } from "./later.js?v=d24065700";
+import { mulberry32, hash } from "./pixels.js?v=d24071448";
+import { CARDS, BAGS, FAMILIES, answers } from "./cards.js?v=d24071448";
+import { FOES, WALKERS, TOWER, isDrawn, endsAt } from "./foes.js?v=d24071448";
+import { only } from "./later.js?v=d24071448";
 
 export const ROAD = ["desert", "seaside", "forest", "field"];
 export const WAYS_IN = ["halls", "cellars"];
