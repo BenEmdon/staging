@@ -954,27 +954,3 @@ html[data-boot-hide] main {
 .music-btn[aria-pressed="true"] {
   box-shadow: inset 0 var(--px) 0 var(--key-shade);
 }
-
-
-/* Staging tenant only: the experiment badge. Same rules the blog
-   tenant carries in its own sheet; production never wears this. */
-.tag {
-  display: inline-block;
-  font-size: var(--text-caption);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent-color);
-  border: var(--px, 2px) solid var(--page-rule);
-  padding-inline: 1ch;
-}
-
-.tag-link {
-  color: inherit;
-  text-decoration: none;
-}
-.tag-link:hover,
-.tag-link:focus-visible {
-  background: none;
-  color: inherit;
-  text-decoration: none;
-}
