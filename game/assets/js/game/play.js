@@ -11,21 +11,22 @@
   it, kept in this browser and nowhere else.
 */
 
-import { Look } from "./look.js?v=d24002849";
-import * as E from "./events.js?v=d24002849";
-import { TOUCH, nameAt, chance } from "./touch.js?v=d24002849";
-import * as C from "./castle.js?v=d24002849";
-import { TOP, codeOf, readCode } from "./later.js?v=d24002849";
-import * as Levels from "./levels.js?v=d24002849";
-import * as Road from "./road.js?v=d24002849";
-import { FOES } from "./foes.js?v=d24002849";
-import * as Run from "./run.js?v=d24002849";
-import * as F from "./fights.js?v=d24002849";
-import * as Log from "./log.js?v=d24002849";
-import { MapView } from "./mapview.js?v=d24002849";
-import { CUTS, TITLE } from "./cuts.js?v=d24002849";
-import { UI } from "./ui.js?v=d24002849";
-import * as S from "./story.js?v=d24002849";
+import { ready as fetchMoment } from "./comic.js?v=d24004807";
+import { Look } from "./look.js?v=d24004807";
+import * as E from "./events.js?v=d24004807";
+import { TOUCH, nameAt, chance } from "./touch.js?v=d24004807";
+import * as C from "./castle.js?v=d24004807";
+import { TOP, codeOf, readCode } from "./later.js?v=d24004807";
+import * as Levels from "./levels.js?v=d24004807";
+import * as Road from "./road.js?v=d24004807";
+import { FOES } from "./foes.js?v=d24004807";
+import * as Run from "./run.js?v=d24004807";
+import * as F from "./fights.js?v=d24004807";
+import * as Log from "./log.js?v=d24004807";
+import { MapView } from "./mapview.js?v=d24004807";
+import { CUTS, TITLE } from "./cuts.js?v=d24004807";
+import { UI } from "./ui.js?v=d24004807";
+import * as S from "./story.js?v=d24004807";
 
 const Fights = F.Fights || F.default || F;
 const { T, FACE } = C;
@@ -82,6 +83,10 @@ export class Game {
   /* ---------- the title, and starting ---------- */
 
   title() {
+    // dawnspire.html?moment=tower goes straight to one of the big moments, then here.
+    const look = this.looked ? "" : new URLSearchParams(window.location.search).get("moment");
+    this.looked = true;
+    if (Object.hasOwn(S.PAGES, look || "")) { this.mode = "moment"; fetchMoment(look); this.page(look).then(() => this.title()); return; }
     this.mode = "title";
     this.halt();
     this.run = null;
@@ -1184,6 +1189,7 @@ export class Game {
     this.halt();
     await this.fadeTo(16);
     this.band("scene", null);
+    fetchMoment("tower"); // the next one's pictures
     await this.page("freed");
     this.band("scene", "lit");
     await this.page("tower");

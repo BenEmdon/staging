@@ -8,19 +8,19 @@
   noise and the numbers landing together.
 */
 
-import { over, FIRST, LAND } from "./over.js?v=d24002849";
-import { Fight, WEATHER } from "./fight.js?v=d24002849";
-import { Roof } from "./roof.js?v=d24002849";
-import * as K from "./cards.js?v=d24002849";
-import * as L from "./loot.js?v=d24002849";
-import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=d24002849";
-import { FOES } from "./foes.js?v=d24002849";
-import * as FX from "./effects.js?v=d24002849";
-import { found } from "./levels.js?v=d24002849";
-import * as Log from "./log.js?v=d24002849";
-import { FightView, layout, enough, roomy, hue } from "./fightview.js?v=d24002849";
-import { loadLook, want, picture, long, portrait, somebody, load } from "./figures.js?v=d24002849";
-import { kit, count, kick, Lean, tips, frame, sign, PAINT } from "./kit.js?v=d24002849";
+import { over, FIRST, LAND } from "./over.js?v=d24004807";
+import { Fight, WEATHER } from "./fight.js?v=d24004807";
+import { Roof } from "./roof.js?v=d24004807";
+import * as K from "./cards.js?v=d24004807";
+import * as L from "./loot.js?v=d24004807";
+import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=d24004807";
+import { FOES } from "./foes.js?v=d24004807";
+import * as FX from "./effects.js?v=d24004807";
+import { found } from "./levels.js?v=d24004807";
+import * as Log from "./log.js?v=d24004807";
+import { FightView, layout, enough, roomy, hue } from "./fightview.js?v=d24004807";
+import { loadLook, want, picture, long, portrait, somebody, load } from "./figures.js?v=d24004807";
+import { kit, count, kick, Lean, tips, frame, sign, PAINT } from "./kit.js?v=d24004807";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const el = (tag, cls = "", html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
