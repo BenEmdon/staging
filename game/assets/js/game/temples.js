@@ -11,7 +11,7 @@
   door opens (stop.fires in road.js). Otherwise they aren't there.
 */
 
-import { WARDENS, WARDEN_NAMES } from "./wardens.js?v=d24004807";
+import { WARDENS, WARDEN_NAMES } from "./wardens.js?v=d24010117";
 
 const P = (name, x, y, w = 1, h = 1, more = {}) => ({ name, x, y, w, h, ...more });
 const flat = { flat: true };

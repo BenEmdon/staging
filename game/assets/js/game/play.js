@@ -11,22 +11,23 @@
   it, kept in this browser and nowhere else.
 */
 
-import { ready as fetchMoment } from "./comic.js?v=d24004807";
-import { Look } from "./look.js?v=d24004807";
-import * as E from "./events.js?v=d24004807";
-import { TOUCH, nameAt, chance } from "./touch.js?v=d24004807";
-import * as C from "./castle.js?v=d24004807";
-import { TOP, codeOf, readCode } from "./later.js?v=d24004807";
-import * as Levels from "./levels.js?v=d24004807";
-import * as Road from "./road.js?v=d24004807";
-import { FOES } from "./foes.js?v=d24004807";
-import * as Run from "./run.js?v=d24004807";
-import * as F from "./fights.js?v=d24004807";
-import * as Log from "./log.js?v=d24004807";
-import { MapView } from "./mapview.js?v=d24004807";
-import { CUTS, TITLE } from "./cuts.js?v=d24004807";
-import { UI } from "./ui.js?v=d24004807";
-import * as S from "./story.js?v=d24004807";
+import { ready as fetchMoment } from "./comic.js?v=d24010117";
+import { Look } from "./look.js?v=d24010117";
+import * as E from "./events.js?v=d24010117";
+import { TOUCH, nameAt, chance } from "./touch.js?v=d24010117";
+import * as C from "./castle.js?v=d24010117";
+import { TOP, codeOf, readCode } from "./later.js?v=d24010117";
+import * as Levels from "./levels.js?v=d24010117";
+import * as Road from "./road.js?v=d24010117";
+import { FOES } from "./foes.js?v=d24010117";
+import * as Run from "./run.js?v=d24010117";
+import * as F from "./fights.js?v=d24010117";
+import * as Log from "./log.js?v=d24010117";
+import { MapView } from "./mapview.js?v=d24010117";
+import { CUTS, TITLE } from "./cuts.js?v=d24010117";
+import { STAGE } from "./backs.js?v=d24010117";
+import { UI } from "./ui.js?v=d24010117";
+import * as S from "./story.js?v=d24010117";
 
 const Fights = F.Fights || F.default || F;
 const { T, FACE } = C;
@@ -262,6 +263,7 @@ export class Game {
 
   // Everything that has to be put straight when the floor changes.
   settle() {
+    if (this.stop && this.place && STAGE.want) STAGE.want(this.stop.area, this.sky()); // where a fight in here would be
     const h = this.hero;
     Object.assign(h, { go: 0, fx: h.x, fy: h.y, act: null, held: null, since: 0 });
     this.halt();
@@ -1143,7 +1145,7 @@ export class Game {
   }
 
   // What it's like in here: a fight has the same light and the same weather.
-  sky() { const p = this.place; const under = !!p.under || p.look === "inside" || C.INSIDE.has(p.look); return { weather: under ? "" : p.weather || "", hour: p.hour || this.stop.hour || "day", under, dark: !!p.dark, way: p.way }; }
+  sky() { const p = this.place; const under = !!p.under || p.look === "inside" || C.INSIDE.has(p.look); return { weather: under ? "" : p.weather || "", hour: p.hour || this.stop.hour || "day", under, dark: !!p.dark, way: p.way, look: p.look }; }
 
   async boss(f) {
     if (this.busy) return;
@@ -1232,12 +1234,14 @@ export class Game {
         if (x !== f.x || y !== f.y) Object.assign(f, { dir: C.dirTo(f, [x, y]), fx: f.x, fy: f.y, x, y, pace: h.pace, go: h.pace });
       }
     }
+    // The ones who used to chase you put their heads down as you go by.
+    for (const o of p.things) if (o.name === "warden" && !o.met && Math.abs(h.y - o.y) < 2) { o.met = this.tick; this.noise("stonetap"); }
     const L = S.HOMEWARD;
     if (f.told < L.length && up >= L[f.told][0] && !this.ui.speech) {
       this.ui.talk([[f, L[f.told][1]]]);
       f.told += 1;
-      if (f.told === 2) this.noise("rustle");
-      if (f.told === 3) this.band("energy", 0);
+      if (f.told === 3) this.noise("rustle");
+      if (f.told === 4) this.band("energy", 0);
       if (f.told === L.length) { f.stay = true; f.dir = "d"; }
     }
     if (f.stay && !f.off && h.y < f.y - 6) { f.off = true; this.band("scene", null); this.ui.toast(S.HOMEWARD_STILL); }

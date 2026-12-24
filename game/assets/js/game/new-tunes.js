@@ -7,7 +7,7 @@
   hang on over the beat, and don't say every bar the same way.
 */
 
-import { stroll, pad, under, thread, answer, play } from "./score.js?v=d24004807";
+import { stroll, pad, under, thread, answer, play } from "./score.js?v=d24010117";
 
 const friend = (lo, hi) => thread(lo, hi);
 

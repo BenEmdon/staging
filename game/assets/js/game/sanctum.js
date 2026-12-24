@@ -7,10 +7,10 @@
   All of it's laid once for a room and kept. Nothing here is in your way:
   it's on the walls, or it's flat, or it's a pillar the map already had.
 */
-import { spare } from "./slack.js?v=d24004807";
-import { bayer } from "./places.js?v=d24004807";
-import { T } from "./castle.js?v=d24004807";
-import { chance as grain } from "./touch.js?v=d24004807";
+import { spare } from "./slack.js?v=d24010117";
+import { bayer } from "./places.js?v=d24010117";
+import { T } from "./castle.js?v=d24010117";
+import { chance as grain } from "./touch.js?v=d24010117";
 
 const make = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 const kept = new Map();
@@ -84,7 +84,8 @@ function plate(x, cx, cy) {
 }
 // From under each one, square across to the way up, and on to the door. In squares of the map.
 function lines(p) {
-  const main = p.exits[0], m = main.x + ((main.w || 1) - 1) / 2;
+  const main = p.exits[0]; if (!main) return [];
+  const m = main.x + ((main.w || 1) - 1) / 2;
   return p.foes.filter((f) => f.still).map((f) => { const [x, y] = f.home, q = m + (x < m ? -1.45 : 1.45); return [[x, y], [q, y], [q, 1.6]]; }).filter((L) => L[0][1] > 2);
 }
 // The light going along them, a beat at a time. Whoever draws the dark wants to know where it is.

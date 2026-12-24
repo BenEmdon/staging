@@ -7,15 +7,14 @@
   The fights and everything about cards draw themselves (fights.js).
 */
 
-import { COMIC } from "./comic.js?v=d24004807";
-import { closeup, paint } from "./bust.js?v=d24004807";
-import { VERSION } from "./version.js?v=d24004807";
-import { Look } from "./look.js?v=d24004807";
-import * as S from "./story.js?v=d24004807";
-import * as F from "./fights.js?v=d24004807";
-import { PLACES, HOUR_WORD, ODD } from "./road.js?v=d24004807";
-import { T } from "./castle.js?v=d24004807";
-import * as Log from "./log.js?v=d24004807";
+import { closeup, paint } from "./bust.js?v=d24010117";
+import { VERSION } from "./version.js?v=d24010117";
+import { Look } from "./look.js?v=d24010117";
+import * as S from "./story.js?v=d24010117";
+import * as F from "./fights.js?v=d24010117";
+import { PLACES, HOUR_WORD, ODD } from "./road.js?v=d24010117";
+import { T } from "./castle.js?v=d24010117";
+import * as Log from "./log.js?v=d24010117";
 
 const Fights = F.Fights || F.default || F;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -219,14 +218,14 @@ export class UI {
       if (page && this.said !== g.cut.panel && g.cut.age > 6) {
         this.said = g.cut.panel;
         const { words, says } = page[g.cut.panel - 1];
-        this.el.words.hidden = !words && !says; this.el.words.classList.toggle("dw-words--full", !!COMIC[g.cut.page]);
+        this.el.words.hidden = !words && !says;
         this.el.words.innerHTML = words ? `<span>${esc(words)}</span>` : says ? `<b>${esc(S.NAMES[says[0]] || "")}</b><span>${esc(says[1])}</span>` : "";
         if (words || says) this.speakUp(words || says[1]);
       }
       const each = w && w.length > 2 ? 116 : 90;
       const n = w ? Math.min(w.length, Math.floor((g.cut.age - 40) / each) + 1) : 0;
       if (!page && n !== this.said) { this.said = n; this.el.words.hidden = n < 1; if (n > 0) { this.el.words.innerHTML = w.slice(w.length > 2 ? n - 1 : 0, n).map((t) => `<span>${esc(t)}</span>`).join(""); this.speakUp(w[n - 1]); } }
-    } else { this.said = -1; this.el.words.classList.remove("dw-words--full"); if (!this.el.words.hidden) this.el.words.hidden = true; if (!this.el.titled.hidden) this.el.titled.hidden = true; }
+    } else { this.said = -1; if (!this.el.words.hidden) this.el.words.hidden = true; if (!this.el.titled.hidden) this.el.titled.hidden = true; }
   }
 
   // What's through each way out, when there's more than one.

@@ -8,16 +8,16 @@
   changing one never shifts the others.
 */
 
-import { mulberry32, hash } from "./pixels.js?v=d24004807";
-import * as R from "./rooms.js?v=d24004807";
-import { tidy, bare, dress, OX, OY } from "./castle.js?v=d24004807";
-import { shape } from "./shape.js?v=d24004807";
-import { turnsOf, SIGHT } from "./wardens.js?v=d24004807";
-import { party, FIGHTS, TORCH_AT, LAST } from "./run.js?v=d24004807";
-import { FOES, lastOne } from "./foes.js?v=d24004807";
-import { CAMPS, PASSING, ODDITIES, EVENTS } from "./events.js?v=d24004807";
-import { only } from "./later.js?v=d24004807";
-import { footing, settle } from "./footing.js?v=d24004807";
+import { mulberry32, hash } from "./pixels.js?v=d24010117";
+import * as R from "./rooms.js?v=d24010117";
+import { tidy, bare, dress, OX, OY } from "./castle.js?v=d24010117";
+import { shape } from "./shape.js?v=d24010117";
+import { turnsOf, SIGHT } from "./wardens.js?v=d24010117";
+import { party, FIGHTS, TORCH_AT, LAST } from "./run.js?v=d24010117";
+import { FOES, lastOne } from "./foes.js?v=d24010117";
+import { CAMPS, PASSING, ODDITIES, EVENTS } from "./events.js?v=d24010117";
+import { only } from "./later.js?v=d24010117";
+import { footing, settle } from "./footing.js?v=d24010117";
 
 export const stream = (seed, name) => mulberry32(hash(`${seed}/${name}`));
 
@@ -387,6 +387,14 @@ export function* roomSlowly(run, road, stop) {
   if (road.odd === "asleep") for (const f of Object.values(floors)) f.foes.forEach((o, i) => { if (!o.boss && !o.still && o.state === "round" && (i + stop.row) % 2 === 0 && !inTheWay(f, o)) { o.state = "asleep"; } });
   if (stop.type === "danger" && road.odd === "washing") sheets(main, rng);
   if (stop.type === "danger" && road.odd === "goose" && !main.animals) { const at = spotFor(main, rng, 1, 1); if (at) main.animals = [{ who: "goose", x: at[0], y: at[1], fx: at[0], fy: at[1], go: 0, dir: "d", wait: 40 }]; }
+  // The tower's lit, so the Wardens have come out to see you off. One each side, three times.
+  if (stop.type === "homeward") for (let y = main.h - 6, n = 0; y > main.h - 18 && n < 3; y -= 1) {
+    const mid = main.t[y].indexOf(":"), free = (x) => main.t[y][x] === "." && !main.things.some((o) => o.x <= x && x < o.x + (o.w || 1) && o.y <= y && y < o.y + (o.h || 1));
+    const two = [-1, 1].map((d) => [4, 3, 5].map((q) => mid + q * d).find(free));
+    if (mid < 0 || two.includes(undefined)) continue;
+    two.forEach((x, k) => { main.things.push({ name: "warden", kind: n, side: k ? "l" : "r", x, y, w: 1, h: 1 }); main.t[y][x] = "X"; });
+    n += 1; y -= 2;
+  }
   // Something odd, lying about. It wasn't there yesterday.
   if (stop.odd) { const at = sideOf(main, stream(seed, `odd/${stop.id}`)); if (at) { main.things.push({ name: "odd", id: stop.odd, pic: EVENTS[stop.odd].pic, x: at[0], y: at[1], w: 1, h: 1 }); main.t[at[1]][at[0]] = "X"; } }
   if (stop.holy) { const at = sideOf(main, stream(seed, `holy/${stop.id}`)); if (at) main.people.push({ who: "lampsister", x: at[0], y: at[1], dir: "d", rest: "d" }); }
