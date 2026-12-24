@@ -6,19 +6,19 @@
   nothing here changes when it does.
 */
 
-import { Surface, paint, tables, IDX, bayer } from "./pixels.js?v=d24011624";
-import { draw, drawPal, PALS } from "./beasts.js?v=d24011624";
-import { drawSmall, setHero } from "./people.js?v=d24011624";
-import { thing, panel } from "./pictures.js?v=d24011624";
-import { CARDS } from "./cards.js?v=d24011624";
-import { small, WORK } from "./icons.js?v=d24011624";
+import { Surface, paint, tables, IDX, bayer } from "./pixels.js?v=d24012603";
+import { draw, drawPal, PALS } from "./beasts.js?v=d24012603";
+import { drawSmall, setHero } from "./people.js?v=d24012603";
+import { thing, panel } from "./pictures.js?v=d24012603";
+import { CARDS } from "./cards.js?v=d24012603";
+import { small, WORK } from "./icons.js?v=d24012603";
 
 let Look = null;
 let backdrop = null; // the old painted places, until the new ones land
 export async function loadLook() {
   if (Look !== null) return;
-  try { ({ backdrop } = await import("./scenes.js?v=d24011624")); } catch { backdrop = null; }
-  try { const m = await import("./look.js?v=d24011624"); Look = m.Look || m; if (Look.load) await Look.load(); await import("./stages.js?v=d24011624"); if (Look.want) await Look.want(["wee/cat"]); } catch { Look = false; }
+  try { ({ backdrop } = await import("./scenes.js?v=d24012603")); } catch { backdrop = null; }
+  try { const m = await import("./look.js?v=d24012603"); Look = m.Look || m; if (Look.load) await Look.load(); await import("./stages.js?v=d24012603"); if (Look.want) await Look.want(["wee/cat"]); } catch { Look = false; }
 }
 const has = (name) => !!Look && (Look.has ? Look.has(name) : true);
 
@@ -151,7 +151,7 @@ export function one(ctx, o, x, y) {
   if (has(name)) {
     ctx.save();
     ctx.globalAlpha = alpha * (1 - gone);
-    Look.draw(ctx, name, Math.round(x), Math.round(y), { act, t, flash: tint ? (tint === "ink" ? "dark" : kind === "foe" ? "white" : "hit") : null, gear: o.gear, neck: o.neck, charging: o.charging, mad: o.mad, state: o.state });
+    Look.draw(ctx, name, Math.round(x), Math.round(y), { act, t, flash: tint ? (tint === "ink" ? "dark" : tint === "glass" ? "glass" : kind === "foe" ? "white" : "hit") : null, gear: o.gear, neck: o.neck, charging: o.charging, mad: o.mad, state: o.state });
     ctx.restore();
     return Look.size ? Look.size(name).h : 110;
   }
