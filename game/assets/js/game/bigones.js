@@ -6,8 +6,8 @@
   on top of the fight. t runs 0 to 1, and it lands at 0.47, when the picture
   shakes and the numbers come up.
 */
-import { fill, soft } from "./dots.js?v=d24071448";
-import { grain } from "./places.js?v=d24071448";
+import { fill, soft } from "./dots.js?v=d24102012";
+import { grain } from "./places.js?v=d24102012";
 
 export const BIG = { landlord: "claw", tangle: "root", captain: "sword", undertow: "wave", pondman: "hill" };
 const part = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
