@@ -7,21 +7,21 @@
   somebody's looking, the wind, the tide, and the way you're going.
 */
 
-import { spare, rehearse } from "./slack.js?v=d24060500";
-import { closeup } from "./bust.js?v=d24060500";
-import { Look } from "./look.js?v=d24060500";
-import { LOOKS } from "./ground.js?v=d24060500";
-import { Sheet, bayer, swell, stone, roof, slot } from "./places.js?v=d24060500";
-import * as In from "./indoors.js?v=d24060500";
-import { inHand } from "./loot.js?v=d24060500";
-import { shade } from "./shadow.js?v=d24060500";
-import { guard } from "./guard.js?v=d24060500";
-import * as San from "./sanctum.js?v=d24060500";
-import * as Hedge from "./hedge.js?v=d24060500";
-import * as Stand from "./stand.js?v=d24060500";
-import * as Glow from "./glow.js?v=d24060500";
-import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=d24060500";
-import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=d24060500";
+import { spare, rehearse } from "./slack.js?v=d24062010";
+import { closeup } from "./bust.js?v=d24062010";
+import { Look } from "./look.js?v=d24062010";
+import { LOOKS } from "./ground.js?v=d24062010";
+import { Sheet, bayer, swell, stone, roof, slot } from "./places.js?v=d24062010";
+import * as In from "./indoors.js?v=d24062010";
+import { inHand } from "./loot.js?v=d24062010";
+import { shade } from "./shadow.js?v=d24062010";
+import { guard } from "./guard.js?v=d24062010";
+import * as San from "./sanctum.js?v=d24062010";
+import * as Hedge from "./hedge.js?v=d24062010";
+import * as Stand from "./stand.js?v=d24062010";
+import * as Glow from "./glow.js?v=d24062010";
+import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=d24062010";
+import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=d24062010";
 
 // Ground painted past the edge of the map, for windows wider than a room.
 // Mist in the same dots as everything else, thinner towards its edges.
@@ -98,6 +98,7 @@ const LINK = { ladder: "ladder", roof: "buried-roof", door: "door", well: "well"
 const keep = (p, key, value) => Object.defineProperty(p, key, { value, enumerable: false, configurable: true, writable: true });
 
 const LAPS = [0.3, 0.7, 1.1, 1.5]; // how far up the sand the sea gets between waves
+let eyes = null; // the ring closing, one for each step
 const dusk = []; // the dark coming in, a dot at a time
 
 export class MapView {
@@ -399,7 +400,7 @@ export class MapView {
     this.halo(p, tick);
     this.wind(p, tick);
     this.air(g, p, tick);
-    this.fade(g.fade || 0);
+    if (g.fade > 0) { const [a, b] = g.eye || g.heroAt(); this.iris(g.fade, Math.round(a - cx + 8), Math.round(b - cy - 4)); }
   }
 
   // Walking from one room up into the next: the one you're leaving, still
@@ -946,7 +947,20 @@ export class MapView {
     if (p.hour === "night" && p.look !== "seaside") for (let i = 0; i < 9; i += 1) { const [x, y] = drift(i, 0.05, 0.02, 18); if ((tick + i * 37) % 190 < 110) { ctx.fillStyle = "#ffe98a"; ctx.fillRect(x, y, 1, 1); } }
   }
 
-  // In and out of black, in squares and not in fog.
+  // From one place to the next, the dark comes in from the edges to whoever it's about, and goes out again the same way.
+  iris(n, x, y) {
+    const { ctx, w, h } = this, D = "#0b0a14", X = Math.max(0, Math.min(w, x)), Y = Math.max(0, Math.min(h, y));
+    if (n >= 16) { ctx.fillStyle = D; ctx.fillRect(0, 0, w, h); return; }
+    if (!eyes || eyes.w !== w || eyes.h !== h) eyes = { w, h, at: [] };
+    if (!eyes.at[n]) { // one quarter of it, and the other three are the same turned over
+      const c = document.createElement("canvas"); c.width = w; c.height = h; const k = c.getContext("2d"), I = k.createImageData(w, h), d = new Uint32Array(I.data.buffer), band = 54, R = (1 - n / 16) ** 1.35 * (Math.hypot(w, h) * 0.72 + band) - band * 0.3;
+      for (let j = 0; j < h; j += 1) for (let i = 0; i < w; i += 1) if ((Math.sqrt(i * i + j * j) - R) / band * 16 > bayer(i, j)) d[j * w + i] = 0xff140a0b;
+      k.putImageData(I, 0, 0); eyes.at[n] = c;
+    }
+    for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { ctx.save(); ctx.translate(X, Y); ctx.scale(a, b); ctx.drawImage(eyes.at[n], 0, 0); ctx.restore(); }
+  }
+
+  // In and out of black, in squares and not in fog. For a picture with the whole screen to itself.
   fade(n) {
     if (n <= 0) return;
     const { ctx, w, h } = this;

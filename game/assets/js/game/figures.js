@@ -6,19 +6,20 @@
   nothing here changes when it does.
 */
 
-import { Surface, paint, tables, IDX, bayer } from "./pixels.js?v=d24060500";
-import { draw, drawPal, PALS } from "./beasts.js?v=d24060500";
-import { drawSmall, setHero } from "./people.js?v=d24060500";
-import { thing, panel } from "./pictures.js?v=d24060500";
-import { CARDS } from "./cards.js?v=d24060500";
-import { small, WORK } from "./icons.js?v=d24060500";
+import { BIG, bigOne } from "./bigones.js?v=d24062010";
+import { Surface, paint, tables, IDX, bayer } from "./pixels.js?v=d24062010";
+import { draw, drawPal, PALS } from "./beasts.js?v=d24062010";
+import { drawSmall, setHero } from "./people.js?v=d24062010";
+import { thing, panel } from "./pictures.js?v=d24062010";
+import { CARDS } from "./cards.js?v=d24062010";
+import { small, WORK } from "./icons.js?v=d24062010";
 
 let Look = null;
 let backdrop = null; // the old painted places, until the new ones land
 export async function loadLook() {
   if (Look !== null) return;
-  try { ({ backdrop } = await import("./scenes.js?v=d24060500")); } catch { backdrop = null; }
-  try { const m = await import("./look.js?v=d24060500"); Look = m.Look || m; if (Look.load) await Look.load(); await import("./stages.js?v=d24060500"); if (Look.want) await Look.want(["wee/cat"]); } catch { Look = false; }
+  try { ({ backdrop } = await import("./scenes.js?v=d24062010")); } catch { backdrop = null; }
+  try { const m = await import("./look.js?v=d24062010"); Look = m.Look || m; if (Look.load) await Look.load(); await import("./stages.js?v=d24062010"); if (Look.want) await Look.want(["wee/cat"]); } catch { Look = false; }
 }
 const has = (name) => !!Look && (Look.has ? Look.has(name) : true);
 
@@ -72,10 +73,10 @@ const seg = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 export async function want(who, foes = [], area = "") {
   await loadLook();
   if (!Look || !Look.want) return;
-  const names = foes.map(artName);
+  const names = [...foes.map(artName), ...foes.filter((id) => BIG[id]).map((id) => `big/${BIG[id]}`)];
   const ready = Promise.all([Look.want(names), area && Look.wantBack ? Look.wantBack(area) : 0]);
   try { await Promise.race([ready, new Promise((r) => { setTimeout(r, 2000); })]); } catch { /* the stand-ins will do */ }
-  if (Look.flashes) Look.flashes(names);
+  if (Look.flashes) Look.flashes(names.filter((n) => n[0] === "w"));
 }
 
 // How long each act runs, in ms, and what the old drawings make of it.
@@ -219,6 +220,7 @@ export function picture(id) { // "card:match", "keep:mug", "type:fire", "small:s
 }
 // Somebody's portrait for a sheet, standing still.
 export function portrait(o, w, h) { const c = make(w, h); const x = c.getContext("2d"); one(x, { act: "idle", t: 0, ...o }, w / 2, h - 4); return c; }
+export const bigUlt = (ctx, id, o) => bigOne(ctx, id, Look, o);
 export async function load(names) { try { if (Look && Look.want) await Look.want(names); } catch { /* a stand-in will do */ } }
 // Somebody from the map, or from the talking scenes, by their name in the atlas.
 export function somebody(name) {

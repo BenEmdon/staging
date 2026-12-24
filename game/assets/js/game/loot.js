@@ -5,10 +5,10 @@
   these, so what the test players win is what you win.
 */
 
-import { mulberry32, hash } from "./pixels.js?v=d24060500";
-import { CARDS, KEEPS, CORNERS, FAMILIES, KINDS_OF_HURT, famsOf, bad, offerCards, offerKeeps, canBetter } from "./cards.js?v=d24060500";
-import { hasCard, hasKeep } from "./levels.js?v=d24060500";
-import { MODES, needs, typesIn, familyOf, famsFor } from "./run.js?v=d24060500";
+import { mulberry32, hash } from "./pixels.js?v=d24062010";
+import { CARDS, KEEPS, CORNERS, FAMILIES, KINDS_OF_HURT, famsOf, bad, offerCards, offerKeeps, canBetter } from "./cards.js?v=d24062010";
+import { hasCard, hasKeep } from "./levels.js?v=d24062010";
+import { MODES, needs, typesIn, familyOf, famsFor } from "./run.js?v=d24062010";
 
 export const stream = (run, name) => mulberry32(hash(`${run.seed}/loot/${name}`));
 

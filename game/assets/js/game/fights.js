@@ -8,20 +8,20 @@
   noise and the numbers landing together.
 */
 
-import { over, FIRST, LAND } from "./over.js?v=d24060500";
-import { Fight, WEATHER } from "./fight.js?v=d24060500";
-import { Roof } from "./roof.js?v=d24060500";
-import * as K from "./cards.js?v=d24060500";
-import * as L from "./loot.js?v=d24060500";
-import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=d24060500";
-import { FOES } from "./foes.js?v=d24060500";
-import { STAGE } from "./backs.js?v=d24060500";
-import * as FX from "./effects.js?v=d24060500";
-import { found } from "./levels.js?v=d24060500";
-import * as Log from "./log.js?v=d24060500";
-import { FightView, layout, enough, roomy, hue } from "./fightview.js?v=d24060500";
-import { loadLook, want, picture, long, portrait, somebody, load } from "./figures.js?v=d24060500";
-import { kit, count, kick, Lean, tips, frame, sign, PAINT } from "./kit.js?v=d24060500";
+import { over, FIRST, LAND } from "./over.js?v=d24062010";
+import { Fight, WEATHER } from "./fight.js?v=d24062010";
+import { Roof } from "./roof.js?v=d24062010";
+import * as K from "./cards.js?v=d24062010";
+import * as L from "./loot.js?v=d24062010";
+import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=d24062010";
+import { FOES } from "./foes.js?v=d24062010";
+import { STAGE } from "./backs.js?v=d24062010";
+import * as FX from "./effects.js?v=d24062010";
+import { found } from "./levels.js?v=d24062010";
+import * as Log from "./log.js?v=d24062010";
+import { FightView, layout, enough, roomy, hue } from "./fightview.js?v=d24062010";
+import { loadLook, want, picture, long, portrait, somebody, load } from "./figures.js?v=d24062010";
+import { kit, count, kick, Lean, tips, frame, sign, PAINT } from "./kit.js?v=d24062010";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const el = (tag, cls = "", html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
@@ -635,7 +635,7 @@ class Screen {
     this.pause = 0;
     this.picked = -1;
     this.later = [];
-    this.m = { foes: [], pals: [], hp: run.hp, max: run.max, block: 0, me: { ...fight.me, energy: 0 }, target: fight.target, traps: [], fx: [], floats: [], beams: [], sparks: [], shake: 0, hurt: 0, white: 0, ult: null, anim: null, who: run.who, gear: L.inHand(run), neck: run.neck, area, sky, boss: !!boss, dark: 1, water: 0 };
+    this.m = { foes: [], pals: [], hp: run.hp, max: run.max, block: 0, me: { ...fight.me, energy: 0 }, target: fight.target, traps: [], fx: [], floats: [], beams: [], sparks: [], shake: 0, hurt: 0, white: 0, ult: null, anim: null, who: run.who, gear: L.inHand(run), neck: run.neck, area, sky, boss: !!boss, dark: 1, shut: true, water: 0 };
     hang(this.root);
     this.fit();
     this.see(fight.log[0] && fight.log[0].now);
@@ -928,12 +928,12 @@ class Screen {
     const { m } = this;
     this.tick += 1;
     if (this.pause > 0) { this.pause -= this.rush ? 3 : 1; if (this.tick % 4) return; } // the big ones hang for a moment
-    if (m.dark > 0) m.dark = Math.max(0, m.dark - 0.05);
+    if (m.dark > 0) { m.dark = Math.max(0, m.dark - (m.shut ? 0.035 : 0.05)); if (m.shut) this.e.plates.style.visibility = m.dark ? "hidden" : ""; if (!m.dark) m.shut = false; }
     for (const k of ["shake", "hurt", "white"]) if (m[k] > 0) m[k] -= 1;
     const age = (o) => { if (o.anim && (o.anim.age += 1) * 16.67 >= o.anim.long) o.anim = o.anim.keep ? { ...o.anim, age: o.anim.age - 1 } : null; };
     age(m);
     for (const o of [...m.foes, ...m.pals]) { age(o); if (o.dying) o.gone = Math.min(1, (o.gone || 0) + (o.id === "firstwarden" ? 1 / 126 : 0.035)); }
-    if (m.ult && (m.ult.age += 1) >= m.ult.for) m.ult = null;
+    if (m.ult) { m.ult.age += 1; this.e.plates.style.visibility = m.ult.age < 97 ? "hidden" : ""; if (m.ult.age >= m.ult.for) m.ult = null; } // nobody's reading signs just now
     m.fx = m.fx.filter((e) => (e.age += 1) < e.for);
     m.floats = m.floats.filter((e) => (e.age += 1) < e.for);
     m.beams = m.beams.filter((b) => (b.left -= 1) > 0);
@@ -1228,7 +1228,7 @@ class Screen {
       case "run": noise("jump"); return 10;
       case "fled": noise("farsteps"); m.anim = { act: "hurt", age: 0, long: 700, keep: true }; return 26;
       case "won": noise("won"); mine("win"); m.anim.keep = true; for (let i = 0; i < 3; i += 1) this.after(i * 10 + 1, () => this.spray(me.x + i * 14, me.top, 24, ["gold4", "bone4", "ember3", "leaf4"], { speed: 1.8, up: 1.6, life: 50 })); return 54;
-      case "lost": noise("out"); mine("fall"); m.anim.keep = true; m.hurt = 20; this.after(30, () => { m.dark = 1.6; }); return 80;
+      case "lost": noise("out"); mine("fall"); m.anim.keep = true; m.hurt = 20; this.after(30, () => { m.dark = 1.6; m.shut = false; }); return 80;
       case "end": noise("theirturn"); m.lit = false; m.gear = L.inHand(this.run); return 5;
       default: return 0;
     }

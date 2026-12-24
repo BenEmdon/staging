@@ -8,7 +8,7 @@
   starts, and `more` is who joins in when it's going badly.
 */
 
-import { song, jingle, play, pad, bass, under, same, thread, answer, beat, sizes } from "./score.js?v=d24060500";
+import { song, jingle, play, pad, bass, under, same, thread, answer, beat, sizes } from "./score.js?v=d24062010";
 
 const low = (text) => text.replace(/([a-g][#b]?)(\d)\//g, (m, n, o) => `${n}${Number(o) - 1}/`);
 const LOW = { lo: 36, hi: 50 };

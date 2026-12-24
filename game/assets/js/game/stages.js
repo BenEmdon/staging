@@ -8,8 +8,8 @@
   whatever moves is drawn on top, a few dots at a time.
 */
 
-import { STAGE } from "./backs.js?v=d24060500";
-import { bayer, grain } from "./places.js?v=d24060500";
+import { STAGE } from "./backs.js?v=d24062010";
+import { bayer, grain } from "./places.js?v=d24062010";
 
 // inside: no weather gets in. dim: painted dark already. rim: how far over the ground the sky stops. fires: where a bowl of fire stands. sky: colours of its own by day.
 export const STAGES = {

@@ -11,23 +11,23 @@
   it, kept in this browser and nowhere else.
 */
 
-import { ready as fetchMoment } from "./comic.js?v=d24060500";
-import { Look } from "./look.js?v=d24060500";
-import * as E from "./events.js?v=d24060500";
-import { TOUCH, nameAt, chance } from "./touch.js?v=d24060500";
-import * as C from "./castle.js?v=d24060500";
-import { TOP, codeOf, readCode } from "./later.js?v=d24060500";
-import * as Levels from "./levels.js?v=d24060500";
-import * as Road from "./road.js?v=d24060500";
-import { FOES } from "./foes.js?v=d24060500";
-import * as Run from "./run.js?v=d24060500";
-import * as F from "./fights.js?v=d24060500";
-import * as Log from "./log.js?v=d24060500";
-import { MapView } from "./mapview.js?v=d24060500";
-import { CUTS, TITLE } from "./cuts.js?v=d24060500";
-import { STAGE } from "./backs.js?v=d24060500";
-import { UI } from "./ui.js?v=d24060500";
-import * as S from "./story.js?v=d24060500";
+import { ready as fetchMoment } from "./comic.js?v=d24062010";
+import { Look } from "./look.js?v=d24062010";
+import * as E from "./events.js?v=d24062010";
+import { TOUCH, nameAt, chance } from "./touch.js?v=d24062010";
+import * as C from "./castle.js?v=d24062010";
+import { TOP, codeOf, readCode } from "./later.js?v=d24062010";
+import * as Levels from "./levels.js?v=d24062010";
+import * as Road from "./road.js?v=d24062010";
+import { FOES } from "./foes.js?v=d24062010";
+import * as Run from "./run.js?v=d24062010";
+import * as F from "./fights.js?v=d24062010";
+import * as Log from "./log.js?v=d24062010";
+import { MapView } from "./mapview.js?v=d24062010";
+import { CUTS, TITLE } from "./cuts.js?v=d24062010";
+import { STAGE } from "./backs.js?v=d24062010";
+import { UI } from "./ui.js?v=d24062010";
+import * as S from "./story.js?v=d24062010";
 
 const Fights = F.Fights || F.default || F;
 const { T, FACE } = C;
@@ -1132,7 +1132,9 @@ export class Game {
     Log.seen(all.flatMap((o) => o.party), how);
     this.band("scene", null);
     await this.frames(18);
+    this.eye = [(f.x + this.hero.x) * 8, (f.y + this.hero.y) * 8 - 6]; // it closes on the two of you
     await this.fadeTo(16);
+    this.eye = null;
     this.band("scene", f.boss ? "boss" : this.tuneName());
     if (!f.boss) this.band("heat", 1);
     this.ui.quietly(true);
@@ -1356,7 +1358,7 @@ export class Game {
 
   update() {
     this.tick += 1;
-    if (this.fadeGoal !== undefined && this.fade !== this.fadeGoal && this.tick % 2 === 0) this.fade += Math.sign(this.fadeGoal - this.fade) * 2;
+    if (this.fadeGoal !== undefined && this.fade !== this.fadeGoal) this.fade += Math.sign(this.fadeGoal - this.fade);
     if (this.fadeDone && this.fade === this.fadeGoal) { const f = this.fadeDone; this.fadeDone = null; f(); }
     if (this.shake > 0) this.shake -= 1;
     if (this.hero.flash > 0) this.hero.flash -= 1;

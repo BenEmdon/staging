@@ -7,10 +7,10 @@
   All of it's laid once for a room and kept. Nothing here is in your way:
   it's on the walls, or it's flat, or it's a pillar the map already had.
 */
-import { spare } from "./slack.js?v=d24060500";
-import { bayer } from "./places.js?v=d24060500";
-import { T } from "./castle.js?v=d24060500";
-import { chance as grain } from "./touch.js?v=d24060500";
+import { spare } from "./slack.js?v=d24062010";
+import { bayer } from "./places.js?v=d24062010";
+import { T } from "./castle.js?v=d24062010";
+import { chance as grain } from "./touch.js?v=d24062010";
 
 const make = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 const kept = new Map();

@@ -7,8 +7,8 @@
 
   Drawn here till there's a drawing called map/<name>, which takes over.
 */
-import { spare } from "./slack.js?v=d24060500";
-import { bayer } from "./places.js?v=d24060500";
+import { spare } from "./slack.js?v=d24062010";
+import { bayer } from "./places.js?v=d24062010";
 
 const [LINE, LOW, MID, HIGH, PALE] = ["#0c1424", "#2c3c54", "#4c607c", "#7c94b0", "#b0c4dc"];
 const [DEEP, BLUE, GLOW] = ["#1c4c94", "#4ca4f0", "#c4f0ff"];
