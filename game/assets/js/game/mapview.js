@@ -7,22 +7,22 @@
   somebody's looking, the wind, the tide, and the way you're going.
 */
 
-import { spare, rehearse } from "./slack.js?v=d24102012";
-import { closeup } from "./bust.js?v=d24102012";
-import { Look } from "./look.js?v=d24102012";
-import { LOOKS, seaAt, offshore } from "./ground.js?v=d24102012";
-import { Sheet, bayer, swell, stone, roof, slot } from "./places.js?v=d24102012";
-import * as In from "./indoors.js?v=d24102012";
-import { inHand } from "./loot.js?v=d24102012";
-import { shade } from "./shadow.js?v=d24102012";
-import { guard } from "./guard.js?v=d24102012";
-import { lines, strung, lamps } from "./strings.js?v=d24102012";
-import * as San from "./sanctum.js?v=d24102012";
-import * as Hedge from "./hedge.js?v=d24102012";
-import * as Stand from "./stand.js?v=d24102012";
-import * as Glow from "./glow.js?v=d24102012";
-import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=d24102012";
-import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=d24102012";
+import { spare, rehearse } from "./slack.js?v=d24103352";
+import { closeup } from "./bust.js?v=d24103352";
+import { Look } from "./look.js?v=d24103352";
+import { LOOKS, seaAt, offshore } from "./ground.js?v=d24103352";
+import { Sheet, bayer, swell, stone, roof, slot } from "./places.js?v=d24103352";
+import * as In from "./indoors.js?v=d24103352";
+import { inHand } from "./loot.js?v=d24103352";
+import { shade } from "./shadow.js?v=d24103352";
+import { guard } from "./guard.js?v=d24103352";
+import { lines, strung, lamps } from "./strings.js?v=d24103352";
+import * as San from "./sanctum.js?v=d24103352";
+import * as Hedge from "./hedge.js?v=d24103352";
+import * as Stand from "./stand.js?v=d24103352";
+import * as Glow from "./glow.js?v=d24103352";
+import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=d24103352";
+import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=d24103352";
 
 // Ground painted past the edge of the map, for windows wider than a room.
 // Mist in the same dots as everything else, thinner towards its edges.

@@ -8,20 +8,20 @@
   noise and the numbers landing together.
 */
 
-import { over, FIRST, LAND } from "./over.js?v=d24102012";
-import { Fight, WEATHER } from "./fight.js?v=d24102012";
-import { Roof } from "./roof.js?v=d24102012";
-import * as K from "./cards.js?v=d24102012";
-import * as L from "./loot.js?v=d24102012";
-import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=d24102012";
-import { FOES } from "./foes.js?v=d24102012";
-import { STAGE } from "./backs.js?v=d24102012";
-import * as FX from "./effects.js?v=d24102012";
-import { found } from "./levels.js?v=d24102012";
-import * as Log from "./log.js?v=d24102012";
-import { FightView, layout, enough, roomy, tops, hue } from "./fightview.js?v=d24102012";
-import { loadLook, want, picture, long, portrait, somebody, load } from "./figures.js?v=d24102012";
-import { kit, count, kick, Lean, tips, frame, sign, PAINT } from "./kit.js?v=d24102012";
+import { over, FIRST, LAND } from "./over.js?v=d24103352";
+import { Fight, WEATHER } from "./fight.js?v=d24103352";
+import { Roof } from "./roof.js?v=d24103352";
+import * as K from "./cards.js?v=d24103352";
+import * as L from "./loot.js?v=d24103352";
+import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=d24103352";
+import { FOES } from "./foes.js?v=d24103352";
+import { STAGE } from "./backs.js?v=d24103352";
+import * as FX from "./effects.js?v=d24103352";
+import { found } from "./levels.js?v=d24103352";
+import * as Log from "./log.js?v=d24103352";
+import { FightView, layout, enough, roomy, tops, hue } from "./fightview.js?v=d24103352";
+import { loadLook, want, picture, long, portrait, somebody, load } from "./figures.js?v=d24103352";
+import { kit, count, kick, Lean, tips, frame, sign, PAINT } from "./kit.js?v=d24103352";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const el = (tag, cls = "", html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };

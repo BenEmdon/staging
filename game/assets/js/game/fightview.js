@@ -7,12 +7,12 @@
   stand further back, up the picture, so everybody still fits.
 */
 
-import { Surface, IDX, bayer, grain } from "./pixels.js?v=d24102012";
-import { boom, ULTS, HUES } from "./fx.js?v=d24102012";
-import { curtain, edges, fade, fill, flame, soft } from "./dots.js?v=d24102012";
-import * as art from "./art.js?v=d24102012";
-import { one, body, place, picture, long, make, bigUlt, LIT, surface, TALL } from "./figures.js?v=d24102012";
-import { CARDS } from "./cards.js?v=d24102012";
+import { Surface, IDX, bayer, grain } from "./pixels.js?v=d24103352";
+import { boom, ULTS, HUES } from "./fx.js?v=d24103352";
+import { curtain, edges, fade, fill, flame, soft } from "./dots.js?v=d24103352";
+import * as art from "./art.js?v=d24103352";
+import { one, body, place, picture, long, make, bigUlt, LIT, surface, TALL } from "./figures.js?v=d24103352";
+import { CARDS } from "./cards.js?v=d24103352";
 
 const hex = (k) => { const v = LIT[IDX[k]]; return `rgb(${v & 255},${(v >> 8) & 255},${(v >> 16) & 255})`; };
 const colours = new Map();

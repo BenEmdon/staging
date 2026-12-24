@@ -4,11 +4,11 @@
   up the middle to the stairs, doorways off to the side, long tables and potted ferns you can stand behind.
   Everything here has a job or it isn't here.
 */
-import { spare } from "./slack.js?v=d24102012";
-import { bayer } from "./places.js?v=d24102012";
-import { T } from "./castle.js?v=d24102012";
-import { chance as grain } from "./touch.js?v=d24102012";
-import { isTemple, laid } from "./sanctum.js?v=d24102012";
+import { spare } from "./slack.js?v=d24103352";
+import { bayer } from "./places.js?v=d24103352";
+import { T } from "./castle.js?v=d24103352";
+import { chance as grain } from "./touch.js?v=d24103352";
+import { isTemple, laid } from "./sanctum.js?v=d24103352";
 
 const make = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 const kept = new Map();

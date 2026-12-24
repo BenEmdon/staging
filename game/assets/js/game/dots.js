@@ -15,7 +15,7 @@
     puff(buf, x, y, r, "stone2", 0.8)    the same cloud, on a Surface
 */
 
-import { IDX, bayer, tables } from "./pixels.js?v=d24102012";
+import { IDX, bayer, tables } from "./pixels.js?v=d24103352";
 
 const [, , LIT] = tables({ look: "field", cloak: "cobalt" });
 const col = (k) => { if (IDX[k] === undefined) return k; const v = LIT[IDX[k]]; return `rgb(${v & 255},${(v >> 8) & 255},${(v >> 16) & 255})`; };
