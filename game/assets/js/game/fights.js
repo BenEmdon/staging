@@ -8,20 +8,20 @@
   noise and the numbers landing together.
 */
 
-import { over, FIRST, LAND } from "./over.js?v=d24012856";
-import { Fight, WEATHER } from "./fight.js?v=d24012856";
-import { Roof } from "./roof.js?v=d24012856";
-import * as K from "./cards.js?v=d24012856";
-import * as L from "./loot.js?v=d24012856";
-import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=d24012856";
-import { FOES } from "./foes.js?v=d24012856";
-import { STAGE } from "./backs.js?v=d24012856";
-import * as FX from "./effects.js?v=d24012856";
-import { found } from "./levels.js?v=d24012856";
-import * as Log from "./log.js?v=d24012856";
-import { FightView, layout, enough, roomy, hue } from "./fightview.js?v=d24012856";
-import { loadLook, want, picture, long, portrait, somebody, load } from "./figures.js?v=d24012856";
-import { kit, count, kick, Lean, tips, frame, sign, PAINT } from "./kit.js?v=d24012856";
+import { over, FIRST, LAND } from "./over.js?v=d24013746";
+import { Fight, WEATHER } from "./fight.js?v=d24013746";
+import { Roof } from "./roof.js?v=d24013746";
+import * as K from "./cards.js?v=d24013746";
+import * as L from "./loot.js?v=d24013746";
+import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=d24013746";
+import { FOES } from "./foes.js?v=d24013746";
+import { STAGE } from "./backs.js?v=d24013746";
+import * as FX from "./effects.js?v=d24013746";
+import { found } from "./levels.js?v=d24013746";
+import * as Log from "./log.js?v=d24013746";
+import { FightView, layout, enough, roomy, hue } from "./fightview.js?v=d24013746";
+import { loadLook, want, picture, long, portrait, somebody, load } from "./figures.js?v=d24013746";
+import { kit, count, kick, Lean, tips, frame, sign, PAINT } from "./kit.js?v=d24013746";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const el = (tag, cls = "", html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
@@ -1267,7 +1267,7 @@ class Screen {
       this.put(p.children[0], plan ? `${pic(icon === "attack" ? "kit:attack" : `small:${icon}`)}<b>${esc(plan.icon === "sleep" ? "zzz" : plan.short)}</b>` : "");
       p.children[0].className = `lf-plan k-tag ${plan && ["charge", "ult"].includes(plan.icon) ? "k-coral" : "k-cream"} lf-plan--${plan ? plan.icon : "none"}`;
       if (plan) {
-        const half = (16 + String(plan.icon === "sleep" ? "zzz" : plan.short).length * 6.5) / 2 * this.k;
+        const half = Math.max(p.children[0].offsetWidth / 2, (16 + String(plan.icon === "sleep" ? "zzz" : plan.short).length * 6.5) / 2 * this.k);
         const mid = parseFloat(p.style.left);
         const x = Math.min(this.view.w * this.v - half - 2 * this.k, mid);
         // Never so high that the sign, or the marker on top of it, runs off the picture or in behind the buttons.

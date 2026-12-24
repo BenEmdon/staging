@@ -5,10 +5,10 @@
   that move drawn over it.
 */
 
-import { shade } from "./shadow.js?v=d24012856";
-import { Look } from "./look.js?v=d24012856";
-import * as Drawn from "./comic.js?v=d24012856";
-import { Sheet, bayer, flowers, grain, heap, heapcloud, hill, house, lawn, meadow, more, roof, sky, slot, stone, swell, tree } from "./places.js?v=d24012856";
+import { shade } from "./shadow.js?v=d24013746";
+import { Look } from "./look.js?v=d24013746";
+import * as Drawn from "./comic.js?v=d24013746";
+import { Sheet, bayer, flowers, grain, heap, heapcloud, hill, house, lawn, meadow, more, roof, sky, slot, stone, swell, tree } from "./places.js?v=d24013746";
 
 const kept = new Map();
 function still(id, w, h, fn) {

@@ -4,8 +4,8 @@
   last of the light.
 */
 
-import { Look } from "./look.js?v=d24012856";
-import { bayer } from "./places.js?v=d24012856";
+import { Look } from "./look.js?v=d24013746";
+import { bayer } from "./places.js?v=d24013746";
 
 // Eight blocks by ten to a letter, four dots to a block.
 const GLYPH = {
