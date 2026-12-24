@@ -8,9 +8,9 @@
   the numbers were set.
 */
 
-import { CARDS, KEEPS, ALLIES, CURSES, GROWS, matchup, bestAgainst, costOf, num, allyStats, bad } from "./cards.js?v=d24013746";
-import { FOES, SHRINK, POWER, isDrawn } from "./foes.js?v=d24013746";
-import { MODES } from "./run.js?v=d24013746";
+import { CARDS, KEEPS, ALLIES, CURSES, GROWS, matchup, bestAgainst, costOf, num, allyStats, bad } from "./cards.js?v=d24053741";
+import { FOES, SHRINK, POWER, isDrawn } from "./foes.js?v=d24053741";
+import { MODES } from "./run.js?v=d24053741";
 
 const LATE = 16;
 export const HAND = 9;
@@ -29,7 +29,8 @@ export const WEATHER = {
 const PLAIN = { pick: (l) => l[0], int: () => 0, chance: () => false, shuffle: (l) => l };
 function twin(o, done = new Map(), key = "") {
   if (key === "rng") return Object.assign(() => 0.5, PLAIN);
-  if (o === null || typeof o !== "object" || ["def", "mode", "road"].includes(key)) return o;
+  if (o === null || typeof o !== "object" || ["mode", "road"].includes(key)) return o;
+  if (key === "def") return { ...o }; // a summon that grows would've grown for real each time somebody looked ahead
   if (done.has(o)) return done.get(o);
   if (o instanceof Set) return new Set(o);
   if (o instanceof Map) return new Map(o);

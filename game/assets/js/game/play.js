@@ -11,23 +11,23 @@
   it, kept in this browser and nowhere else.
 */
 
-import { ready as fetchMoment } from "./comic.js?v=d24013746";
-import { Look } from "./look.js?v=d24013746";
-import * as E from "./events.js?v=d24013746";
-import { TOUCH, nameAt, chance } from "./touch.js?v=d24013746";
-import * as C from "./castle.js?v=d24013746";
-import { TOP, codeOf, readCode } from "./later.js?v=d24013746";
-import * as Levels from "./levels.js?v=d24013746";
-import * as Road from "./road.js?v=d24013746";
-import { FOES } from "./foes.js?v=d24013746";
-import * as Run from "./run.js?v=d24013746";
-import * as F from "./fights.js?v=d24013746";
-import * as Log from "./log.js?v=d24013746";
-import { MapView } from "./mapview.js?v=d24013746";
-import { CUTS, TITLE } from "./cuts.js?v=d24013746";
-import { STAGE } from "./backs.js?v=d24013746";
-import { UI } from "./ui.js?v=d24013746";
-import * as S from "./story.js?v=d24013746";
+import { ready as fetchMoment } from "./comic.js?v=d24053741";
+import { Look } from "./look.js?v=d24053741";
+import * as E from "./events.js?v=d24053741";
+import { TOUCH, nameAt, chance } from "./touch.js?v=d24053741";
+import * as C from "./castle.js?v=d24053741";
+import { TOP, codeOf, readCode } from "./later.js?v=d24053741";
+import * as Levels from "./levels.js?v=d24053741";
+import * as Road from "./road.js?v=d24053741";
+import { FOES } from "./foes.js?v=d24053741";
+import * as Run from "./run.js?v=d24053741";
+import * as F from "./fights.js?v=d24053741";
+import * as Log from "./log.js?v=d24053741";
+import { MapView } from "./mapview.js?v=d24053741";
+import { CUTS, TITLE } from "./cuts.js?v=d24053741";
+import { STAGE } from "./backs.js?v=d24053741";
+import { UI } from "./ui.js?v=d24053741";
+import * as S from "./story.js?v=d24053741";
 
 const Fights = F.Fights || F.default || F;
 const { T, FACE } = C;
@@ -366,7 +366,7 @@ export class Game {
     const from = this.stop;
     this.past3(this.place);
     // Whatever's next is nearly always painted by now. If not, you wait at the edge with the picture still on.
-    await this.view.ready(this.peek(next).floors.main, true);
+    await this.view.ready(this.peek(next).floors.main, true); await this.rehearsed(this.peek(next).floors.main, 14);
     const inside = (s) => (s.type === "town" ? "camp" : C.INSIDE.has(s.look || s.area) || s.area === "cellars" ? s.look || s.area : "out");
     if (from.type !== "home" && from.type !== "cave" && next.type !== "cave" && inside(from) === inside(next) && !this.ui.reduced && this.view.snap) await this.slideTo(next, e);
     else {
@@ -455,7 +455,16 @@ export class Game {
   }
 
   // The floor you're on, painted and ready to be looked at.
-  dry() { return Promise.resolve(this.view.ready(this.place, true)); }
+  async dry() { await this.view.ready(this.place, true); await this.rehearsed(this.place, 60); }
+
+  // Whatever a room still needs painting, a little between frames, while the old picture's up. It gives up after so many goes.
+  async rehearsed(p, goes) {
+    if (!this.view.rehearse || p.practised) return;
+    for (let i = 0; i < goes; i += 1) {
+      if (this.view.rehearse(this, p, 9)) { Object.defineProperty(p, "practised", { value: true, enumerable: false, writable: true, configurable: true }); return; }
+      await new Promise((r) => { setTimeout(r, 0); });
+    }
+  }
 
   peek(next) {
     this.ahead = this.ahead || new Map();

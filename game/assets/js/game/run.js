@@ -17,10 +17,10 @@
   bag are always the same run.
 */
 
-import { mulberry32, hash } from "./pixels.js?v=d24013746";
-import { CARDS, BAGS, FAMILIES, answers } from "./cards.js?v=d24013746";
-import { FOES, WALKERS, TOWER, isDrawn, endsAt } from "./foes.js?v=d24013746";
-import { only } from "./later.js?v=d24013746";
+import { mulberry32, hash } from "./pixels.js?v=d24053741";
+import { CARDS, BAGS, FAMILIES, answers } from "./cards.js?v=d24053741";
+import { FOES, WALKERS, TOWER, isDrawn, endsAt } from "./foes.js?v=d24053741";
+import { only } from "./later.js?v=d24053741";
 
 export const ROAD = ["desert", "seaside", "forest", "field"];
 export const WAYS_IN = ["halls", "cellars"];
@@ -35,7 +35,7 @@ export const TORCH_AT = 2; // always at the second stop, just before the big one
   it isn't tuned. The numbers in "normal" are the only ones that are.
 */
 // walkers and bosses: how hard each stop bites, on top of the steady climb.
-const REAL = { name: "Normal", hp: 1, hit: 1.05, crowd: 0.9, most: 3, rest: 6, ambush: 0.25, ult: 1, heal: 0.25, startHp: 1, walkers: [1, 1.32, 1.15, 1.08, 1.08, 1.02, 1.08], bosses: [1, 1.18, 1.12, 1.08, 1.12, 1.14, 1.22] };
+const REAL = { name: "Normal", hp: 1, hit: 1.05, crowd: 0.9, most: 3, rest: 6, ambush: 0.25, ult: 1, heal: 0.35, startHp: 1, walkers: [1, 1.3, 1.02, 1, 0.98, 1, 1.08], bosses: [1, 1.18, 1.12, 1.08, 1.12, 1.14, 1.22] };
 export const MODES = { normal: REAL, story: { ...REAL, name: "Story", hp: 0.5, story: true } };
 export const modeOf = (name) => (name === "story" || name === "easy" ? "story" : "normal"); // saves and words from when there was an Easy
 

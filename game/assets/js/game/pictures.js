@@ -7,11 +7,11 @@
   types and plans are still typed out by hand, in icons.js.
 */
 
-import { Surface, IDX, bayer } from "./pixels.js?v=d24013746";
-import { Cel } from "./cel.js?v=d24013746";
-import { CARDS, ALLIES } from "./cards.js?v=d24013746";
-import { PALS, drawPal, trim } from "./beasts.js?v=d24013746";
-import { step, R } from "./grounds.js?v=d24013746";
+import { Surface, IDX, bayer } from "./pixels.js?v=d24053741";
+import { Cel } from "./cel.js?v=d24053741";
+import { CARDS, ALLIES } from "./cards.js?v=d24053741";
+import { PALS, drawPal, trim } from "./beasts.js?v=d24053741";
+import { step, R } from "./grounds.js?v=d24053741";
 
 const F = { curve: false };
 const HOLE = { lit: 2, dim: 2 };

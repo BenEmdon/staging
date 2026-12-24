@@ -8,20 +8,20 @@
   noise and the numbers landing together.
 */
 
-import { over, FIRST, LAND } from "./over.js?v=d24013746";
-import { Fight, WEATHER } from "./fight.js?v=d24013746";
-import { Roof } from "./roof.js?v=d24013746";
-import * as K from "./cards.js?v=d24013746";
-import * as L from "./loot.js?v=d24013746";
-import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=d24013746";
-import { FOES } from "./foes.js?v=d24013746";
-import { STAGE } from "./backs.js?v=d24013746";
-import * as FX from "./effects.js?v=d24013746";
-import { found } from "./levels.js?v=d24013746";
-import * as Log from "./log.js?v=d24013746";
-import { FightView, layout, enough, roomy, hue } from "./fightview.js?v=d24013746";
-import { loadLook, want, picture, long, portrait, somebody, load } from "./figures.js?v=d24013746";
-import { kit, count, kick, Lean, tips, frame, sign, PAINT } from "./kit.js?v=d24013746";
+import { over, FIRST, LAND } from "./over.js?v=d24053741";
+import { Fight, WEATHER } from "./fight.js?v=d24053741";
+import { Roof } from "./roof.js?v=d24053741";
+import * as K from "./cards.js?v=d24053741";
+import * as L from "./loot.js?v=d24053741";
+import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=d24053741";
+import { FOES } from "./foes.js?v=d24053741";
+import { STAGE } from "./backs.js?v=d24053741";
+import * as FX from "./effects.js?v=d24053741";
+import { found } from "./levels.js?v=d24053741";
+import * as Log from "./log.js?v=d24053741";
+import { FightView, layout, enough, roomy, hue } from "./fightview.js?v=d24053741";
+import { loadLook, want, picture, long, portrait, somebody, load } from "./figures.js?v=d24053741";
+import { kit, count, kick, Lean, tips, frame, sign, PAINT } from "./kit.js?v=d24053741";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const el = (tag, cls = "", html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
@@ -1097,7 +1097,14 @@ class Screen {
       case "jam": { const o = foe(e.uid); noise("fizzle"); noise("crumble"); shake(18); act(o, "hurt"); this.pop(o, "Jammed!", "is-super"); return 30; }
       case "partoff": { const o = foe(e.uid); noise("crumble"); noise("fizzle"); shake(20); flash(6, "gold4"); act(o, "hurt"); o.lost = [...(o.lost || []), e.part]; this.spray(o.x, o.mid, 60, ["bark3", "gold3", "bone4", "steel3"], { speed: 3, up: 1.4 }); this.say("Something comes off", `No more "${e.name}". Ever.`); return 50; }
       case "faster": { const o = foe(e.uid); noise("gather"); this.pop(o, "It speeds up", "is-bad"); return 16; }
-      case "climbsout": { tell("scene", null); noise("bigfall"); shake(26); flash(12); this.after(40, () => tell("scene", "wizard")); this.say(FOES[e.id].name, "He was in there the whole time."); return 90; }
+      case "climbsout": {
+        const o = foe(e.uid); const was = m.foes.find((q) => q.id === "firstwarden");
+        if (was) o.shown = was.x;
+        o.heap = { x: Math.round(o.shown ?? o.x ?? this.view.w * 0.7) }; o.climb = 0; tell("scene", null); noise("bigfall"); noise("crumble"); shake(26); flash(8);
+        this.spray(o.heap.x, o.mid ?? 90, 60, ["steel3", "steel2", "ice4", "bone4"], { speed: 2.6, up: 1.4 });
+        this.after(16, () => noise("boards")); this.after(38, () => noise("rustle")); this.after(50, () => { tell("scene", "wizard"); this.say(FOES[e.id].name, "He was in there the whole time."); });
+        return 96;
+      }
       case "toad": noise("swallow"); this.pop(me, `${K.CARDS[e.id].name} is a toad now`, "is-bad"); return 14;
       case "untoad": noise("yes"); this.pop(me, `${K.CARDS[e.id].name} is itself again`, "is-good"); return 10;
       case "heldstill": this.pop(foe(e.uid), "She's holding it", "is-good"); noise("shelter"); return 24;
@@ -1384,8 +1391,10 @@ class Screen {
     const e = (this.e.here ||= el("i", "lf-here"));
     if (!e.parentNode || e.nextSibling) this.e.plates.append(e);
     const o = m.foes.find((q) => q.uid === m.target && !q.gone && !q.dying);
+    // Nobody's got a name or a sign till he's all the way out.
+    for (const q of m.foes) if (q.heap) { const b = this.plates.get(q.uid); if (b) b.style.visibility = q.climb < 1 ? "hidden" : ""; }
     const p = o && this.plates.get(o.uid);
-    e.hidden = !p || !p.sign;
+    e.hidden = !p || !p.sign || o.climb < 1;
     if (e.hidden) return;
     e.style.left = `${p.sign[0]}px`;
     e.style.top = `${p.sign[1] - 20 * this.k}px`;

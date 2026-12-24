@@ -8,16 +8,16 @@
   changing one never shifts the others.
 */
 
-import { mulberry32, hash } from "./pixels.js?v=d24013746";
-import * as R from "./rooms.js?v=d24013746";
-import { tidy, bare, dress, OX, OY } from "./castle.js?v=d24013746";
-import { shape } from "./shape.js?v=d24013746";
-import { turnsOf, SIGHT } from "./wardens.js?v=d24013746";
-import { party, FIGHTS, TORCH_AT, LAST } from "./run.js?v=d24013746";
-import { FOES, lastOne } from "./foes.js?v=d24013746";
-import { CAMPS, PASSING, ODDITIES, EVENTS } from "./events.js?v=d24013746";
-import { only } from "./later.js?v=d24013746";
-import { footing, settle } from "./footing.js?v=d24013746";
+import { mulberry32, hash } from "./pixels.js?v=d24053741";
+import * as R from "./rooms.js?v=d24053741";
+import { tidy, bare, dress, reachable, OX, OY } from "./castle.js?v=d24053741";
+import { shape } from "./shape.js?v=d24053741";
+import { turnsOf, SIGHT } from "./wardens.js?v=d24053741";
+import { party, FIGHTS, TORCH_AT, LAST } from "./run.js?v=d24053741";
+import { FOES, lastOne } from "./foes.js?v=d24053741";
+import { CAMPS, PASSING, ODDITIES, EVENTS } from "./events.js?v=d24053741";
+import { only } from "./later.js?v=d24053741";
+import { footing, settle } from "./footing.js?v=d24053741";
 
 export const stream = (seed, name) => mulberry32(hash(`${seed}/${name}`));
 
@@ -519,6 +519,12 @@ function people(p, rng, run, stop, under = false) {
   if (!under) { const q = stream(run.seed, `chests/${stop.id}`); p.things = p.things.filter((c) => { if (c.name !== "chest" || c.vault || q() < 0.5) return true; p.t[c.y][c.x] = "."; return false; }); }
 }
 
+// How many fires, chests and levers you can stand beside. A barrel once shut somebody in with a fire they couldn't light.
+function touch(p) {
+  const on = reachable(p, p.start);
+  return p.things.filter((o) => ["torch-stand", "chest", "lever"].includes(o.name) && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => on.has((o.y + b) * p.w + o.x + a))).length;
+}
+
 // Up against something at the side, where it's in nobody's way and nothing
 // gets narrower than two squares for it.
 function sideOf(p, rng) {
@@ -552,8 +558,9 @@ function sideOf(p, rng) {
   const all = [];
   while (good.length) all.push(good.splice(0, 3));
   const n = wide().size;
+  const near = touch(p);
   // Up against something first, and out in the open if there's nowhere else.
-  for (const [, x, y] of rng.shuffle(all).sort((a, b) => a[0] - b[0])) { p.t[y][x] = "X"; const left = wide().size; p.t[y][x] = "."; if (left === n - 1) return [x, y]; }
+  for (const [, x, y] of rng.shuffle(all).sort((a, b) => a[0] - b[0])) { p.t[y][x] = "X"; const left = wide().size; const ok = left === n - 1 && touch(p) === near; p.t[y][x] = "."; if (ok) return [x, y]; }
   return null;
 }
 

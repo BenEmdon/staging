@@ -5,11 +5,11 @@
 
   Nothing here draws. fights.js puts up a sheet when you've got to pick.
 */
-import { CARDS, KEEPS, TYPES, KIND, STATUS, nameOf, bad } from "./cards.js?v=d24013746";
-import { FOES } from "./foes.js?v=d24013746";
-import { canPost, party } from "./run.js?v=d24013746";
-import * as L from "./loot.js?v=d24013746";
-import { hasCard, hasKeep } from "./levels.js?v=d24013746";
+import { CARDS, KEEPS, TYPES, KIND, STATUS, nameOf, bad } from "./cards.js?v=d24053741";
+import { FOES } from "./foes.js?v=d24053741";
+import { canPost, party } from "./run.js?v=d24053741";
+import * as L from "./loot.js?v=d24053741";
+import { hasCard, hasKeep } from "./levels.js?v=d24053741";
 
 export const STARTS = ["block", "energy", "draw", "power", "thorns", "burn", "chill", "shock"];
 const CURSED = STATUS.filter((id) => id !== "bruise");

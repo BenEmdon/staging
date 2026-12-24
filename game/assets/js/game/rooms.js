@@ -24,11 +24,11 @@
   links:  what the letters above look like
 */
 
-import { LATER, QUIET2, LAIRS2 } from "./rooms2.js?v=d24013746";
-import { THIRD } from "./rooms3.js?v=d24013746";
-import { INNER, POND, ALONE } from "./temples.js?v=d24013746";
+import { LATER, QUIET2, LAIRS2 } from "./rooms2.js?v=d24053741";
+import { THIRD } from "./rooms3.js?v=d24053741";
+import { INNER, POND, ALONE } from "./temples.js?v=d24053741";
 
-export { HALL, GARDEN, TEMPLES, TEMPLE_NAMES, HOMEWARD } from "./temples.js?v=d24013746";
+export { HALL, GARDEN, TEMPLES, TEMPLE_NAMES, HOMEWARD } from "./temples.js?v=d24053741";
 
 const P = (name, x, y, w = 1, h = 1, more = {}) => ({ name, x, y, w, h, ...more });
 
@@ -405,8 +405,8 @@ export const QUIET = {
 
 /* ---------- the caravans ---------- */
 
-export { TOWNS } from "./camps.js?v=d24013746";
-export { WELLS } from "./wells.js?v=d24013746";
+export { TOWNS } from "./camps.js?v=d24053741";
+export { WELLS } from "./wells.js?v=d24053741";
 
 /* ---------- the blue cave, and whoever's at the end ---------- */
 
@@ -434,7 +434,7 @@ export const CAVE = {
   ],
 };
 
-const TOP = { ...LAIRS2.umber, look: undefined, mood: "The room at the top. The lamp's cold, the light in the floor all runs here, and somebody's hung their hat on it." };
+const TOP = { ...LAIRS2.umber, look: undefined, mood: "The room at the top. The lamp's cold, all the light in the floor runs here, and the biggest one of them is standing in front of it." };
 export const LAIRS = {
   // Always by the sea, whichever road it's on: the tide on both sides, and his ship lying in the edge of it.
   landlord: { look: "seaside", mood: "A shipwreck on its side in the shallows with curtains in the portholes, a doormat, and a very large crab.", map: [
