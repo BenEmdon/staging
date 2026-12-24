@@ -27,11 +27,11 @@
   score.js explains the shorthand.
 */
 
-import { song, shelf, play, pad, bass, under, same, thread, answer, beat, bend, jingle, tuneSteps, calm, stroll, ease, softly } from "./score.js?v=d24121948";
-import { DRAFTS } from "./drafts.js?v=d24121948";
-import { FRESH } from "./new-tunes.js?v=d24121948";
-import { landlord, undertow, tangle, pondman, asker, twokings, strawking, mill, captain, bookwyrm, cellarmother, warden, wizard, becalyn, cured, grows, over } from "./boss-tunes.js?v=d24121948";
-import { templesea, templewood, templesand, templefield } from "./temple-tunes.js?v=d24121948";
+import { song, shelf, play, pad, bass, under, same, thread, answer, beat, bend, jingle, tuneSteps, calm, stroll, ease, softly } from "./score.js?v=d24122640";
+import { DRAFTS } from "./drafts.js?v=d24122640";
+import { FRESH } from "./new-tunes.js?v=d24122640";
+import { landlord, undertow, tangle, pondman, asker, twokings, strawking, mill, captain, bookwyrm, cellarmother, warden, wizard, becalyn, cured, grows, over } from "./boss-tunes.js?v=d24122640";
+import { templesea, templewood, templesand, templefield } from "./temple-tunes.js?v=d24122640";
 
 export { tuneSteps };
 

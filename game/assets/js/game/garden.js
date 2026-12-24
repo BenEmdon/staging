@@ -5,10 +5,10 @@
   you've just come out of. Beyond the hedge it's the ordinary wild wood.
   One picture, made a piece at a time (slack.js) and kept with the place.
 */
-import { bayer } from "./places.js?v=d24121948";
-import { T } from "./castle.js?v=d24121948";
-import { chance as grain } from "./touch.js?v=d24121948";
-import { clip } from "./hedge.js?v=d24121948";
+import { bayer } from "./places.js?v=d24122640";
+import { T } from "./castle.js?v=d24122640";
+import { chance as grain } from "./touch.js?v=d24122640";
+import { clip } from "./hedge.js?v=d24122640";
 
 const num = (c) => { const n = parseInt(c.slice(1), 16); return ((255 << 24) | ((n & 255) << 16) | (n & 0xff00) | (n >> 16)) >>> 0; };
 const LAWN = ["#74a850", "#8bbb5a", "#9cc862", "#b4d86e"].map(num);

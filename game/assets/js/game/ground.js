@@ -1,6 +1,6 @@
 // The Long Road to Dawnspire: the ground, in clean dithered dots (places.js has the rules).
 // Few tones to a surface, the ordered checker where two of them meet, hard round shapes laid over the walking grid.
-import { heap } from "./places.js?v=d24121948";
+import { heap } from "./places.js?v=d24122640";
 
 export const T = 16;
 const hex = (s) => [parseInt(s.slice(0, 2), 16), parseInt(s.slice(2, 4), 16), parseInt(s.slice(4, 6), 16)];

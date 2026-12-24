@@ -7,24 +7,25 @@
   somebody's looking, the wind, the tide, and the way you're going.
 */
 
-import { spare, rehearse, bits } from "./slack.js?v=d24121948";
-import { closeup } from "./bust.js?v=d24121948";
-import { Look } from "./look.js?v=d24121948";
-import { LOOKS, seaAt, offshore } from "./ground.js?v=d24121948";
-import { Sheet, bayer, swell, stone, roof, slot } from "./places.js?v=d24121948";
-import * as In from "./indoors.js?v=d24121948";
-import { inHand } from "./loot.js?v=d24121948";
-import { shade } from "./shadow.js?v=d24121948";
-import { guard } from "./guard.js?v=d24121948";
-import { lines, strung, lamps } from "./strings.js?v=d24121948";
-import * as San from "./sanctum.js?v=d24121948";
-import * as Hedge from "./hedge.js?v=d24121948";
-import { edged, understory, glowing, lone, prickly, lamps as nooks } from "./understory.js?v=d24121948";
-import { isGarden, lawn } from "./garden.js?v=d24121948";
-import * as Stand from "./stand.js?v=d24121948";
-import * as Glow from "./glow.js?v=d24121948";
-import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=d24121948";
-import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=d24121948";
+import { spare, rehearse, bits } from "./slack.js?v=d24122640";
+import { closeup } from "./bust.js?v=d24122640";
+import { Look } from "./look.js?v=d24122640";
+import { LOOKS, seaAt, offshore } from "./ground.js?v=d24122640";
+import { Sheet, bayer, swell, stone, roof, slot } from "./places.js?v=d24122640";
+import * as In from "./indoors.js?v=d24122640";
+import { inHand } from "./loot.js?v=d24122640";
+import { shade } from "./shadow.js?v=d24122640";
+import { guard } from "./guard.js?v=d24122640";
+import { lines, strung, lamps } from "./strings.js?v=d24122640";
+import * as San from "./sanctum.js?v=d24122640";
+import { floorOf as denFloor } from "./dens.js?v=d24122640";
+import * as Hedge from "./hedge.js?v=d24122640";
+import { edged, understory, glowing, lone, prickly, lamps as nooks } from "./understory.js?v=d24122640";
+import { isGarden, lawn } from "./garden.js?v=d24122640";
+import * as Stand from "./stand.js?v=d24122640";
+import * as Glow from "./glow.js?v=d24122640";
+import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=d24122640";
+import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=d24122640";
 
 // Ground painted past the edge of the map, for windows wider than a room.
 // Mist in the same dots as everything else, thinner towards its edges.
@@ -397,7 +398,7 @@ export class MapView {
     }
     if (g.bird) put("prop/bird", g.bird.x + PX * T, g.bird.y + PY * T, { flip: g.bird.vx > 0, frame: Math.floor(tick / 6) % 2 }, 60);
 
-    Look.scene(ctx, room, t, list, { top: PY * T + cy, end: PY * T + cy + h, floor: () => { this.under(g, p, tick); if (p.look === "inside") this.walls(p); else if (CASTLE[p.look]) this.castle(p, t); this.water(p, t); this.sights(g, p, tick); this.beam(p, tick); this.going(g, tick); }, lights: lit });
+    Look.scene(ctx, room, t, list, { top: PY * T + cy, end: PY * T + cy + h, floor: () => { this.under(g, p, tick); if (p.look === "inside") this.walls(p); else if (CASTLE[p.look]) this.castle(p, t); if (p.den) denFloor(ctx, p, { PX, PY }); this.water(p, t); this.sights(g, p, tick); this.beam(p, tick); this.going(g, tick); }, lights: lit });
 
     // Behind a tree you can still make yourself out.
     if (!hero.off && !hero.up && [1, 2].some((d) => [-1, 0, 1].some((e) => tileAt(p, hero.x + e, hero.y + d) === "o" && (d === 1 || !e)))) {
@@ -781,6 +782,9 @@ export class MapView {
       const [x, y] = [(l.x + PX) * T + 8, (l.y + PY) * T + 8 * (l.h || 1)];
       const n = (tick >> 4) % 3;
       for (let i = 0; i < 3; i += 1) for (let j = -3; j <= 3; j += 1) { const a = x + way * (i * 5 - 9 - Math.abs(j)); ctx.fillStyle = "rgba(20,14,28,.55)"; ctx.fillRect(a, y + j + 1, 2, 1); ctx.fillStyle = i === n ? "#fff6c8" : "rgba(255,246,200,.45)"; ctx.fillRect(a, y + j, 2, 1); }
+      // Something worth having, and somebody sitting on it.
+      const den = g.room && g.room.at === "main" && g.room.floors[l.to];
+      if (den && den.den && den.things.some((o) => o.vault && !o.open)) this.prize("keep", (l.x + PX) * T + 8 - way * 16, (l.y + PY) * T - 6 - ((tick >> 5) % 2));
     }
     if (g.path) g.path.slice(0, -1).forEach(([x, y]) => { const [a, b] = [(x + PX) * T, (y + PY) * T]; ctx.fillStyle = "rgba(20,14,28,.5)"; ctx.fillRect(a + 6, b + 7, 4, 4); ctx.fillStyle = "#fff6dc"; ctx.fillRect(a + 7, b + 8, 2, 2); });
     // Not there: a little cross where you pointed, gone in half a second.

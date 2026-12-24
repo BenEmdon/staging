@@ -8,8 +8,8 @@
   They're the same drawings as the ones that chased you, with the red swapped
   for blue.
 */
-import { spare } from "./slack.js?v=d24121948";
-import { Look } from "./look.js?v=d24121948";
+import { spare } from "./slack.js?v=d24122640";
+import { Look } from "./look.js?v=d24122640";
 
 const WHO = ["map/broom-robot", "map/lamplighter", "map/doorkeeper"];
 const kept = new Map();
