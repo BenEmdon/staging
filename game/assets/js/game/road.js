@@ -8,16 +8,16 @@
   changing one never shifts the others.
 */
 
-import { mulberry32, hash } from "./pixels.js?v=d24062010";
-import * as R from "./rooms.js?v=d24062010";
-import { tidy, bare, dress, reachable, OX, OY } from "./castle.js?v=d24062010";
-import { shape } from "./shape.js?v=d24062010";
-import { turnsOf, SIGHT } from "./wardens.js?v=d24062010";
-import { party, FIGHTS, TORCH_AT, LAST } from "./run.js?v=d24062010";
-import { FOES, lastOne } from "./foes.js?v=d24062010";
-import { CAMPS, PASSING, ODDITIES, EVENTS } from "./events.js?v=d24062010";
-import { only } from "./later.js?v=d24062010";
-import { footing, settle } from "./footing.js?v=d24062010";
+import { mulberry32, hash } from "./pixels.js?v=d24064025";
+import * as R from "./rooms.js?v=d24064025";
+import { tidy, bare, dress, reachable, OX, OY } from "./castle.js?v=d24064025";
+import { shape } from "./shape.js?v=d24064025";
+import { turnsOf, SIGHT } from "./wardens.js?v=d24064025";
+import { party, FIGHTS, TORCH_AT, LAST } from "./run.js?v=d24064025";
+import { FOES, lastOne } from "./foes.js?v=d24064025";
+import { CAMPS, PASSING, ODDITIES, EVENTS } from "./events.js?v=d24064025";
+import { only } from "./later.js?v=d24064025";
+import { footing, settle } from "./footing.js?v=d24064025";
 
 export const stream = (seed, name) => mulberry32(hash(`${seed}/${name}`));
 

@@ -1,12 +1,12 @@
 // The Long Road to Dawnspire: everything you can see goes through here.
 // Drawings live in assets/img/game (sheets + atlas.json). A name with no drawing yet gets a plain stand-in.
-import { enough, rest } from "./slack.js?v=d24062010";
-import * as Places from "./places.js?v=d24062010";
-import { PAINT, back } from "./backs.js?v=d24062010";
-import { T, Px, painted, LOOKS } from "./ground.js?v=d24062010";
+import { enough, rest } from "./slack.js?v=d24064025";
+import * as Places from "./places.js?v=d24064025";
+import { PAINT, back } from "./backs.js?v=d24064025";
+import { T, Px, painted, LOOKS } from "./ground.js?v=d24064025";
 
 const BASE = new URL("../../img/game/", import.meta.url);
-const V = "d24062010";
+const V = "d24064025";
 let atlas = {}, sheets = {}, ready = null;
 const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
@@ -34,7 +34,7 @@ const alone = () => { painter = false; const w = waiting.splice(0); w.forEach((j
 function hand() {
   if (painter === null) {
     try {
-      painter = new Worker(new URL("./painter.js?v=d24062010", import.meta.url), { type: "module" });
+      painter = new Worker(new URL("./painter.js?v=d24064025", import.meta.url), { type: "module" });
       painter.onmessage = ({ data: { n, g } }) => {
         const j = waiting[0];
         if (!j || j.n !== n) return;
@@ -142,7 +142,8 @@ export const Look = {
     L.sort((a, b) => a[0] - b[0]);
     const { top = -1e4, end = 1e4 } = o;
     for (const [at, q, k] of L) {
-      if (at < top - 24 || at > end + 120) continue; // nowhere near the screen
+      const own = k === 3 ? q.y : at; // steps sort far under everything, and still stand where they stand
+      if (Math.max(at, own) < top - 24 || Math.min(at, own) > end + 120) continue; // nowhere near the screen
       rest();
       if (k === 0) Look.draw(ctx, q.name, q.x, q.y, {});
       else if (k === 1) blades(ctx, q, g, t);

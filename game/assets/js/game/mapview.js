@@ -7,21 +7,21 @@
   somebody's looking, the wind, the tide, and the way you're going.
 */
 
-import { spare, rehearse } from "./slack.js?v=d24062010";
-import { closeup } from "./bust.js?v=d24062010";
-import { Look } from "./look.js?v=d24062010";
-import { LOOKS } from "./ground.js?v=d24062010";
-import { Sheet, bayer, swell, stone, roof, slot } from "./places.js?v=d24062010";
-import * as In from "./indoors.js?v=d24062010";
-import { inHand } from "./loot.js?v=d24062010";
-import { shade } from "./shadow.js?v=d24062010";
-import { guard } from "./guard.js?v=d24062010";
-import * as San from "./sanctum.js?v=d24062010";
-import * as Hedge from "./hedge.js?v=d24062010";
-import * as Stand from "./stand.js?v=d24062010";
-import * as Glow from "./glow.js?v=d24062010";
-import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=d24062010";
-import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=d24062010";
+import { spare, rehearse } from "./slack.js?v=d24064025";
+import { closeup } from "./bust.js?v=d24064025";
+import { Look } from "./look.js?v=d24064025";
+import { LOOKS } from "./ground.js?v=d24064025";
+import { Sheet, bayer, swell, stone, roof, slot } from "./places.js?v=d24064025";
+import * as In from "./indoors.js?v=d24064025";
+import { inHand } from "./loot.js?v=d24064025";
+import { shade } from "./shadow.js?v=d24064025";
+import { guard } from "./guard.js?v=d24064025";
+import * as San from "./sanctum.js?v=d24064025";
+import * as Hedge from "./hedge.js?v=d24064025";
+import * as Stand from "./stand.js?v=d24064025";
+import * as Glow from "./glow.js?v=d24064025";
+import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=d24064025";
+import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=d24064025";
 
 // Ground painted past the edge of the map, for windows wider than a room.
 // Mist in the same dots as everything else, thinner towards its edges.
@@ -74,7 +74,7 @@ const PX = typeof screen !== "undefined" && Math.max(screen.width, window.innerW
 const PY = 9;
 export const PAD = { x: PX, y: PY };
 const DIR = { u: "up", d: "down", l: "left", r: "right" };
-const FOE = { pondman: "pond-man", ogre: "dune-ogre", crab: "teapot-crab", sandgolem: "sand-golem", cavewolf: "cave-wolf", woodwolf: "wood-wolf", crow: "storm-crow", boiler: "boiler-golem", longshadow: "long-shadow", nightwatch: "night-watch", lampmoths: "lamp-moths" };
+const FOE = { sweeper: "broom-robot", pondman: "pond-man", ogre: "dune-ogre", crab: "teapot-crab", sandgolem: "sand-golem", cavewolf: "cave-wolf", woodwolf: "wood-wolf", crow: "storm-crow", boiler: "boiler-golem", longshadow: "long-shadow", nightwatch: "night-watch", lampmoths: "lamp-moths" };
 // A beach with the sea down both sides, right to the way you came in.
 const spit = (p) => p.look === "seaside" && !p.under && p.t[p.h - 2][1] === "S" && p.t[p.h - 2][p.w - 2] === "S";
 export const mapName = (id) => `map/${FOE[id] || id}`;
@@ -323,8 +323,8 @@ export class MapView {
       if (o.name === "torch-stand") { list.push({ y: Y(o.y), z: 0, paint: () => In.brazier(ctx, X(o.x), Y(o.y), !!o.lit, tick) }); continue; }
       if (o.name === "statue" && San.isTemple(p.look)) { list.push({ y: Y(o.y + (o.h || 1) - 1), z: 0, paint: () => San.sat(ctx, X(o.x) + (((o.w || 1) - 1) * T >> 1), Y(o.y), p.look, Math.hypot(g.hero.x - o.x - 0.5, g.hero.y - o.y) < 4.5, tick) }); continue; }
       if (o.name === "warden") {
-        const far = g.hero.y - o.y, bow = !!o.met && Math.abs(far) < 3, dir = bow || Math.abs(far) < 3 ? o.side : far > 0 ? "d" : "u";
-        list.push({ y: Y(o.y), z: 0, paint: () => guard(ctx, X(o.x), Y(o.y), tick, { kind: o.kind, dir, bow: bow && tick - o.met > 8 }) });
+        const near = !!o.met && Math.abs(g.hero.y - o.y) < 3, n = tick - (o.met || 0);
+        list.push({ y: Y(o.y), z: 0, paint: () => guard(ctx, X(o.x), Y(o.y), tick, { kind: o.kind, side: o.side, seen: near, bow: near && n > 14 }) });
         continue;
       }
       if (indoors && o.name === "window") { const u = shine(o, o.x, o.y, true); if (u) list.push({ y: 0, z: 0, paint: () => In.glint(ctx, X(o.x), (PY + 2) * T - 41, u) }); continue; }
@@ -482,9 +482,19 @@ export class MapView {
       }
     } else for (let y = 2; y < p.h - 2; y += 1) for (let i = 1; i < p.w - 2; i += 1) {
       if (grain(i, y, 61) < 0.965 || !".:".includes(p.t[y][i]) || !".:".includes(p.t[y][i + 1])) continue;
-      const cx = (i + PX + 1) * T, cy = (y + PY) * T + 9, rx = 13 + grain(i, y, 3) * 10, ry = 4 + grain(y, i, 4) * 3;
-      pools.push([cx, cy, rx, ry]);
-      for (let b = -Math.ceil(ry) - 1; b <= ry + 1; b += 1) for (let a = -Math.ceil(rx) - 1; a <= rx + 1; a += 1) { const q = (a / rx) ** 2 + (b / ry) ** 2 + (grain((a >> 1) + 40, (b >> 1) + 40, i) - 0.5) * 0.3; if (q > 1.12) continue; if (q > 0.86 && bayer(Math.round(cx + a), Math.round(cy + b)) > 6) continue; x.fillStyle = b < -ry * 0.3 ? "#5c7c9c" : (0.5 - b / ry / 2) * 16 > bayer(Math.round(cx + a), Math.round(cy + b)) ? "#7c9cbc" : "#a8c4dc"; x.fillRect(Math.round(cx + a), Math.round(cy + b), 1, 1); }
+      const cx = (i + PX + 1) * T, cy = (y + PY) * T + 9, rx = 13 + grain(i, y, 3) * 9, ry = 4 + grain(y, i, 4) * 3;
+      pools.push([cx, cy, rx * 0.8, ry * 0.8]);
+      if (!now && pools.length % 3 === 0) await new Promise((r) => { setTimeout(r, 12); });
+      // A few that have run together, the way they do, with mud round them and the sky in the middle.
+      const lobes = [[0, 0, rx * 0.8, ry * 0.9], ...[0, 1, 2].map((n) => [(grain(i, n, 5) - 0.5) * rx * 1.9, (grain(n, y, 6) - 0.5) * ry * 2.1, rx * (0.34 + grain(i, y, 7 + n) * 0.3), ry * (0.42 + grain(y, i, 7 + n) * 0.34)])];
+      for (let b = -Math.ceil(ry * 2) - 2; b <= ry * 2 + 2; b += 1) for (let a = -Math.ceil(rx * 1.6) - 2; a <= rx * 1.6 + 2; a += 1) {
+        const v = lobes.reduce((m, [u, w, R, S]) => m + Math.exp(-(((a - u) / R) ** 2 + ((b - w) / S) ** 2) * 1.5), 0) + (swell(cx + a, (cy + b) * 2, 5, 8) - 0.5) * 0.16; if (v < 0.2) continue;
+        const X = Math.round(cx + a), Y = Math.round(cy + b), d = bayer(X, Y) / 16;
+        if (v < 0.3) { if ((v - 0.18) * 7 < d) continue; x.fillStyle = "rgba(44,40,64,.34)"; } else if (v < 0.35) x.fillStyle = b < 0 ? "#48607c" : "#c4dcec"; else {
+          const q = (swell(cx + a * 0.8, (cy + b) * 3.4, 15, 9) - 0.42) * 2.3 + b / ry * 0.32 + 0.34; x.fillStyle = q > 1.02 + d * 0.3 ? "#e4f0f8" : q > 0.62 + d * 0.3 ? "#b4d0e4" : q > 0.24 + d * 0.3 ? "#88a8c8" : "#6484a8";
+        }
+        x.fillRect(X, Y, 1, 1);
+      }
     }
     keep(p, "laying", null);
     if (p.seen) keep(p, "lain", { c, pools });
@@ -966,7 +976,7 @@ export class MapView {
     const { ctx, w, h } = this;
     ctx.fillStyle = "#0b0a14";
     if (n < 16) {
-      if (!dusk[n]) { const c = document.createElement("canvas"); c.width = c.height = 16; const x = c.getContext("2d"); x.fillStyle = "#0b0a14"; [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].forEach((v, i) => { if (v < n) x.fillRect((i & 3) * 4, (i >> 2) * 4, 4, 4); }); dusk[n] = c; }
+      if (!dusk[n]) { const c = document.createElement("canvas"); c.width = c.height = 4; const x = c.getContext("2d"); x.fillStyle = "#0b0a14"; [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].forEach((v, i) => { if (v < n) x.fillRect(i & 3, i >> 2, 1, 1); }); dusk[n] = c; }
       ctx.fillStyle = ctx.createPattern(dusk[n], "repeat");
     }
     ctx.fillRect(0, 0, w, h);

@@ -8,20 +8,20 @@
   noise and the numbers landing together.
 */
 
-import { over, FIRST, LAND } from "./over.js?v=d24062010";
-import { Fight, WEATHER } from "./fight.js?v=d24062010";
-import { Roof } from "./roof.js?v=d24062010";
-import * as K from "./cards.js?v=d24062010";
-import * as L from "./loot.js?v=d24062010";
-import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=d24062010";
-import { FOES } from "./foes.js?v=d24062010";
-import { STAGE } from "./backs.js?v=d24062010";
-import * as FX from "./effects.js?v=d24062010";
-import { found } from "./levels.js?v=d24062010";
-import * as Log from "./log.js?v=d24062010";
-import { FightView, layout, enough, roomy, hue } from "./fightview.js?v=d24062010";
-import { loadLook, want, picture, long, portrait, somebody, load } from "./figures.js?v=d24062010";
-import { kit, count, kick, Lean, tips, frame, sign, PAINT } from "./kit.js?v=d24062010";
+import { over, FIRST, LAND } from "./over.js?v=d24064025";
+import { Fight, WEATHER } from "./fight.js?v=d24064025";
+import { Roof } from "./roof.js?v=d24064025";
+import * as K from "./cards.js?v=d24064025";
+import * as L from "./loot.js?v=d24064025";
+import { MODES, canPost, needs, waiting, bagsFor } from "./run.js?v=d24064025";
+import { FOES } from "./foes.js?v=d24064025";
+import { STAGE } from "./backs.js?v=d24064025";
+import * as FX from "./effects.js?v=d24064025";
+import { found } from "./levels.js?v=d24064025";
+import * as Log from "./log.js?v=d24064025";
+import { FightView, layout, enough, roomy, tops, hue } from "./fightview.js?v=d24064025";
+import { loadLook, want, picture, long, portrait, somebody, load } from "./figures.js?v=d24064025";
+import { kit, count, kick, Lean, tips, frame, sign, PAINT } from "./kit.js?v=d24064025";
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const el = (tag, cls = "", html = "") => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
@@ -585,7 +585,7 @@ export async function prizes(run, { rid = [], stuck = [], gift = "cards", foes, 
     const h = L.heal(run, run.max * MODES[run.mode].heal);
     if (h) list.push(`${pic("small:heal")}${h} HP back`);
     noise("coins", 6);
-    await purse(run, { title: `${FOES[foes[0]].name} is done`, list, go: stop >= 5 ? "Go on" : "What did it leave?" });
+    await purse(run, { title: `${FOES[FOES[foes[0]].then || foes[0]].name} is done`, list, go: stop >= 5 ? "Go on" : "What did it leave?" });
     if (stop >= 5) return;
     // Something good, then what your whole deck's about, then something good and something for the shelf.
     if (stop === 1) { await offer(run, { name: `spoils${name}`, least: 2, title: "Take one card" }); return; }
@@ -670,7 +670,8 @@ class Screen {
     const all = Math.floor((box.height || 844) / dot);
     const wideOne = Math.floor((box.width || 390) / dot) > 340;
     let stage = Math.max(146, Math.min(wideOne ? 270 : 260, Math.round(all * 0.5)));
-    // On a computer with a plain screen nobody can step back, so the picture grows downwards for the biggest ones.
+    if (wideOne) stage = Math.max(130, Math.min(stage, all - 160)); // a short window still has room for the button under the cards
+    // On a computer with a plain screen nobody likes to step back, so the picture grows downwards for the biggest ones.
     this.huge = this.huge || GIANT(this.m.foes);
     const low = this.huge && k <= 4 && wideOne;
     if (low) stage = Math.max(stage, Math.min(255, all - 160));
@@ -690,7 +691,7 @@ class Screen {
     const across = (n) => Math.max(120, Math.ceil(((r.width || 390) * real) / n));
     const pals = this.m.pals.filter((o) => !o.gone);
     let back = this.back || 0;
-    while (back < 2 && k - back > 2 && !(enough(across(k - back), this.m.foes, pals, k / (k - back)) && (GIANT(this.m.foes) ? roomy(((r.height || 440) * real) / (k - back), this.m.foes, k / (k - back), 200) : back > 0 || roomy(((r.height || 440) * real) / k, this.m.foes, 1)))) back += 1; // one step for height, two for a crowd, or for the two biggest
+    while (back < 2 && k - back > (!GIANT(this.m.foes) || (wideOne && tops((r.height || 440) * real / k, this.m.foes)) ? 2 : 1) && !(enough(across(k - back), this.m.foes, pals, k / (k - back)) && (GIANT(this.m.foes) ? roomy(((r.height || 440) * real) / (k - back), this.m.foes, k / (k - back), 200) : back > 0 || roomy(((r.height || 440) * real) / k, this.m.foes, 1)))) back += 1; // one step for height, two for a crowd, or for the two biggest
     if (back !== this.back) { const was = this.back; this.back = back; if (was !== undefined) this.stepBack(k - was, k - back); }
     const z = k / (k - back);
     this.v = (k - back) / real; // one dot of the picture, in CSS pixels
@@ -788,8 +789,9 @@ class Screen {
 
   // While your own cards are still landing you can already play the next one.
   // Nothing can be touched while it's their turn.
-  get locked() { return !!this.f.over || !!host.querySelector(".lf-sheet") || (this.busy && !this.mine); }
-  get busy() { return this.m.foes.some((o) => o.id === "becalyn" && !o.full) || this.queue.length > 0 || this.hold > 0 || !!this.f.over || !!host.querySelector(".lf-sheet"); }
+  get climbing() { return this.m.foes.some((o) => o.climb < 1); }
+  get locked() { return !!this.f.over || this.climbing || !!host.querySelector(".lf-sheet") || (this.busy && !this.mine); }
+  get busy() { return this.climbing || this.m.foes.some((o) => o.id === "becalyn" && !o.full) || this.queue.length > 0 || this.hold > 0 || !!this.f.over || !!host.querySelector(".lf-sheet"); }
 
   key(e) {
     if (e.metaKey || e.ctrlKey || e.altKey || host.querySelector(".lf-sheet")) return;
@@ -940,6 +942,9 @@ class Screen {
     m.sparks = m.sparks.filter((p) => { p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= 0.97; return (p.life -= 1) > 0; });
     for (const w of this.later) { w.n -= 1; if (w.n === 0) w.fn(); }
     this.later = this.later.filter((w) => w.n > 0);
+    // He's on his way out of the heap. Whatever's next waits till he's standing on it, with a name.
+    const up = m.foes.find((o) => o.climb < 1);
+    if (up) { up.climb = Math.min(1, up.climb + (still() ? 1 : 1 / 200)); if (up.climb < 1) return; this.paint(); }
     // The last one's still growing: nothing else happens till she's done.
     const her = m.foes.find((o) => o.id === "becalyn");
     if (her && !her.full) {
@@ -1111,9 +1116,9 @@ class Screen {
       case "climbsout": {
         const o = foe(e.uid); const was = m.foes.find((q) => q.id === "firstwarden");
         if (was) { o.shown = was.x; was.gone = 1; }
-        o.heap = { x: Math.round(o.shown ?? o.x ?? this.view.w * 0.7) }; o.climb = 0; tell("scene", null);
+        o.heap = { x: Math.round(o.shown ?? o.x ?? this.view.w * 0.7) }; o.climb = 0; this.rush = false; this.mine = false; tell("scene", null);
         this.after(12, () => noise("boards")); this.after(62, () => noise("rustle")); this.after(114, () => noise("boards")); this.after(142, () => noise("jump")); this.after(170, () => { noise("land"); tell("scene", "wizard"); this.say(FOES[e.id].name, "He was in there the whole time."); });
-        return 240;
+        return 70; // his name, for a moment, and then he starts
       }
       case "toad": noise("swallow"); this.pop(me, `${K.CARDS[e.id].name} is a toad now`, "is-bad"); return 14;
       case "untoad": noise("yes"); this.pop(me, `${K.CARDS[e.id].name} is itself again`, "is-good"); return 10;

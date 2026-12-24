@@ -5,7 +5,7 @@
   them, and they don't move together. Nothing on it is anybody's idea of a
   face until the very end, when there's one eye.
 */
-import { chance as grain } from "./touch.js?v=d24062010";
+import { chance as grain } from "./touch.js?v=d24064025";
 
 // From the feet at x, y, going up the picture. how: 0 to 1. size: how big it gets. solid: no dots in it.
 export function shade(ctx, x, y, tick, how, { size = 1, color = "#0e1024", solid = false, eye = 0 } = {}) {

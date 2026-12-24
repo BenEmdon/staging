@@ -7,12 +7,12 @@
   stand further back, up the picture, so everybody still fits.
 */
 
-import { Surface, IDX, bayer, grain } from "./pixels.js?v=d24062010";
-import { boom, ULTS, HUES } from "./fx.js?v=d24062010";
-import { curtain, edges, fade, fill, flame, soft } from "./dots.js?v=d24062010";
-import * as art from "./art.js?v=d24062010";
-import { one, body, place, picture, long, make, bigUlt, LIT, surface, TALL } from "./figures.js?v=d24062010";
-import { CARDS } from "./cards.js?v=d24062010";
+import { Surface, IDX, bayer, grain } from "./pixels.js?v=d24064025";
+import { boom, ULTS, HUES } from "./fx.js?v=d24064025";
+import { curtain, edges, fade, fill, flame, soft } from "./dots.js?v=d24064025";
+import * as art from "./art.js?v=d24064025";
+import { one, body, place, picture, long, make, bigUlt, LIT, surface, TALL } from "./figures.js?v=d24064025";
+import { CARDS } from "./cards.js?v=d24064025";
 
 const hex = (k) => { const v = LIT[IDX[k]]; return `rgb(${v & 255},${(v >> 8) & 255},${(v >> 16) & 255})`; };
 const colours = new Map();
@@ -52,14 +52,24 @@ function side(list, z, badges) {
   return { all, gaps, need: all.length ? edge(all[0]) + gaps.reduce((n, v) => n + v, 0) + edge(all[all.length - 1]) : 0, edge };
 }
 const YOU = 26; // room for you, at the left
+// Once somebody's climbed out of it, what he was in takes up no room.
+function standing(foes) {
+  const i = foes.findIndex((f) => f.id === "firstwarden");
+  if (i !== 0 || !foes.some((f) => f.id === "gloam")) return foes;
+  return Object.assign(foes.slice(1), { gone: true });
+}
 const least = (foes, pals, z) => YOU + side(pals.map((o) => body("pal", o.id || o, null, o.more)), z).need + side(bodies(foes), z, true).need + 16;
 // Whether this many dots across is enough, before anybody would have to overlap.
-export const enough = (w, foes, pals, z) => least(foes, pals, z) <= w - 6;
+export const enough = (w, foes, pals, z) => least(standing(foes), pals, z) <= w - 6;
 // And tall enough, so a giant keeps his head, with his sign and the marker over it. (Nobody shrinks for the very top of a tree.)
 export const roomy = (h, foes, z, most = 160) => Math.max(...foes.map((f) => Math.min(most, body("foe", f.id).tall))) + (50 + 30) * z <= h;
 
+// On a wide screen the signs stand beside a giant's head, so it's enough that the head itself is in the picture.
+export const tops = (h, foes) => Math.max(...foes.map((f) => body("foe", f.id).tall)) + 48 <= h;
+
 export function layout(w, h, foes, boss = false, under = 54, pals = [], z = 1) {
   const wide = w / z > 340;
+  foes = standing(foes);
   const need = least(foes, pals, z);
   const inset = Math.max(3, Math.round((w - Math.max(need, Math.min(w - 6, wide ? 400 * z : w))) / 2)); // on a computer both sides come in towards the middle
   const line = h - under;
@@ -84,6 +94,7 @@ export function layout(w, h, foes, boss = false, under = 54, pals = [], z = 1) {
   const last = ours[0] ? ours[0][0] + mine.edge(mine.all[0]) : me[0] + 16;
   const first = them[0][0] - theirs.edge(theirs.all[0]);
   const mid = Math.round((last + first) / 2);
+  if (foes.gone) them.unshift(them[0]);
   return { wide, line, floor, foes: them, pals: ours, mid, me, hero: ours[0] || me };
 }
 
@@ -311,7 +322,6 @@ export class FightView {
     }
     // Out of what's left of it. The hat first, then a look round, then up and over the side.
     if (f.climb < 1) {
-      f.climb = Math.min(1, f.climb + (m.calm ? 1 : 1 / 200));
       const u = f.climb; const high = f.tall || TALL(f.id); const part = (a, b) => { const v = Math.max(0, Math.min(1, (u - a) / (b - a))); return v * v * (3 - 2 * v); };
       const up = 0.24 * part(0.06, 0.14) + 0.3 * part(0.3, 0.4) + 0.2 * part(0.56, 0.64); const over = part(0.7, 0.86); const out = over > 0;
       wreck(ctx, f.heap.x, by, false);
