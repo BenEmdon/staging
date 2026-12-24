@@ -7,18 +7,18 @@
   somebody's looking, the wind, the tide, and the way you're going.
 */
 
-import { spare, rehearse } from "./slack.js?v=d24002613";
-import { closeup } from "./bust.js?v=d24002613";
-import { Look } from "./look.js?v=d24002613";
-import { LOOKS } from "./ground.js?v=d24002613";
-import { Sheet, bayer, swell, stone, roof, slot } from "./places.js?v=d24002613";
-import * as In from "./indoors.js?v=d24002613";
-import { inHand } from "./loot.js?v=d24002613";
-import * as San from "./sanctum.js?v=d24002613";
-import * as Hedge from "./hedge.js?v=d24002613";
-import * as Stand from "./stand.js?v=d24002613";
-import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=d24002613";
-import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=d24002613";
+import { spare, rehearse } from "./slack.js?v=d24002849";
+import { closeup } from "./bust.js?v=d24002849";
+import { Look } from "./look.js?v=d24002849";
+import { LOOKS } from "./ground.js?v=d24002849";
+import { Sheet, bayer, swell, stone, roof, slot } from "./places.js?v=d24002849";
+import * as In from "./indoors.js?v=d24002849";
+import { inHand } from "./loot.js?v=d24002849";
+import * as San from "./sanctum.js?v=d24002849";
+import * as Hedge from "./hedge.js?v=d24002849";
+import * as Stand from "./stand.js?v=d24002849";
+import { TOUCH, nameAt, lean, pickOf, chance as grain } from "./touch.js?v=d24002849";
+import { T, FACE, STEP, BOAT, seenBy, tileAt, windy, sunbeam, kinds } from "./castle.js?v=d24002849";
 
 // Ground painted past the edge of the map, for windows wider than a room.
 // Mist in the same dots as everything else, thinner towards its edges.

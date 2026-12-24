@@ -6,10 +6,10 @@
   looks like the spot you were walking through.
 */
 
-import { MapView, PAD } from "./mapview.js?v=d24002613";
-import { floor } from "./road.js?v=d24002613";
-import { STAGE } from "./backs.js?v=d24002613";
-import { bayer } from "./places.js?v=d24002613";
+import { MapView, PAD } from "./mapview.js?v=d24002849";
+import { floor } from "./road.js?v=d24002849";
+import { STAGE } from "./backs.js?v=d24002849";
+import { bayer } from "./places.js?v=d24002849";
 
 const T = 16;
 // A row out of a pattern, however wide it has to be: the middle bit stays in the middle.

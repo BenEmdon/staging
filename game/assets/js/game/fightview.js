@@ -7,12 +7,12 @@
   stand further back, up the picture, so everybody still fits.
 */
 
-import { Surface, IDX, bayer, grain } from "./pixels.js?v=d24002613";
-import { boom, ULTS, HUES } from "./fx.js?v=d24002613";
-import { edges, fade, fill, flame, soft } from "./dots.js?v=d24002613";
-import * as art from "./art.js?v=d24002613";
-import { one, body, place, picture, long, make, LIT, surface, TALL } from "./figures.js?v=d24002613";
-import { CARDS } from "./cards.js?v=d24002613";
+import { Surface, IDX, bayer, grain } from "./pixels.js?v=d24002849";
+import { boom, ULTS, HUES } from "./fx.js?v=d24002849";
+import { edges, fade, fill, flame, soft } from "./dots.js?v=d24002849";
+import * as art from "./art.js?v=d24002849";
+import { one, body, place, picture, long, make, LIT, surface, TALL } from "./figures.js?v=d24002849";
+import { CARDS } from "./cards.js?v=d24002849";
 
 const hex = (k) => { const v = LIT[IDX[k]]; return `rgb(${v & 255},${(v >> 8) & 255},${(v >> 16) & 255})`; };
 const colours = new Map();
@@ -51,6 +51,8 @@ const YOU = 26; // room for you, at the left
 const least = (foes, pals, z) => YOU + side(pals.map((o) => body("pal", o.id || o, null, o.more)), z).need + side(bodies(foes), z, true).need + 16;
 // Whether this many dots across is enough, before anybody would have to overlap.
 export const enough = (w, foes, pals, z) => least(foes, pals, z) <= w - 6;
+// And tall enough, so a giant keeps his head, with his sign and the marker over it. (Nobody shrinks for the very top of a tree.)
+export const roomy = (h, foes, z) => Math.max(...foes.map((f) => Math.min(160, body("foe", f.id).tall))) + (50 + 30) * z <= h;
 
 export function layout(w, h, foes, boss = false, under = 54, pals = [], z = 1) {
   const wide = w / z > 340;
@@ -294,7 +296,6 @@ export class FightView {
     if (f.asleep && tick % 70 < 60) for (let n = 0; n < 2; n += 1) { const u = ((tick + n * 35) % 70) / 70; this.word("z", x0 + 14 + u * 16, f.top + 6 - u * 16); }
     if (f.charge > 0) for (let n = 0; n < 26; n += 1) { const u = ((tick * 1.4 + n * 17) % 64) / 64; const z = n * 2.4 + tick / 90; const r = (1 - u) * 78 + 6; const c = hue(f.type); const s = u > 0.6 ? 3 : 2; this.rect(x0 + Math.cos(z) * r, f.mid + Math.sin(z) * r * 0.8, s, s, c[n % 3 ? 1 : 0]); }
     for (let n = 0; n < (f.eaten || 0) && n < 4; n += 1) { const z = tick / 30 + n * 1.6; this.rect(x0 + Math.cos(z) * 8 - 1, f.mid + Math.sin(z) * 5, 4, 4, "gold4"); this.rect(x0 + Math.cos(z) * 8, f.mid + Math.sin(z) * 5 + 1, 2, 2, "bone4"); }
-    if (m.target === f.uid && m.many) { const y = f.top - 10 + ((tick >> 4) % 2); for (let n = 0; n < 6; n += 1) this.rect(x0 - 6 + n, y + n, 13 - n * 2, 1, "ink"); for (let n = 0; n < 4; n += 1) this.rect(x0 - 4 + n, y + 1 + n, 9 - n * 2, 1, "red3"); }
   }
 
   // The shield it's behind, if it's behind one.
