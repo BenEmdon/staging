@@ -4,7 +4,7 @@
   keys, like every other sprite here.
 */
 
-import { sprite } from "./pixels.js?v=d24064025";
+import { sprite } from "./pixels.js?v=d24065700";
 
 const ICONS = {
   /* ---- cards ---- */
