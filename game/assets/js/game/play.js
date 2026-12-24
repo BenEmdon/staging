@@ -11,23 +11,23 @@
   it, kept in this browser and nowhere else.
 */
 
-import { ready as fetchMoment } from "./comic.js?v=d24012603";
-import { Look } from "./look.js?v=d24012603";
-import * as E from "./events.js?v=d24012603";
-import { TOUCH, nameAt, chance } from "./touch.js?v=d24012603";
-import * as C from "./castle.js?v=d24012603";
-import { TOP, codeOf, readCode } from "./later.js?v=d24012603";
-import * as Levels from "./levels.js?v=d24012603";
-import * as Road from "./road.js?v=d24012603";
-import { FOES } from "./foes.js?v=d24012603";
-import * as Run from "./run.js?v=d24012603";
-import * as F from "./fights.js?v=d24012603";
-import * as Log from "./log.js?v=d24012603";
-import { MapView } from "./mapview.js?v=d24012603";
-import { CUTS, TITLE } from "./cuts.js?v=d24012603";
-import { STAGE } from "./backs.js?v=d24012603";
-import { UI } from "./ui.js?v=d24012603";
-import * as S from "./story.js?v=d24012603";
+import { ready as fetchMoment } from "./comic.js?v=d24012856";
+import { Look } from "./look.js?v=d24012856";
+import * as E from "./events.js?v=d24012856";
+import { TOUCH, nameAt, chance } from "./touch.js?v=d24012856";
+import * as C from "./castle.js?v=d24012856";
+import { TOP, codeOf, readCode } from "./later.js?v=d24012856";
+import * as Levels from "./levels.js?v=d24012856";
+import * as Road from "./road.js?v=d24012856";
+import { FOES } from "./foes.js?v=d24012856";
+import * as Run from "./run.js?v=d24012856";
+import * as F from "./fights.js?v=d24012856";
+import * as Log from "./log.js?v=d24012856";
+import { MapView } from "./mapview.js?v=d24012856";
+import { CUTS, TITLE } from "./cuts.js?v=d24012856";
+import { STAGE } from "./backs.js?v=d24012856";
+import { UI } from "./ui.js?v=d24012856";
+import * as S from "./story.js?v=d24012856";
 
 const Fights = F.Fights || F.default || F;
 const { T, FACE } = C;
@@ -1686,13 +1686,14 @@ export class Game {
 
   // Off to a screen that belongs to the fights, and back.
   async away(fn) {
+    this.outs = (this.outs || 0) + 1;
     this.busy = true;
     this.halt();
     this.letGo();
     this.ui.hushAll();
     this.ui.quietly(true);
     let out;
-    try { out = await fn(); } finally { this.ui.quietly(false); this.busy = false; this.ui.refresh(); }
+    try { out = await fn(); } finally { this.outs -= 1; if (!this.outs) { this.ui.quietly(false); this.busy = false; } this.ui.refresh(); }
     return out;
   }
 
@@ -1770,7 +1771,7 @@ export class Game {
   }
 
   use(o) {
-    if (!this.uses(o)) return;
+    if (this.busy || !this.uses(o)) return;
     switch (o.name) {
       case "chest": if (o.locked) { this.noise("no"); this.ui.toast(S.FINDS.locked); } else if (!o.open) this.openChest(o); break;
       case "hum-chest": if (!o.open) this.humChest(o); break;
@@ -1810,9 +1811,13 @@ export class Game {
 
   // A chest is cards. The ones that hum have better cards, and now and then an item.
   async gives(what, name) {
+    // Nobody walks off, or gets walked up to, between the lid and the cards.
+    this.busy = true;
+    this.halt();
     this.ui.toast(S.FINDS.chest[what]);
     await this.frames(36);
     await this.away(() => Fights.chest(this.run, { rare: what === "rare", name }));
+    this.busy = false;
     this.ui.refresh();
   }
 
