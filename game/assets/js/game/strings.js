@@ -5,8 +5,8 @@
   Nobody's allowed to light the fire, so nobody's lit the lanterns. Light
   one and the others go too, one after another down the line.
 */
-import { spare } from "./slack.js?v=d24103352";
-import { bayer } from "./places.js?v=d24103352";
+import { spare } from "./slack.js?v=d24110253";
+import { bayer } from "./places.js?v=d24110253";
 
 const FLAGS = ["#d8505c", "#f4e4bc", "#4c84c8", "#f0b448", "#5c9c64"], SHADE = ["#a03450", "#ccb490", "#345c9c", "#c48030", "#3c7450"], LINE = "#3c2c38";
 const kept = new Map();

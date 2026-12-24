@@ -3,9 +3,9 @@
   painted once and then only moved about, so none of it costs a phone much.
 */
 
-import { spare } from "./slack.js?v=d24103352";
-import { bayer } from "./places.js?v=d24103352";
-import { chance as grain } from "./touch.js?v=d24103352";
+import { spare } from "./slack.js?v=d24110253";
+import { bayer } from "./places.js?v=d24110253";
+import { chance as grain } from "./touch.js?v=d24110253";
 
 const shelf = new Map();
 function once(key, w, h, colour, thick) {

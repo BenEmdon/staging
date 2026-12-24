@@ -24,11 +24,11 @@
   links:  what the letters above look like
 */
 
-import { LATER, QUIET2, LAIRS2 } from "./rooms2.js?v=d24103352";
-import { THIRD } from "./rooms3.js?v=d24103352";
-import { INNER, POND, ALONE } from "./temples.js?v=d24103352";
+import { LATER, QUIET2, LAIRS2 } from "./rooms2.js?v=d24110253";
+import { THIRD } from "./rooms3.js?v=d24110253";
+import { INNER, POND, ALONE } from "./temples.js?v=d24110253";
 
-export { HALL, GARDEN, TEMPLES, TEMPLE_NAMES, HOMEWARD } from "./temples.js?v=d24103352";
+export { HALL, GARDEN, TEMPLES, TEMPLE_NAMES, HOMEWARD } from "./temples.js?v=d24110253";
 
 const P = (name, x, y, w = 1, h = 1, more = {}) => ({ name, x, y, w, h, ...more });
 
@@ -405,8 +405,8 @@ export const QUIET = {
 
 /* ---------- the caravans ---------- */
 
-export { TOWNS } from "./camps.js?v=d24103352";
-export { WELLS } from "./wells.js?v=d24103352";
+export { TOWNS } from "./camps.js?v=d24110253";
+export { WELLS } from "./wells.js?v=d24110253";
 
 /* ---------- the blue cave, and whoever's at the end ---------- */
 

@@ -11,23 +11,23 @@
   it, kept in this browser and nowhere else.
 */
 
-import { ready as fetchMoment } from "./comic.js?v=d24103352";
-import { Look } from "./look.js?v=d24103352";
-import * as E from "./events.js?v=d24103352";
-import { TOUCH, nameAt, chance } from "./touch.js?v=d24103352";
-import * as C from "./castle.js?v=d24103352";
-import { TOP, codeOf, readCode } from "./later.js?v=d24103352";
-import * as Levels from "./levels.js?v=d24103352";
-import * as Road from "./road.js?v=d24103352";
-import { FOES } from "./foes.js?v=d24103352";
-import * as Run from "./run.js?v=d24103352";
-import * as F from "./fights.js?v=d24103352";
-import * as Log from "./log.js?v=d24103352";
-import { MapView } from "./mapview.js?v=d24103352";
-import { CUTS, TITLE } from "./cuts.js?v=d24103352";
-import { STAGE } from "./backs.js?v=d24103352";
-import { UI } from "./ui.js?v=d24103352";
-import * as S from "./story.js?v=d24103352";
+import { ready as fetchMoment } from "./comic.js?v=d24110253";
+import { Look } from "./look.js?v=d24110253";
+import * as E from "./events.js?v=d24110253";
+import { TOUCH, nameAt, chance } from "./touch.js?v=d24110253";
+import * as C from "./castle.js?v=d24110253";
+import { TOP, codeOf, readCode } from "./later.js?v=d24110253";
+import * as Levels from "./levels.js?v=d24110253";
+import * as Road from "./road.js?v=d24110253";
+import { FOES } from "./foes.js?v=d24110253";
+import * as Run from "./run.js?v=d24110253";
+import * as F from "./fights.js?v=d24110253";
+import * as Log from "./log.js?v=d24110253";
+import { MapView } from "./mapview.js?v=d24110253";
+import { CUTS, TITLE } from "./cuts.js?v=d24110253";
+import { STAGE } from "./backs.js?v=d24110253";
+import { UI } from "./ui.js?v=d24110253";
+import * as S from "./story.js?v=d24110253";
 
 const Fights = F.Fights || F.default || F;
 const { T, FACE } = C;
@@ -608,7 +608,8 @@ export class Game {
     const at = Math.round((h - low) * 0.68);
     const slack = snap ? 0 : Math.round((h - low) * 0.09);
     const want = Math.max(y - at - slack, Math.min(y - at + slack, this.cam.y));
-    return [cx, Math.max(top, Math.min(H0 - h + low, want))];
+    const past = p.way === "garden" && p.type === "garden" ? 44 : 0; // so you can see it's a castle you've come out of
+    return [cx, Math.max(top, Math.min(H0 + past - h + low, want))];
   }
 
   snapCam() { if (this.place) [this.cam.x, this.cam.y] = this.camGoal(true); }

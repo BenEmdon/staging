@@ -4,9 +4,9 @@
   the chest. They look right, towards the words.
 */
 
-import { Look } from "./look.js?v=d24103352";
-import { artName } from "./figures.js?v=d24103352";
-import { bayer } from "./places.js?v=d24103352";
+import { Look } from "./look.js?v=d24110253";
+import { artName } from "./figures.js?v=d24110253";
+import { bayer } from "./places.js?v=d24110253";
 
 export const [BW, BH] = [92, 76];
 // Which drawing, and where the top of the head is in it, for the ones that aren't cut to size already.

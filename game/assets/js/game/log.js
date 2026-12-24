@@ -10,9 +10,9 @@
   except button() and open().
 */
 
-import { CARDS, KEEPS, ALLIES, nameOf } from "./cards.js?v=d24103352";
-import { FOES } from "./foes.js?v=d24103352";
-import { VERSION } from "./version.js?v=d24103352";
+import { CARDS, KEEPS, ALLIES, nameOf } from "./cards.js?v=d24110253";
+import { FOES } from "./foes.js?v=d24110253";
+import { VERSION } from "./version.js?v=d24110253";
 
 const KEY = "dawnspire.log";
 const OLD = 4;
