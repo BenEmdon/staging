@@ -15,8 +15,8 @@
   holds the roof. Each lamp also makes him bigger.
 */
 
-import { Fight } from "./fight.js?v=d24053741";
-import { POWER } from "./foes.js?v=d24053741";
+import { Fight } from "./fight.js?v=d24060500";
+import { POWER } from "./foes.js?v=d24060500";
 
 export const TURNS = 5;
 // What he does up here. In the wood he's a fight like any other (foes.js).

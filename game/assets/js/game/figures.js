@@ -6,19 +6,19 @@
   nothing here changes when it does.
 */
 
-import { Surface, paint, tables, IDX, bayer } from "./pixels.js?v=d24053741";
-import { draw, drawPal, PALS } from "./beasts.js?v=d24053741";
-import { drawSmall, setHero } from "./people.js?v=d24053741";
-import { thing, panel } from "./pictures.js?v=d24053741";
-import { CARDS } from "./cards.js?v=d24053741";
-import { small, WORK } from "./icons.js?v=d24053741";
+import { Surface, paint, tables, IDX, bayer } from "./pixels.js?v=d24060500";
+import { draw, drawPal, PALS } from "./beasts.js?v=d24060500";
+import { drawSmall, setHero } from "./people.js?v=d24060500";
+import { thing, panel } from "./pictures.js?v=d24060500";
+import { CARDS } from "./cards.js?v=d24060500";
+import { small, WORK } from "./icons.js?v=d24060500";
 
 let Look = null;
 let backdrop = null; // the old painted places, until the new ones land
 export async function loadLook() {
   if (Look !== null) return;
-  try { ({ backdrop } = await import("./scenes.js?v=d24053741")); } catch { backdrop = null; }
-  try { const m = await import("./look.js?v=d24053741"); Look = m.Look || m; if (Look.load) await Look.load(); await import("./stages.js?v=d24053741"); if (Look.want) await Look.want(["wee/cat"]); } catch { Look = false; }
+  try { ({ backdrop } = await import("./scenes.js?v=d24060500")); } catch { backdrop = null; }
+  try { const m = await import("./look.js?v=d24060500"); Look = m.Look || m; if (Look.load) await Look.load(); await import("./stages.js?v=d24060500"); if (Look.want) await Look.want(["wee/cat"]); } catch { Look = false; }
 }
 const has = (name) => !!Look && (Look.has ? Look.has(name) : true);
 
@@ -75,6 +75,7 @@ export async function want(who, foes = [], area = "") {
   const names = foes.map(artName);
   const ready = Promise.all([Look.want(names), area && Look.wantBack ? Look.wantBack(area) : 0]);
   try { await Promise.race([ready, new Promise((r) => { setTimeout(r, 2000); })]); } catch { /* the stand-ins will do */ }
+  if (Look.flashes) Look.flashes(names);
 }
 
 // How long each act runs, in ms, and what the old drawings make of it.

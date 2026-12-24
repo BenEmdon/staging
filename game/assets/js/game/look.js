@@ -1,12 +1,12 @@
 // The Long Road to Dawnspire: everything you can see goes through here.
 // Drawings live in assets/img/game (sheets + atlas.json). A name with no drawing yet gets a plain stand-in.
-import { enough, rest } from "./slack.js?v=d24053741";
-import * as Places from "./places.js?v=d24053741";
-import { PAINT, back } from "./backs.js?v=d24053741";
-import { T, Px, painted, LOOKS } from "./ground.js?v=d24053741";
+import { enough, rest } from "./slack.js?v=d24060500";
+import * as Places from "./places.js?v=d24060500";
+import { PAINT, back } from "./backs.js?v=d24060500";
+import { T, Px, painted, LOOKS } from "./ground.js?v=d24060500";
 
 const BASE = new URL("../../img/game/", import.meta.url);
-const V = "d24053741";
+const V = "d24060500";
 let atlas = {}, sheets = {}, ready = null;
 const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
 const image = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
@@ -34,7 +34,7 @@ const alone = () => { painter = false; const w = waiting.splice(0); w.forEach((j
 function hand() {
   if (painter === null) {
     try {
-      painter = new Worker(new URL("./painter.js?v=d24053741", import.meta.url), { type: "module" });
+      painter = new Worker(new URL("./painter.js?v=d24060500", import.meta.url), { type: "module" });
       painter.onmessage = ({ data: { n, g } }) => {
         const j = waiting[0];
         if (!j || j.n !== n) return;
@@ -73,6 +73,8 @@ const ROW = { down: 0, up: 1, right: 2, left: 2 };
 
 export const Look = {
   T,
+  // Their white and dark copies, made before the fight and not halfway through the first hit.
+  flashes(names) { const x = canvas(1, 1).getContext("2d"); for (const n of new Set(names.map((v) => atlas[v] && atlas[v].s).filter((v) => sheets[v]))) for (const how of ["white", "dark"]) x.drawImage(tinted(n, how), 0, 0, 1, 1, 0, 0, 1, 1); },
   load() {
     return (ready ||= (async () => {
       atlas = await (await fetch(new URL("atlas.json?v=" + V, BASE))).json();
@@ -85,7 +87,7 @@ export const Look = {
   has: (name) => !!atlas[name],
   size(name) { const a = atlas[name]; if (a) return { w: a.w, h: a.h, ax: a.ax, ay: a.ay }; return standIn(name); },
   // How long an act runs, in ms
-  long(name, act) { const a = atlas[name], r = a && a.acts && a.acts[act]; const n = r ? r[1] : { wind: 2, attack: 4, swing: 4, cast: 4, hurt: 2, fall: 4, trick: 3, ult: 4 }[act] || 4; return Math.round((n / (FPS[act] || 8)) * 1000); },
+  long(name, act) { const a = atlas[name], r = a && a.acts && a.acts[act]; const n = r ? r[1] : { wind: 2, attack: 4, swing: 4, cast: 4, hurt: 2, fall: 4, trick: 3, ult: 4 }[act] || 4; return Math.round((n / ((r && r[2]) || FPS[act] || 8)) * 1000); },
   draw(ctx, name, x, y, o = {}) {
     x = Math.round(x); y = Math.round(y); const a = atlas[name], act = o.act || "stand", t = o.t || 0;
     if (!a) return stub(ctx, name, x, y, o);
