@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Moved</title>
+<p id="say"></p>
+<script type="module">
+  // A small page at each old address of the game on staging. It goes to the same page at the new
+  // address, with its ?query and #anchor. The first time, what this browser has saved there goes along.
+  const NEW = "https://dawnspire-staging.dawnspire.workers.dev", OURS = /^(dawnspire-next|sheet-test)\./;
+  if (location.pathname === "/staging" || location.pathname.startsWith("/staging/")) {
+    const to = (location.pathname.slice("/staging".length) || "/") + location.search + location.hash;
+    let url = NEW + to;
+    document.getElementById("say").innerHTML = "Staging moved. <a>Go there</a>";
+    document.querySelector("a").href = url;
+    try {
+      const all = Object.fromEntries(Object.keys(localStorage).filter((k) => OURS.test(k)).map((k) => [k, localStorage.getItem(k)]));
+      if (Object.keys(all).length && !localStorage.getItem("staging-moved")) {
+        const zipped = new Response(new Blob([JSON.stringify(all)]).stream().pipeThrough(new CompressionStream("gzip")));
+        let s = ""; for (const b of new Uint8Array(await zipped.arrayBuffer())) s += String.fromCharCode(b);
+        url = `${NEW}/move.html#in=${btoa(s).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "")}&to=${encodeURIComponent(to)}`;
+        localStorage.setItem("staging-moved", "1");
+      }
+    } catch { /* nothing to carry, or this browser won't say: just go */ }
+    location.replace(url);
+  }
+</script>
